@@ -102,6 +102,10 @@ dialog .bt button.p{background:#0a2342;color:#fff;border-color:#0a2342}
     <aside class="side">
       <section class="card" aria-label="Receita"><h2 style="margin-bottom:4px">Receita por mês</h2><p class="sub" style="margin:0 0 12px">Pagamentos confirmados pelo Asaas</p><div class="bars" id="bars"></div></section>
       <section class="card" aria-label="Pagamentos recentes"><h2>Pagamentos recentes</h2><div id="pg"></div></section>
+      <section class="card" aria-label="Acesso ao Meus Remédios"><h2>Acesso ao Meus Remédios</h2><p class="sub" style="margin:-6px 0 10px">Só quem estiver nesta lista consegue usar o app pessoal.</p>
+        <form id="apf" style="display:flex;gap:8px;flex-wrap:wrap"><input type="email" id="ape" placeholder="E-mail da pessoa" aria-label="E-mail para liberar" style="flex:1 1 180px;font:inherit;font-size:15px;border:1px solid #d6deea;border-radius:10px;padding:0 12px;min-height:42px"><input id="apn" placeholder="Nome (opcional)" aria-label="Nome" style="flex:1 1 120px;font:inherit;font-size:15px;border:1px solid #d6deea;border-radius:10px;padding:0 12px;min-height:42px"><button type="submit" style="min-height:42px;padding:0 16px;border:0;border-radius:10px;background:#0a2342;color:#fff;font:inherit;font-weight:700;cursor:pointer">Liberar</button></form>
+        <p class="er" id="aper" role="alert"></p><div id="apl"></div>
+        <p class="sub" style="margin:10px 0 0">Endereço do app: <b>app.cuidarjuntoapp.com.br/pessoal/</b></p></section>
       <section class="card" aria-label="Contatos do site"><h2>Contatos do site</h2><div id="ls"></div></section>
     </aside>
   </div>
@@ -162,9 +166,17 @@ async function carregar(){
   $('#bars').setAttribute('role','img');$('#bars').setAttribute('aria-label','Receita dos últimos 6 meses: '+meses.map(x=>x.n+' '+brl(x.v)).join(', '));
   const ls=l.data||[];
   $('#ls').innerHTML=ls.length?ls.map(x=>`<div class="li"><div><b>${esc(x.nome)}</b><small>${esc(x.email)}${x.perfil?' · '+esc(x.perfil):''}</small></div><small>${dt(x.criado_em)}</small></div>`).join(''):'<p class="empty">Nenhum contato ainda.</p>';
+  carregarAcesso();
   $('#atu').textContent='Atualizado às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
   desenhar();
 }
+async function carregarAcesso(){const r=await sb.from('acesso_pessoal').select('email,nome,liberado_em').order('liberado_em',{ascending:false});
+  const ls=r.data||[];$('#apl').innerHTML=ls.length?ls.map(x=>`<div class="li"><div><b>${esc(x.nome||x.email)}</b><small>${esc(x.email)} · desde ${dt(x.liberado_em)}</small></div><button type="button" data-rm="${esc(x.email)}" style="border:1px solid #f3c7bd;background:#fdebe6;color:#a3221b;border-radius:9px;padding:0 10px;min-height:34px;font:inherit;font-size:13px;font-weight:700;cursor:pointer">Remover</button></div>`).join(''):'<p class="empty">Ninguém liberado ainda.</p>';
+  $('#apl').querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{if(!confirm('Tirar o acesso de '+b.dataset.rm+'?'))return;const x=await sb.from('acesso_pessoal').delete().eq('email',b.dataset.rm);if(x.error){$('#aper').textContent=x.error.message;return}carregarAcesso()})}
+$('#apf').onsubmit=async e=>{e.preventDefault();$('#aper').textContent='';const em=$('#ape').value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(em)){$('#aper').textContent='Confira o e-mail.';return}
+  const {data:{session}}=await sb.auth.getSession();
+  const r=await sb.from('acesso_pessoal').upsert({email:em,nome:$('#apn').value.trim()||null,liberado_por:session.user.id});
+  if(r.error){$('#aper').textContent='Não deu certo: '+r.error.message;return}$('#ape').value='';$('#apn').value='';carregarAcesso()};
 function desenhar(){
   const fs=[['todos','Todos'],['ativa','Ativos'],['teste','Em teste'],['atrasada','Atrasados'],['cancelada','Cancelados'],['bloqueada','Bloqueados']];
   $('#chips').innerHTML=fs.map(([k,n])=>`<button type="button" data-f="${k}" aria-pressed="${filtro===k}">${n}</button>`).join('');
