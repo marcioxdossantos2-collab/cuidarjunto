@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Painel de administração · Cuidar Junto</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#0e1a33;background:#f2f5fa}
+header{background:#0a2342;color:#fff;padding:14px 20px}
+.wrap{max-width:1240px;margin:0 auto}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.lg{display:flex;align-items:center;gap:12px}.lg img{width:38px;height:38px;border-radius:11px}
+.lg b{font-size:18px;display:block}.lg small{color:#b9c7dc;font-size:13px}
+header button{background:transparent;border:1px solid #3b5679;color:#fff;border-radius:10px;padding:0 14px;min-height:40px;font:inherit;font-weight:600;cursor:pointer}
+main{padding:20px}
+h1{font-size:26px;margin:0}h2{font-size:18px;margin:0 0 12px}
+.sub{color:#66748b;font-size:14px;margin:4px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin:18px 0}
+.k{background:#fff;border:1px solid #e4e9f2;border-radius:16px;padding:16px}
+.k.dk{background:#0a2342;color:#fff;border-color:#0a2342}.k span{font-size:13px;color:#66748b;font-weight:600}.k.dk span{color:#b9c7dc}
+.k b{display:block;font-size:28px;margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.card{background:#fff;border:1px solid #e4e9f2;border-radius:16px;padding:16px;min-width:0}
+.main{flex:999 1 640px}.side{flex:1 1 300px;display:flex;flex-direction:column;gap:20px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+input[type=search],select,input[type=number]{font:inherit;font-size:15px;border:1px solid #d6deea;border-radius:10px;padding:0 12px;min-height:42px;background:#fff;color:#0e1a33}
+input[type=search]{flex:1 1 220px;max-width:340px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chips button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #e4e9f2;background:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer;color:#0e1a33}
+.chips button[aria-pressed=true]{background:#0a2342;color:#fff;border-color:#0a2342}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:720px}
+th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#66748b;padding:10px 8px;border-bottom:1px solid #e4e9f2}
+td{padding:11px 8px;border-bottom:1px solid #eef3fa;vertical-align:middle}
+td small{display:block;color:#66748b;font-size:12.5px}
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.s-ativa{background:#e2f6ee;color:#0b6b49}.s-teste{background:#e3f1f7;color:#0f4f69}.s-atrasada{background:#fff2de;color:#7a4100}.s-cancelada,.s-bloqueada{background:#fdebe6;color:#a3221b}
+.ac{white-space:nowrap;text-align:right}
+.ac button{border:1px solid #e4e9f2;background:#fff;border-radius:9px;padding:0 10px;min-height:34px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;margin-left:4px;color:#0e1a33}
+.ac button.bad{background:#fdebe6;border-color:#f3c7bd;color:#a3221b}.ac button.ok{background:#e2f6ee;border-color:#bfe6d4;color:#0b6b49}
+.bars{display:flex;align-items:flex-end;gap:8px;height:140px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%}
+.bars i{display:block;width:100%;border-radius:8px 8px 4px 4px;background:#13607f;min-height:2px}
+.bars div:last-child i{background:#e8553a}.bars small{font-size:12px;color:#66748b}
+.li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #eef3fa;font-size:14px}
+.li small{display:block;color:#66748b;font-size:12px}
+.empty{color:#66748b;font-size:14px;margin:10px 0}
+#gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(160deg,#0a2342,#1b7a95)}
+#gate form{background:#fff;border-radius:22px;padding:24px;width:100%;max-width:380px}
+#gate label{display:block;font-weight:700;font-size:14px;margin-top:10px}
+#gate input{display:block;width:100%;margin-top:5px;font:inherit;font-size:16px;padding:12px;border:1.5px solid #d6deea;border-radius:12px}
+#gate button{width:100%;margin-top:16px;min-height:48px;border:0;border-radius:14px;background:#e8553a;color:#fff;font:inherit;font-size:16px;font-weight:800;cursor:pointer}
+.er{color:#b3261e;font-weight:700;font-size:14px;min-height:18px;margin:10px 0 0}
+dialog{border:0;border-radius:18px;padding:20px;max-width:380px;width:92vw}
+dialog::backdrop{background:rgba(10,35,66,.5)}
+dialog h3{margin:0 0 6px}dialog p{color:#66748b;margin:0 0 12px;font-size:14px}
+dialog label{display:block;font-weight:700;font-size:14px;margin-top:10px}dialog select,dialog input{width:100%;margin-top:5px}
+dialog .bt{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+dialog .bt button{min-height:42px;padding:0 16px;border-radius:10px;font:inherit;font-weight:700;cursor:pointer;border:1px solid #d6deea;background:#fff}
+dialog .bt button.p{background:#0a2342;color:#fff;border-color:#0a2342}
+</style>
+</head>
+<body>
+<div id="gate" hidden>
+  <form id="gf" novalidate>
+    <h2 style="font-size:22px">Painel de administração</h2>
+    <p class="sub">Entre com a conta de administrador.</p>
+    <label>E-mail<input type="email" name="e" autocomplete="email" required></label>
+    <label>Senha<input type="password" name="s" autocomplete="current-password" required></label>
+    <p class="er" id="ger" role="alert"></p>
+    <button type="submit">Entrar</button>
+  </form>
+</div>
+
+<div id="app" hidden>
+<header><div class="wrap">
+  <div class="lg"><img src="/icon.svg" alt=""><div><b>Cuidar Junto</b><small>Painel de administração</small></div></div>
+  <div style="display:flex;gap:8px;align-items:center"><span id="who" style="font-size:14px;color:#dbe4f2"></span><button type="button" id="sair">Sair</button></div>
+</div></header>
+<main class="wrap">
+  <h1>Visão geral</h1><p class="sub" id="atu">Carregando…</p>
+  <section class="kpis" aria-label="Indicadores">
+    <div class="k dk"><span>Receita recorrente (MRR)</span><b id="k-mrr">–</b></div>
+    <div class="k"><span>Recebido no mês</span><b id="k-mes">–</b></div>
+    <div class="k"><span>Clientes</span><b id="k-cli">–</b></div>
+    <div class="k"><span>Ativos</span><b id="k-at" style="color:#0f8a5f">–</b></div>
+    <div class="k"><span>Em teste</span><b id="k-te" style="color:#13607f">–</b></div>
+    <div class="k"><span>Atrasados</span><b id="k-atr" style="color:#b25e00">–</b></div>
+    <div class="k"><span>Cancelados ou bloqueados</span><b id="k-can" style="color:#b3261e">–</b></div>
+  </section>
+  <div class="row">
+    <section class="card main" aria-label="Clientes">
+      <div class="tools"><h2 style="margin:0">Clientes</h2><input type="search" id="q" placeholder="Buscar por nome ou e-mail" aria-label="Buscar cliente"></div>
+      <div class="chips" role="group" aria-label="Filtrar por status" id="chips"></div>
+      <div class="tw"><table><thead><tr><th>Cliente</th><th>Plano</th><th>Status</th><th>Vence em</th><th>Pacientes</th><th>Pago</th><th style="text-align:right">Ações</th></tr></thead><tbody id="tb"></tbody></table></div>
+      <p class="empty" id="vz" hidden>Nenhum cliente neste filtro.</p>
+    </section>
+    <aside class="side">
+      <section class="card" aria-label="Receita"><h2 style="margin-bottom:4px">Receita por mês</h2><p class="sub" style="margin:0 0 12px">Pagamentos confirmados pelo Asaas</p><div class="bars" id="bars"></div></section>
+      <section class="card" aria-label="Pagamentos recentes"><h2>Pagamentos recentes</h2><div id="pg"></div></section>
+      <section class="card" aria-label="Contatos do site"><h2>Contatos do site</h2><div id="ls"></div></section>
+    </aside>
+  </div>
+</main>
+</div>
+
+<dialog id="dl"><form method="dialog" id="df">
+  <h3 id="dt">Alterar assinatura</h3><p id="dp"></p>
+  <div id="dc"></div>
+  <p class="er" id="der" role="alert"></p>
+  <div class="bt"><button value="x">Cancelar</button><button class="p" value="ok" id="dok">Salvar</button></div>
+</form></dialog>
+
+<script src="/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+const CJ=window.CJ||{};const sb=window.supabase.createClient(CJ.url,CJ.anon);
+const $=s=>document.querySelector(s);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const dt=v=>v?new Date(v).toLocaleDateString('pt-BR'):'–';
+const PL={gratis:'Grátis',familia:'Família',profissional:'Profissional',empresas:'Empresas'};
+const ST={teste:'Em teste',ativa:'Ativa',atrasada:'Atrasada',cancelada:'Cancelada',bloqueada:'Bloqueada'};
+let CL=[],filtro='todos';
+
+async function entrar(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){$('#gate').hidden=false;$('#app').hidden=true;return}
+  const r=await sb.from('perfis').select('is_admin,nome').eq('id',session.user.id).maybeSingle();
+  if(!r.data||!r.data.is_admin){$('#gate').hidden=false;$('#app').hidden=true;$('#ger').textContent='Esta conta não é de administrador.';await sb.auth.signOut();return}
+  $('#gate').hidden=true;$('#app').hidden=false;$('#who').textContent=(r.data.nome||session.user.email)+' · Admin';
+  carregar();
+}
+$('#gf').onsubmit=async e=>{e.preventDefault();const f=e.target;$('#ger').textContent='';
+  const r=await sb.auth.signInWithPassword({email:f.e.value.trim().toLowerCase(),password:f.s.value});
+  if(r.error){$('#ger').textContent=/invalid/i.test(r.error.message)?'E-mail ou senha não conferem.':r.error.message;return}
+  entrar()};
+$('#sair').onclick=async()=>{await sb.auth.signOut();location.reload()};
+
+async function carregar(){
+  const [m,c,p,l]=await Promise.all([
+    sb.rpc('admin_metricas'),sb.rpc('admin_clientes'),
+    sb.from('pagamentos').select('valor,forma,status,pago_em,vencimento,criado_em,assinaturas(usuario_id)').order('criado_em',{ascending:false}).limit(300),
+    sb.from('lista_espera').select('nome,email,perfil,criado_em').order('criado_em',{ascending:false}).limit(20)]);
+  if(m.error||c.error){$('#atu').textContent='Erro ao carregar: '+((m.error||c.error).message);return}
+  const k=m.data[0]||{};
+  $('#k-mrr').textContent=brl(k.mrr);$('#k-mes').textContent=brl(k.receita_mes);$('#k-cli').textContent=k.clientes||0;
+  $('#k-at').textContent=k.ativos||0;$('#k-te').textContent=k.em_teste||0;$('#k-atr').textContent=k.atrasados||0;$('#k-can').textContent=k.cancelados||0;
+  CL=c.data||[];
+  const nomes={};CL.forEach(x=>nomes[x.usuario_id]=x.nome||x.email);
+  const pags=p.data||[];
+  $('#pg').innerHTML=pags.length?pags.slice(0,8).map(x=>`<div class="li"><div><b>${esc(nomes[x.assinaturas&&x.assinaturas.usuario_id]||'Cliente')}</b><small>${esc(x.forma||'')} · ${dt(x.pago_em||x.vencimento)}</small></div><div style="text-align:right"><b>${brl(x.valor)}</b><small>${esc({RECEIVED:'Pago',CONFIRMED:'Pago',PENDING:'Pendente',OVERDUE:'Vencido',REFUNDED:'Estornado'}[x.status]||x.status)}</small></div></div>`).join(''):'<p class="empty">Nenhum pagamento ainda.</p>';
+  const meses=[];const hoje=new Date();for(let i=5;i>=0;i--){const d=new Date(hoje.getFullYear(),hoje.getMonth()-i,1);meses.push({k:d.getFullYear()+'-'+d.getMonth(),n:d.toLocaleDateString('pt-BR',{month:'short'}).replace('.',''),v:0})}
+  pags.filter(x=>['RECEIVED','CONFIRMED'].includes(x.status)&&x.pago_em).forEach(x=>{const d=new Date(x.pago_em);const m=meses.find(y=>y.k===d.getFullYear()+'-'+d.getMonth());if(m)m.v+=Number(x.valor)});
+  const mx=Math.max(1,...meses.map(x=>x.v));
+  $('#bars').innerHTML=meses.map(x=>`<div title="${brl(x.v)}"><i style="height:${Math.round(x.v/mx*110)}px"></i><small>${esc(x.n)}</small></div>`).join('');
+  $('#bars').setAttribute('role','img');$('#bars').setAttribute('aria-label','Receita dos últimos 6 meses: '+meses.map(x=>x.n+' '+brl(x.v)).join(', '));
+  const ls=l.data||[];
+  $('#ls').innerHTML=ls.length?ls.map(x=>`<div class="li"><div><b>${esc(x.nome)}</b><small>${esc(x.email)}${x.perfil?' · '+esc(x.perfil):''}</small></div><small>${dt(x.criado_em)}</small></div>`).join(''):'<p class="empty">Nenhum contato ainda.</p>';
+  $('#atu').textContent='Atualizado às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  desenhar();
+}
+function desenhar(){
+  const fs=[['todos','Todos'],['ativa','Ativos'],['teste','Em teste'],['atrasada','Atrasados'],['cancelada','Cancelados'],['bloqueada','Bloqueados']];
+  $('#chips').innerHTML=fs.map(([k,n])=>`<button type="button" data-f="${k}" aria-pressed="${filtro===k}">${n}</button>`).join('');
+  $('#chips').querySelectorAll('button').forEach(b=>b.onclick=()=>{filtro=b.dataset.f;desenhar()});
+  const q=$('#q').value.trim().toLowerCase();
+  const ls=CL.filter(x=>(filtro==='todos'||x.status===filtro)&&(!q||(String(x.nome||'')+' '+x.email).toLowerCase().includes(q)));
+  $('#vz').hidden=ls.length>0;
+  $('#tb').innerHTML=ls.map(x=>{const bl=x.status==='bloqueada'||x.status==='cancelada';return `<tr>
+    <td><b>${esc(x.nome||'(sem nome)')}</b><small>${esc(x.email)}${x.telefone?' · '+esc(x.telefone):''}</small></td>
+    <td>${esc(PL[x.plano]||x.plano||'–')}<small>${esc(x.ciclo||'')}</small></td>
+    <td><span class="pill s-${esc(x.status)}">${esc(ST[x.status]||x.status||'–')}</span></td>
+    <td>${dt(x.vence_em)}</td><td>${x.pacientes||0}</td><td>${brl(x.total_pago)}</td>
+    <td class="ac"><button type="button" data-a="dias" data-u="${x.usuario_id}">+ Dias</button><button type="button" data-a="plano" data-u="${x.usuario_id}">Plano</button><button type="button" class="${bl?'ok':'bad'}" data-a="${bl?'reativar':'bloquear'}" data-u="${x.usuario_id}">${bl?'Reativar':'Bloquear'}</button></td></tr>`}).join('');
+  $('#tb').querySelectorAll('button').forEach(b=>b.onclick=()=>acao(b.dataset.a,CL.find(x=>x.usuario_id===b.dataset.u)));
+}
+$('#q').oninput=desenhar;
+
+function acao(a,c){
+  const d=$('#dl');$('#der').textContent='';$('#dp').textContent=(c.nome||c.email)+' · '+(PL[c.plano]||c.plano)+' · '+(ST[c.status]||c.status);
+  if(a==='dias'){$('#dt').textContent='Dar dias de acesso';$('#dc').innerHTML='<label>Quantos dias<input type="number" id="vd" min="1" max="365" value="7"></label><label>Motivo (opcional)<input type="text" id="vn" maxlength="120" style="min-height:42px;border:1px solid #d6deea;border-radius:10px;padding:0 12px;font:inherit"></label>'}
+  else if(a==='plano'){$('#dt').textContent='Trocar plano';$('#dc').innerHTML='<label>Novo plano<select id="vp">'+Object.entries(PL).map(([k,n])=>`<option value="${k}" ${k===c.plano?'selected':''}>${n}</option>`).join('')+'</select></label>'}
+  else if(a==='bloquear'){$('#dt').textContent='Bloquear cliente';$('#dc').innerHTML='<p>O cliente continua vendo os dados, mas não consegue mais editar. Os dados não são apagados.</p>'}
+  else{$('#dt').textContent='Reativar cliente';$('#dc').innerHTML='<label>Liberar por quantos dias<input type="number" id="vd" min="1" max="365" value="30"></label>'}
+  d.showModal();
+  $('#dok').onclick=async ev=>{ev.preventDefault();
+    const arg={alvo:c.usuario_id};
+    if(a==='dias'){arg.dias_extras=+$('#vd').value;arg.nota=$('#vn').value||null;if(!(arg.dias_extras>0)){$('#der').textContent='Informe os dias.';return}}
+    if(a==='plano')arg.novo_plano=$('#vp').value;
+    if(a==='bloquear')arg.novo_status='bloqueada';
+    if(a==='reativar'){arg.novo_status='ativa';arg.dias_extras=+$('#vd').value||30}
+    const r=await sb.rpc('admin_alterar_assinatura',arg);
+    if(r.error){$('#der').textContent='Não deu certo: '+r.error.message;return}
+    d.close();carregar()};
+}
+entrar();
+})();
+</script>
+</body>
+</html>

@@ -97,8 +97,30 @@
     } catch (e) {}
   }
 
+  function novaSenha() {
+    if (!box) { box = document.createElement('div'); box.id = 'cjc'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'cjh'); document.body.appendChild(box); }
+    box.innerHTML = '<form class="bx" novalidate><h2 id="cjh">Criar nova senha</h2><p>Escolha uma senha nova para a sua conta.</p>' +
+      '<label>Nova senha<input type="password" name="s1" autocomplete="new-password" placeholder="Mínimo de 8 caracteres" required></label>' +
+      '<label>Repita a senha<input type="password" name="s2" autocomplete="new-password" required></label>' +
+      '<p class="er" role="alert"></p><button class="pri" type="submit">Salvar senha</button></form>';
+    var f = box.querySelector('form'), er = box.querySelector('.er');
+    f.onsubmit = async function (ev) {
+      ev.preventDefault(); er.textContent = '';
+      if (f.s1.value.length < 8) { er.textContent = 'A senha precisa ter pelo menos 8 caracteres.'; return; }
+      if (f.s1.value !== f.s2.value) { er.textContent = 'As duas senhas não são iguais.'; return; }
+      var bt = f.querySelector('.pri'); bt.disabled = true;
+      var r = await sb.auth.updateUser({ password: f.s1.value });
+      if (r.error) { er.textContent = 'Não deu certo: ' + r.error.message; bt.disabled = false; return; }
+      box.remove(); box = null; history.replaceState(null, '', location.pathname); aviso('Senha alterada. Você já está dentro da sua conta.', 5000);
+    };
+    setTimeout(function () { f.s1.focus(); }, 60);
+  }
+
   async function iniciar() {
     if (!sb) return; // sem servidor: o app segue funcionando só no aparelho
+    var recuperando = /type=recovery/.test(location.hash);
+    sb.auth.onAuthStateChange(function (ev) { if (ev === 'PASSWORD_RECOVERY') { recuperando = true; novaSenha(); } });
+    if (recuperando) { setTimeout(function () { if (!box) novaSenha(); }, 400); return; }
     var s = null;
     try { s = (await sb.auth.getSession()).data.session; } catch (e) {}
     if (s) { situacao(s); return; }
