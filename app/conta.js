@@ -1,0 +1,122 @@
+// Cuidar Junto: login, cadastro e situação da assinatura.
+(function () {
+  var CJ = window.CJ || {};
+  var SITE = 'https://cuidarjuntoapp.com.br';
+  var TERMOS = '2026-12';
+  var CACHE = 'cj-conta';
+  var sb = null;
+  try {
+    if (window.supabase && CJ.url && CJ.anon) sb = window.supabase.createClient(CJ.url, CJ.anon);
+  } catch (e) {}
+
+  var css = '#cjc{position:fixed;inset:0;z-index:60;background:linear-gradient(160deg,#0a2342 0%,#124a6e 58%,#1b7a95 100%);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;font-family:inherit}' +
+    '#cjc .bx{background:#fff;color:#0e1a33;border-radius:24px;padding:26px 22px;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,.25)}' +
+    '#cjc h2{margin:0 0 4px;font-size:24px;font-weight:800}#cjc p{margin:0 0 14px;color:#66748b;font-size:14.5px}' +
+    '#cjc label{display:block;font-size:14px;font-weight:700;margin:10px 0 0}#cjc input[type=email],#cjc input[type=password],#cjc input[type=text]{display:block;width:100%;box-sizing:border-box;margin-top:5px;font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid #d6deea;border-radius:12px;background:#fff;color:#0e1a33}' +
+    '#cjc .ck{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:13.5px;line-height:1.4}#cjc .ck input{margin-top:3px;width:18px;height:18px;flex:none}' +
+    '#cjc button.pri{width:100%;margin-top:16px;min-height:48px;border:0;border-radius:14px;background:#e8553a;color:#fff;font:inherit;font-size:16px;font-weight:800;cursor:pointer}' +
+    '#cjc button.pri:disabled{opacity:.6}#cjc .lk{background:none;border:0;color:#13607f;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;padding:12px 0 0;display:block;margin:0 auto}' +
+    '#cjc .er{color:#b3261e;font-size:14px;font-weight:700;min-height:20px;margin:10px 0 0}#cjc a{color:#13607f}' +
+    '#cjt{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:55;background:#0a2342;color:#fff;padding:10px 16px;border-radius:14px;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:90vw;text-align:center}' +
+    '#cjt a{color:#ffd2c7;font-weight:800}';
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+  var esc = function (v) { return String(v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var modo = location.hash === '#criar' ? 'criar' : 'entrar';
+  var box;
+
+  function tela() {
+    if (!box) { box = document.createElement('div'); box.id = 'cjc'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'cjh'); document.body.appendChild(box); }
+    var criar = modo === 'criar';
+    box.innerHTML = '<form class="bx" novalidate><h2 id="cjh">' + (criar ? 'Criar conta grátis' : 'Entrar no Cuidar Junto') + '</h2>' +
+      '<p>' + (criar ? '14 dias do plano Família grátis. Sem cartão.' : 'Use o e-mail e a senha da sua conta.') + '</p>' +
+      (criar ? '<label>Seu nome<input type="text" name="nome" autocomplete="name" required></label>' : '') +
+      '<label>E-mail<input type="email" name="email" autocomplete="email" required></label>' +
+      '<label>Senha<input type="password" name="senha" autocomplete="' + (criar ? 'new-password' : 'current-password') + '" required' + (criar ? ' placeholder="Mínimo de 8 caracteres"' : '') + '></label>' +
+      (criar ? '<label class="ck"><input type="checkbox" name="ok"> <span>Aceito os <a href="' + SITE + '/termos.html" target="_blank">termos de uso</a> e a <a href="' + SITE + '/privacidade.html" target="_blank">política de privacidade</a>.</span></label>' +
+        '<label class="ck"><input type="checkbox" name="saude"> <span>Autorizo o tratamento dos dados de saúde que eu registrar, para organizar o cuidado, conforme a LGPD.</span></label>' : '') +
+      '<p class="er" role="alert"></p><button class="pri" type="submit">' + (criar ? 'Criar conta' : 'Entrar') + '</button>' +
+      '<button class="lk" type="button" data-t>' + (criar ? 'Já tenho conta' : 'Criar conta grátis') + '</button>' +
+      (criar ? '' : '<button class="lk" type="button" data-esq>Esqueci a senha</button>') + '</form>';
+    var f = box.querySelector('form'), er = box.querySelector('.er');
+    box.querySelector('[data-t]').onclick = function () { modo = criar ? 'entrar' : 'criar'; tela(); };
+    var esq = box.querySelector('[data-esq]');
+    if (esq) esq.onclick = async function () {
+      var em = String(f.email.value || '').trim().toLowerCase();
+      if (!/^\S+@\S+\.\S+$/.test(em)) { er.textContent = 'Escreva seu e-mail acima e toque de novo em Esqueci a senha.'; return; }
+      try { await sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin }); er.style.color = '#0f8a5f'; er.textContent = 'Se houver conta com esse e-mail, enviamos um link para criar uma nova senha.'; }
+      catch (x) { er.textContent = 'Não deu para enviar agora. Tente de novo.'; }
+    };
+    f.onsubmit = async function (ev) {
+      ev.preventDefault(); er.style.color = ''; er.textContent = '';
+      var em = String(f.email.value || '').trim().toLowerCase(), se = String(f.senha.value || '');
+      if (!/^\S+@\S+\.\S+$/.test(em)) { er.textContent = 'Confira o e-mail.'; return; }
+      if (criar) {
+        var nome = String(f.nome.value || '').trim();
+        if (nome.length < 2) { er.textContent = 'Escreva seu nome.'; return; }
+        if (se.length < 8) { er.textContent = 'A senha precisa ter pelo menos 8 caracteres.'; return; }
+        if (!f.ok.checked || !f.saude.checked) { er.textContent = 'Para criar a conta, marque as duas autorizações.'; return; }
+      }
+      if (!sb) { er.textContent = 'Sem conexão com o servidor. Confira a internet.'; return; }
+      var bt = f.querySelector('.pri'); bt.disabled = true;
+      try {
+        var r = criar ? await sb.auth.signUp({ email: em, password: se, options: { data: { nome: nome } } })
+                      : await sb.auth.signInWithPassword({ email: em, password: se });
+        if (r.error) throw r.error;
+        if (!r.data.session) { er.style.color = '#0f8a5f'; er.textContent = 'Enviamos um link para o seu e-mail. Confirme e depois entre.'; bt.disabled = false; return; }
+        if (criar) await sb.from('consentimentos').insert(['termos', 'privacidade', 'dados_saude'].map(function (t) { return { usuario_id: r.data.session.user.id, tipo: t, versao: TERMOS }; }));
+        if (location.hash === '#criar') history.replaceState(null, '', location.pathname);
+        box.remove(); box = null; situacao(r.data.session);
+      } catch (x) {
+        var m = String((x && x.message) || x);
+        er.textContent = /invalid login/i.test(m) ? 'E-mail ou senha não conferem.' : /already|registered/i.test(m) ? 'Esse e-mail já tem conta. Toque em Já tenho conta.' : 'Não deu certo agora: ' + m;
+        bt.disabled = false;
+      }
+    };
+    setTimeout(function () { var i = f.querySelector('input'); if (i) i.focus(); }, 60);
+  }
+
+  function aviso(html, ms) {
+    var t = document.getElementById('cjt'); if (t) t.remove();
+    t = document.createElement('div'); t.id = 'cjt'; t.setAttribute('role', 'status'); t.innerHTML = html; document.body.appendChild(t);
+    setTimeout(function () { if (t.parentNode) t.remove(); }, ms || 6000);
+  }
+
+  async function situacao(sess) {
+    try {
+      var r = await sb.from('assinaturas').select('plano,status,vence_em').eq('usuario_id', sess.user.id).maybeSingle();
+      var a = r.data; if (!a) return;
+      try { localStorage.setItem(CACHE, JSON.stringify(a)); } catch (e) {}
+      window.CJ_CONTA = a;
+      var nomes = { gratis: 'Grátis', familia: 'Família', profissional: 'Profissional', empresas: 'Empresas' };
+      var dt = new Date(a.vence_em).toLocaleDateString('pt-BR');
+      var venceu = new Date(a.vence_em) < new Date();
+      if (a.status === 'teste' && !venceu) aviso('Teste do plano ' + nomes[a.plano] + ' até ' + dt + '. <a href="' + SITE + '/#planos">Assinar</a>', 7000);
+      else if (a.status === 'atrasada') aviso('Sua assinatura está com pagamento pendente. <a href="' + SITE + '/#planos">Regularizar</a>', 9000);
+      else if (a.status !== 'ativa' || venceu) aviso('Seu período de teste acabou. <a href="' + SITE + '/#planos">Escolher um plano</a>', 9000);
+    } catch (e) {}
+  }
+
+  async function iniciar() {
+    if (!sb) return; // sem servidor: o app segue funcionando só no aparelho
+    var s = null;
+    try { s = (await sb.auth.getSession()).data.session; } catch (e) {}
+    if (s) { situacao(s); return; }
+    var offline = !navigator.onLine;
+    var conhecido = false; try { conhecido = !!localStorage.getItem(CACHE); } catch (e) {}
+    if (offline && conhecido) return; // sem internet, quem já entrou antes continua usando
+    tela();
+  }
+
+  window.CJ_TXT = function () {
+    var a = window.CJ_CONTA;
+    if (!a) { try { a = JSON.parse(localStorage.getItem(CACHE)); } catch (e) {} }
+    if (!a) return 'Entre na sua conta para ver o plano';
+    var nomes = { gratis: 'Grátis', familia: 'Família', profissional: 'Profissional', empresas: 'Empresas' };
+    var st = { teste: 'em teste até', ativa: 'ativa até', atrasada: 'pagamento pendente desde', cancelada: 'cancelada em', bloqueada: 'bloqueada desde' };
+    return 'Plano ' + (nomes[a.plano] || a.plano) + ', ' + (st[a.status] || a.status) + ' ' + new Date(a.vence_em).toLocaleDateString('pt-BR');
+  };
+
+  window.CJ_SAIR = async function () { try { await sb.auth.signOut(); localStorage.removeItem(CACHE); } catch (e) {} location.reload(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
+})();
