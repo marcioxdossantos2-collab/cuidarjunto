@@ -5,6 +5,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cuidar Junto — a família cuidando junto</title>
 <meta name="description" content="App para a família organizar remédios, procedimentos, sinais vitais e intercorrências de quem está em casa ou internado.">
+<meta name="theme-color" content="#0a2342">
+<link rel="icon" href="https://app.cuidarjuntoapp.com.br/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="https://app.cuidarjuntoapp.com.br/icon-192.png">
+<link rel="canonical" href="https://cuidarjuntoapp.com.br/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cuidar Junto">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://cuidarjuntoapp.com.br/">
+<meta property="og:title" content="Cuidar Junto: a família cuidando junto">
+<meta property="og:description" content="Remédios na hora certa, cuidados checados e a família acompanhando pelo celular. Teste 14 dias grátis.">
+<meta property="og:image" content="https://cuidarjuntoapp.com.br/img/compartilhar.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Celular com o app Cuidar Junto mostrando os cuidados do dia">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://cuidarjuntoapp.com.br/img/compartilhar.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -143,6 +159,16 @@ nav.top .links .btn{min-height:44px;padding:0 18px;opacity:1}
 .steps li::before{content:counter(s);display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:#fff;color:var(--g1);font-weight:800;font-size:19px;margin-bottom:16px}
 .steps b{display:block;font-size:19px;margin-bottom:6px}
 .steps p{margin:0;opacity:.85}
+.steps li{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
+.steps .shot{margin:22px auto 0;width:min(100%,250px);aspect-ratio:600/760;border-radius:28px 28px 0 0;overflow:hidden;border:6px solid #0b1426;border-bottom:0;background:#0b1426;box-shadow:0 -8px 30px rgba(0,0,0,.25);margin-top:auto;padding-top:0}
+.steps li p{margin-bottom:22px}
+.steps .shot img{display:block;width:100%;height:auto}
+.gal{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 4px 18px;margin-top:36px;scrollbar-width:thin}
+.gal figure{margin:0;scroll-snap-align:start;text-align:center}
+.gal .ph{border:8px solid #0b1426;border-radius:38px;overflow:hidden;background:#0b1426;box-shadow:var(--sh);max-width:280px;margin:0 auto}
+.gal .ph img{display:block;width:100%;height:auto}
+.gal figcaption{margin-top:14px}.gal figcaption b{display:block;font-size:17px}.gal figcaption span{color:var(--mut);font-size:15px}
+@media(min-width:1100px){.gal{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}}
 .blue{background:linear-gradient(155deg,var(--g1),var(--g2) 60%,var(--g3));color:#fff}
 .blue .eyebrow{color:#8ce6f2}.blue .sec-h p{color:rgba(255,255,255,.82)}
 @media(max-width:860px){.steps{grid-template-columns:minmax(0,1fr)}}
@@ -151,10 +177,22 @@ nav.top .links .btn{min-height:44px;padding:0 18px;opacity:1}
   <div class="wrap">
     <div class="sec-h"><span class="eyebrow">Como funciona</span><h2 id="como-h">Em três passos, a família inteira no mesmo cuidado</h2></div>
     <ol class="steps" style="padding:0">
-      <li><b>Cadastre o paciente</b><p>Remédios, horários, procedimentos e alergias. O app avisa se um remédio bate com uma alergia ou se repete o mesmo princípio ativo.</p></li>
-      <li><b>Convide quem cuida</b><p>Filhos, cuidadores e enfermagem entram por um link no WhatsApp, cada um com o que pode ver e fazer.</p></li>
-      <li><b>Cheque e acompanhe</b><p>Um toque marca o que foi feito. O relatório do dia vai para a família, que responde confirmando.</p></li>
+      <li><b>Cadastre o paciente</b><p>Remédios, horários, procedimentos e alergias. O app avisa se um remédio bate com uma alergia ou se repete o mesmo princípio ativo.</p><div class="shot"><img src="/img/app-remedios.webp" alt="Tela de remédios do app com horários, estoque e quem prescreveu" width="600" height="1298" loading="lazy"></div></li>
+      <li><b>Convide quem cuida</b><p>Filhos, cuidadores e enfermagem entram por um link no WhatsApp, cada um com o que pode ver e fazer.</p><div class="shot"><img src="/img/app-diario.webp" alt="Diário da família com recados de quem está cuidando" width="600" height="1298" loading="lazy"></div></li>
+      <li><b>Cheque e acompanhe</b><p>Um toque marca o que foi feito. O relatório do dia vai para a família, que responde confirmando.</p><div class="shot"><img src="/img/app-relatorios.webp" alt="Relatórios com a adesão da semana e o relatório do dia" width="600" height="1298" loading="lazy"></div></li>
     </ol>
+  </div>
+</section>
+
+<section class="band" id="por-dentro" aria-labelledby="pd-h">
+  <div class="wrap">
+    <div class="sec-h"><span class="eyebrow">Por dentro do app</span><h2 id="pd-h">Telas de verdade, feitas para usar com uma mão</h2><p class="sub2" style="color:var(--mut);margin:14px 0 0;max-width:40em">Letras grandes, botões fáceis de tocar e tudo o que importa logo na primeira tela.</p></div>
+    <div class="gal" tabindex="0" aria-label="Telas do app">
+      <figure><div class="ph"><img src="/img/app-hoje.webp" alt="Tela Hoje com os cuidados do dia e o próximo remédio" width="600" height="1298" loading="lazy"></div><figcaption><b>O dia num relance</b><span>O que já foi feito e o que vem agora</span></figcaption></figure>
+      <figure><div class="ph"><img src="/img/app-sinais.webp" alt="Gráfico de pressão arterial com a faixa combinada com o médico" width="600" height="1298" loading="lazy"></div><figcaption><b>Sinais vitais com gráfico</b><span>Pressão, glicemia, temperatura e mais</span></figcaption></figure>
+      <figure><div class="ph"><img src="/img/app-emergencia.webp" alt="Ficha de emergência com alergias, remédios em uso e contatos" width="600" height="1298" loading="lazy"></div><figcaption><b>Ficha de emergência</b><span>Pronta para mostrar ao SAMU ou ao hospital</span></figcaption></figure>
+    </div>
+    <p style="color:var(--mut);font-size:13.5px;margin:6px 0 0">Telas reais do app, com paciente e dados de exemplo.</p>
   </div>
 </section>
 
@@ -410,7 +448,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 {
 const P=[
  {n:'Grátis',f:'Para começar com um paciente',m:0,a:0,items:['1 paciente e 2 pessoas','Agenda, checagem e estoque','Ficha de emergência','Relatório em texto','Histórico de 30 dias'],cta:'Começar grátis'},
- {n:'Família',f:'Para a família toda acompanhar junto',m:19.90,a:149.90,star:1,items:['Até 3 pacientes e 10 pessoas','Família em tempo real','Lembretes no horário','Relatórios em PDF','Histórico completo e fotos','Passagem de plantão'],cta:'Assinar com 14 dias grátis'},
+ {n:'Família',f:'Para a família toda acompanhar junto',m:19.90,a:149.90,star:1,items:['Até 3 pacientes e 10 pessoas','Família em tempo real','Lembretes no horário','Relatórios em PDF','Histórico completo e fotos','Passagem de plantão'],cta:'Testar 14 dias grátis'},
  {n:'Profissional',f:'Para cuidadores com vários pacientes',m:49.90,a:379.90,items:['Até 10 pacientes e 20 pessoas','Tudo do plano Família','Painel de pacientes','Relatório com a sua marca'],cta:'Testar 14 dias grátis'},
  {n:'Empresas',f:'Home care e casas de repouso',pp:9.90,items:['A partir de 20 pacientes','Equipe com papéis e escalas','Painel do gestor','Contrato e nota fiscal'],cta:'Falar com a equipe',biz:1}];
 const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});

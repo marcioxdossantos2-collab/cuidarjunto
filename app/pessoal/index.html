@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#0a2342">
 <title>Meus Remédios · Cuidar Junto</title>
 <link rel="manifest" href="/pessoal/manifest.webmanifest">
-<link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="icon" href="/pessoal/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/pessoal/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Meus Remédios">
 <style>
@@ -220,7 +220,7 @@ document.addEventListener('pointerdown',()=>{try{AC=AC||new (window.AudioContext
 /* ---------- motor de alarmes e avisos ---------- */
 const avisados={};let alarmeAberto=null;
 function notif(titulo,corpo,extra){if(!S.cfg.notif||!('Notification' in window)||Notification.permission!=='granted'||!navigator.serviceWorker)return;
-  navigator.serviceWorker.ready.then(r=>r.showNotification(titulo,Object.assign({body:corpo,icon:'/icon-192.png',badge:'/icon-192.png'},extra||{}))).catch(()=>{})}
+  navigator.serviceWorker.ready.then(r=>r.showNotification(titulo,Object.assign({body:corpo,icon:'/pessoal/icon-192.png',badge:'/pessoal/icon-192.png'},extra||{}))).catch(()=>{})}
 function verificar(){if(!LIBERADO||!S.cfg.onb)return;const day=ymd(new Date()),now=Date.now();
   if(S.cfg.avisoEst!==day){const f=faltando(),v=vencendo();if(f.length||v.length){S.cfg.avisoEst=day;save();
     notif('Remédio acabando',[...f.map(m=>m.nome+': '+(diasRestantes(m)||0)+' dia(s) de estoque'),...v.map(m=>m.nome+': validade '+fdl(m.estoque.validade+'T12:00'))].join('\n'),{tag:'estoque'})}}
