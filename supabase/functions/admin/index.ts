@@ -103,6 +103,14 @@ async function apagarMensagem(uid: number) {
   });
 }
 
+const detalheErro = (e: unknown) => { const x = e as { message?: string; code?: string; errors?: unknown[] }; return [x.code, x.message, ...(x.errors || []).map((y) => String((y as Error).message || y))].filter(Boolean).join(' | ').slice(0, 400); };
+async function diagnostico() {
+  const out: Record<string, unknown> = { senha: MAIL_PASS ? 'configurada' : 'FALTANDO' };
+  try { const cx = await caixa('entrada', 3); out.imap = { ok: true, total: cx.total, naoLidos: cx.naoLidos }; } catch (e) { out.imap = { ok: false, erro: detalheErro(e) }; }
+  try { await smtp().verify(); out.smtp = { ok: true }; } catch (e) { out.smtp = { ok: false, erro: detalheErro(e) }; transporte = null; }
+  return out;
+}
+
 // ---------- rotina de e-mails automáticos ----------
 const hojeBR = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
 const diaBR = (iso: string) => new Date(new Date(iso).getTime() - 3 * 3600e3).toISOString().slice(0, 10);
@@ -168,7 +176,7 @@ Deno.serve(async (req) => {
   if (tk) {
     if (!ROTINA_TOKEN || tk !== ROTINA_TOKEN) return resp({ erro: 'Não autorizado' }, 401);
     try {
-      if (b.acao === 'diagnostico') { const cx = await caixa('entrada', 3); return resp({ ok: true, imap: { total: cx.total, naoLidos: cx.naoLidos }, smtp: await smtp().verify() }); }
+      if (b.acao === 'diagnostico') return resp(await diagnostico());
       return resp(await rotina(!!b.simular));
     } catch (e) { return resp({ erro: String((e as Error).message || e) }, 500); }
   }
@@ -193,7 +201,7 @@ Deno.serve(async (req) => {
         return resp({ ok: true });
       }
       case 'rotina': return resp(await rotina(!!b.simular));
-      case 'diagnostico': { const cx = await caixa('entrada', 3); return resp({ ok: true, imap: { total: cx.total, naoLidos: cx.naoLidos }, smtp: await smtp().verify() }); }
+      case 'diagnostico': return resp(await diagnostico());
       default: return resp({ erro: 'Ação desconhecida' }, 400);
     }
   } catch (e) {
