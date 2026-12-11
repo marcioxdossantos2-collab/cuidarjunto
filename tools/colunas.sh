@@ -1,8 +1,9 @@
 #!/bin/sh
 Q() { docker exec supabase-db sh -c "PGPASSWORD=\"\$POSTGRES_PASSWORD\" psql -h 127.0.0.1 -U supabase_admin -d postgres -Atc \"$1\"" 2>&1; }
-Q "select table_name||'.'||string_agg(column_name,',' order by ordinal_position) from information_schema.columns where table_schema='public' and table_name in ('pagamentos','assinaturas','planos','perfis','pacientes','membros_paciente') group by table_name"
-Q "select pg_get_function_result(p.oid) from pg_proc p where proname='admin_clientes'"
-Q "select codigo||' '||coalesce(preco_mensal::text,'')||' '||coalesce(preco_anual::text,'') from public.planos" 
-Q "select * from public.planos limit 5"
-docker logs --since 24h supabase-auth 2>&1 | grep -iE '"level":"error"|\berror\b|panic' | cut -c1-300
+Q "select tablename||' | '||policyname||' | '||cmd||' | '||coalesce(qual,'')||' | '||coalesce(with_check,'') from pg_policies where schemaname='public' and tablename in ('pacientes','membros_paciente','perfis','assinaturas')"
+Q "select proname||': '||pg_get_functiondef(oid) from pg_proc where proname in ('acesso_ativo','is_admin','tem_acesso_pessoal')"
+Q "select string_agg(tablename,',') from pg_publication_tables where pubname='supabase_realtime'"
+Q "select tgname||' on '||tgrelid::regclass from pg_trigger where not tgisinternal and tgrelid::regclass::text like 'public.%'"
+Q "select count(*) from public.pacientes"
+Q "select typname||': '||string_agg(enumlabel,',') from pg_enum e join pg_type t on t.oid=e.enumtypid group by typname"
 echo FIM-COL
