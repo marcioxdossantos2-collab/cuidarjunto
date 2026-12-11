@@ -291,8 +291,9 @@ async function carregar(){
     sb.from('emails_enviados').select('*').order('criado_em',{ascending:false}).limit(300),
     sb.from('config_admin').select('chave,valor'),
     sb.from('eventos_sistema').select('*').order('criado_em',{ascending:false}).limit(40),
-    sb.from('acesso_pessoal').select('email,nome,liberado_em').order('liberado_em',{ascending:false})]);
-  const [m,c,u,p,l,pl,em,cfg,ev,acc]=q;
+    sb.from('acesso_pessoal').select('email,nome,liberado_em').order('liberado_em',{ascending:false}),
+    sb.rpc('admin_uso_pessoal').then(x=>x,()=>({data:[]}))]);
+  const [m,c,u,p,l,pl,em,cfg,ev,acc,up]=q;D.up={};((up&&up.data)||[]).forEach(x=>D.up[String(x.email).toLowerCase()]=x);
   if(m.error||c.error){$('#atu').textContent='Erro ao carregar: '+((m.error||c.error).message);return}
   D.k=(m.data||[])[0]||{};D.cl=c.data||[];D.uso={};(u.data||[]).forEach(x=>D.uso[x.usuario_id]=x);
   D.pg=p.data||[];D.ls=l.data||[];D.pl=pl.data||[];D.em=em.data||[];D.cfg={};(cfg.data||[]).forEach(x=>D.cfg[x.chave]=x.valor);D.ev=ev.data||[];D.acc=acc.data||[];
@@ -528,7 +529,7 @@ function desContatos(){const ls=D.ls;$('#ls').innerHTML=ls.length?ls.map(x=>`<di
 $('#lcsv').onclick=()=>baixarCSV('contatos-site.csv',[['Nome','E-mail','Perfil','Data']].concat(D.ls.map(x=>[x.nome,x.email,x.perfil,dt(x.criado_em)])));
 
 // ---------- Meus Remédios ----------
-function desAcesso(){const ls=D.acc;$('#apl').innerHTML=ls.length?ls.map(x=>`<div class="li"><div><b>${esc(x.nome||x.email)}</b><small>${esc(x.email)} · desde ${dt(x.liberado_em)}</small></div><button type="button" class="btn s bad" data-rm="${esc(x.email)}">Remover</button></div>`).join(''):'<p class="empty">Ninguém liberado ainda.</p>';
+function desAcesso(){const ls=D.acc;$('#apl').innerHTML=ls.length?ls.map(x=>`<div class="li"><div><b>${esc(x.nome||x.email)}</b><small>${esc(x.email)} · desde ${dt(x.liberado_em)}</small><small>${(u=>u?u.remedios+' remédio(s) salvos na conta · última sincronização '+dth(u.atualizado_em):'ainda sem dados salvos na conta')((D.up||{})[String(x.email).toLowerCase()])}</small></div><button type="button" class="btn s bad" data-rm="${esc(x.email)}">Remover</button></div>`).join(''):'<p class="empty">Ninguém liberado ainda.</p>';
   $$('#apl [data-rm]').forEach(b=>b.onclick=async()=>{if(!confirm('Tirar o acesso de '+b.dataset.rm+'?'))return;const x=await sb.from('acesso_pessoal').delete().eq('email',b.dataset.rm);if(x.error){$('#aper').textContent=x.error.message;return}D.acc=D.acc.filter(y=>y.email!==b.dataset.rm);desAcesso()})}
 $('#apf').onsubmit=async e=>{e.preventDefault();$('#aper').textContent='';const em=$('#ape').value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(em)){$('#aper').textContent='Confira o e-mail.';return}
   const r=await sb.from('acesso_pessoal').upsert({email:em,nome:$('#apn').value.trim()||null,liberado_por:SES.user.id});
