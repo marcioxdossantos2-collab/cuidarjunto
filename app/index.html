@@ -473,7 +473,7 @@ function mig(p){if(p.demo===undefined)p.demo=!/^[0-9a-f-]{36}$/i.test(p.id)&&['M
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.patients)S=seed();
 S.patients.forEach(mig);S.help??={};S.trial??=dkey();
-const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const saveLocal=()=>{if(window.CJ_SAINDO)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const save=()=>{saveLocal();nvAgendar()};
 const P=()=>S.patients.find(p=>p.id===S.cur)||S.patients[0];
 let day=dkey(),filt='todos',rtype='dia',rto='',vk='pa';
@@ -1344,7 +1344,7 @@ function nvOuvir(){
 async function nvConvite(){
   let c='';try{c=localStorage.getItem('cj-convite')||''}catch(e){}
   if(!c)return;
-  const r=await NV.sb.rpc('aceitar_convite',{p_codigo:c});
+  let r;try{r=await NV.sb.rpc('aceitar_convite',{p_codigo:c})}catch(e){return}
   try{localStorage.removeItem('cj-convite')}catch(e){}
   if(r.error){const m=String(r.error.message);
     toast(/expirado/.test(m)?'Este convite expirou. Peça um novo link.':/ja_usado/.test(m)?'Este convite já foi usado. Peça um novo link.':/limite_pessoas/.test(m)?'O plano de quem convidou chegou ao limite de pessoas.':'Não deu para aceitar o convite.');return}
@@ -1383,7 +1383,7 @@ async function bindAcesso(p){
   const b=$('#cvd');if(b)b.onclick=()=>conviteSheet(p);
   const box=$('#mbr');if(!box||!NV.me||!isU(p.id))return;
   if(!BASE[p.id]){box.innerHTML='<div class="it"><div class="muted">Enviando o paciente para a nuvem…</div></div>';return}
-  const r=await NV.sb.rpc('membros_de',{pid:p.id});if(!$('#mbr'))return;
+  let r;try{r=await NV.sb.rpc('membros_de',{pid:p.id})}catch(e){r={error:e}}if(!$('#mbr'))return;
   if(r.error){box.innerHTML='<div class="it"><div class="muted">Sem conexão agora.</div></div>';return}
   const dono=NV.papel[p.id]==='dono';
   box.innerHTML=(r.data||[]).map(m=>`<div class="it"><div><b>${esc(m.nome||m.email)}${m.usuario_id===NV.me?' (você)':''}</b><div class="muted">${esc(PAP[m.papel]||m.papel)} · ${esc(m.email||'')}</div></div>${dono&&m.papel!=='dono'?`<button type="button" class="btn2" data-rmm="${m.usuario_id}" data-n="${esc(m.nome||m.email)}">Remover</button>`:''}${!dono&&m.usuario_id===NV.me?`<button type="button" class="btn2" data-sair="1">Sair</button>`:''}</div>`).join('');

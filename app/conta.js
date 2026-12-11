@@ -154,6 +154,7 @@
 
   window.CJ_SAIR = async function () {
     try { if (window.CJ_SYNC_FLUSH) await window.CJ_SYNC_FLUSH(); } catch (e) {}
+    window.CJ_SAINDO = true;
     try { await sb.auth.signOut(); } catch (e) {}
     try { ['cj-conta', 'cj-base', 'cuidar-junto-v4'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
     location.reload();
