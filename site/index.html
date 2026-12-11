@@ -464,6 +464,9 @@ function draw(){el.innerHTML=P.map(p=>{let price,per;
 document.querySelectorAll('[data-b]').forEach(b=>b.addEventListener('click',()=>{bill=b.dataset.b;document.querySelectorAll('[data-b]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()}));
 function bindBiz(){document.querySelectorAll('[data-biz]').forEach(a=>a.onclick=()=>{const s=document.querySelector('#wl select');if(s)s.selectedIndex=2})}
 draw();
+// preços atualizados pelo painel
+try{const C=window.CJ||{};if(C.url)fetch(C.url+'/rest/v1/planos?select=codigo,preco_mensal,preco_anual,preco_por_paciente',{headers:{apikey:C.anon}}).then(r=>r.ok?r.json():[]).then(ls=>{const nm={gratis:'Grátis',familia:'Família',profissional:'Profissional',empresas:'Empresas'};let mud=false;
+  (ls||[]).forEach(x=>{const p=P.find(y=>y.n===nm[x.codigo]);if(!p)return;if(p.m&&x.preco_mensal!=null&&+x.preco_mensal!==p.m){p.m=+x.preco_mensal;mud=true}if(p.a&&x.preco_anual!=null&&+x.preco_anual!==p.a){p.a=+x.preco_anual;mud=true}if(p.pp&&x.preco_por_paciente!=null&&+x.preco_por_paciente!==p.pp){p.pp=+x.preco_por_paciente;mud=true}});if(mud)draw()}).catch(()=>{})}catch(e){}
 const CO={plan:'Família',cyc:'a',name:'',email:'',phone:'',doc:'',pass:'',pay:'pix',step:1,link:'',erro:''};
 const co=document.getElementById('co'),cobd=document.getElementById('cobd');
 const e2=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

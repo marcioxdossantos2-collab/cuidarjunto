@@ -277,7 +277,7 @@ $('#atz').onclick=()=>{carregar();if(secAtual==='emails')abrirPasta(pasta,true)}
 
 // ---------- navegação ----------
 function ir(s){if(!$('#s-'+s))s='geral';secAtual=s;$$('.sec').forEach(x=>x.classList.toggle('on',x.id==='s-'+s));$$('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.s===s?'page':'false'));
-  history.replaceState(null,'','#'+s);scrollTo(0,0);if(s==='emails'&&!D.caixa)abrirPasta('entrada');if(s==='sistema')desSistema()}
+  history.replaceState(null,'','#'+s);scrollTo(0,0);if(s==='emails'&&pasta!=='escrever')abrirPasta(pasta);if(s==='sistema')desSistema()}
 $$('#nav button').forEach(b=>b.onclick=()=>ir(b.dataset.s));
 
 // ---------- carregar dados ----------
