@@ -27,6 +27,8 @@ async function pagina(sess, vp = { width: 390, height: 844 }) {
   p.on('response', (r) => { if (r.status() >= 400) p.ruins.push(r.status() + ' ' + r.url().slice(0, 90)); });
   return p;
 }
+const canon = (v) => Array.isArray(v) ? v.map(canon) : v && typeof v === 'object' ? Object.keys(v).sort().reduce((o, k) => { o[k] = canon(v[k]); return o; }, {}) : v;
+const igual = (x, y) => JSON.stringify(canon(x)) === JSON.stringify(canon(y));
 const LS = () => JSON.parse(localStorage.getItem('cuidar-junto-v4') || 'null');
 
 try {
@@ -121,8 +123,27 @@ try {
   await (await a.$$('[data-k]'))[1].click(); await a.waitForTimeout(250); await p.click('[data-rt=water]'); await a.click('#sheet button[type=submit]');
   const t3 = await espera(async () => { const d = (await rest(A.access_token, 'pacientes?select=dados&id=eq.' + pid))[0].dados; const ch = Object.values(d.checks || {})[0] || {}; const w = Object.values(d.routine || {})[0]?.water; return Object.keys(ch).length === 2 && w === 400; }, 15000, 400);
   ok('registros feitos ao mesmo tempo ficam os dois salvos', t3 >= 0, t3 + ' ms');
-  const t3b = await espera(async () => { const x = await a.evaluate(LS), y = await p.evaluate(LS); return JSON.stringify(x.patients[0].checks) === JSON.stringify(y.patients[0].checks) && JSON.stringify(x.patients[0].routine) === JSON.stringify(y.patients[0].routine); }, 15000, 400);
+  const t3b = await espera(async () => { const x = await a.evaluate(LS), y = await p.evaluate(LS); return igual(x.patients[0].checks, y.patients[0].checks) && igual(x.patients[0].routine, y.patients[0].routine); }, 15000, 400);
   ok('os dois celulares terminam com os mesmos dados', t3b >= 0, t3b + ' ms');
+
+  // ---------- fotos (documento grande) ----------
+  await a.click('#tabs [data-t=ocorr]'); await a.waitForTimeout(400); await p.click('#tabs [data-t=ocorr]').catch(() => {});
+  const foto = Buffer.from((await a.evaluate(() => { const c = document.createElement('canvas'); c.width = 1600; c.height = 1200; const x = c.getContext('2d'); for (let i = 0; i < 9000; i++) { x.fillStyle = 'hsl(' + (Math.random() * 360) + ',70%,' + (30 + Math.random() * 50) + '%)'; x.fillRect(Math.random() * 1600, Math.random() * 1200, 40, 40); } return c.toDataURL('image/jpeg', .9); })).split(',')[1], 'base64');
+  const tF0 = Date.now();
+  for (let i = 1; i <= 8; i++) { await a.setInputFiles('#dfile', { name: 'foto' + i + '.jpg', mimeType: 'image/jpeg', buffer: foto }); await a.waitForSelector('#dprev img', { timeout: 8000 }); await a.fill('#dtx', 'Foto de teste ' + i); await a.click('#dform button[type=submit]'); await a.waitForTimeout(250); }
+  const tF = await espera(async () => { const x = await p.evaluate(LS); return x.patients[0].diary.filter((d) => d.img).length === 8; }, 30000, 400);
+  const tam = Math.round(JSON.stringify((await rest(A.access_token, 'pacientes?select=dados&id=eq.' + pid))[0].dados).length / 1024);
+  ok('8 fotos no diário chegam ao familiar', tF >= 0, 'foto original ' + Math.round(foto.length / 1024) + ' KB; documento no servidor ' + tam + ' KB; ' + (Date.now() - tF0) + ' ms no total');
+  const guard = await a.evaluate(() => { try { return Math.round(localStorage.getItem('cuidar-junto-v4').length / 1024); } catch (e) { return -1; } });
+  info('cópia guardada no aparelho: ' + guard + ' KB (limite comum do navegador: ~5.000 KB)');
+  await p.click('#tabs [data-t=hoje]').catch(() => {}); await a.click('#tabs [data-t=hoje]'); await a.waitForTimeout(300); await p.click('[data-rt=urine]');
+  const tG = await espera(async () => { const x = await a.evaluate(LS); return Object.values(x.patients[0].routine || {}).some((d) => (d.urine || []).length === 1); }, 15000, 200);
+  ok('com o documento grande, o tempo real continua funcionando', tG >= 0 && tG < 12000, tG + ' ms');
+
+  // ---------- segundo aparelho da mesma conta ----------
+  { const a2 = await pagina(A, { width: 412, height: 915 }); await a2.goto(APP, { waitUntil: 'load' });
+    const t = await espera(async () => { const x = await a2.evaluate(LS); return x && x.patients.some((q) => q.id === pid && q.meds.length === 1 && q.diary.length === 8); }, 15000);
+    ok('celular novo com a mesma conta recebe tudo da nuvem', t >= 0, t + ' ms'); ok('celular novo sem erros', a2.erros.filter((e) => !/Failed to load resource/.test(e)).length === 0, a2.erros.slice(0, 2).join(' | ')); await a2.context().close(); }
 
   // ---------- só acompanha ----------
   await a.click('#tabs [data-t=perfil]'); await a.waitForTimeout(700); await a.click('#cvd'); await a.waitForTimeout(250); await a.check('#sheet [name=pap][value=leitura]', { force: true }); await a.click('#cvg'); await a.waitForSelector('#cvl', { timeout: 8000 }); const link2 = await a.inputValue('#cvl'); await a.click('#sheet [data-x]');
@@ -156,7 +177,10 @@ try {
   await a.context().setOffline(false); await a.evaluate(() => dispatchEvent(new Event('online')));
   const t5 = await espera(async () => Object.values((await rest(A.access_token, 'pacientes?select=dados&id=eq.' + pid))[0].dados.routine || {})[0]?.water === 600, 15000, 500);
   ok('registro feito sem internet é enviado quando a conexão volta', t5 >= 0, t5 + ' ms');
-  const errosA = a.erros.filter((e) => !/ERR_INTERNET_DISCONNECTED|Failed to fetch|Failed to load resource|NetworkError|net::/.test(e));
+  await a.waitForTimeout(4000); await p.click('[data-rt=urine]');
+  const t6 = await espera(async () => { const x = await a.evaluate(LS); return Object.values(x.patients[0].routine || {}).some((d) => (d.urine || []).length === 2); }, 20000, 250);
+  ok('depois de ficar sem internet, o tempo real volta sozinho', t6 >= 0 && t6 < 15000, t6 + ' ms');
+  const errosA = a.erros.filter((e) => !/ERR_INTERNET_DISCONNECTED|Failed to fetch|Failed to load resource|NetworkError|net::|WebSocket connection/.test(e));
   ok('app do dono sem erros de programa', errosA.length === 0, errosA.slice(0, 3).join(' | '));
   const errosP = p.erros.filter((e) => !/Failed to load resource|net::/.test(e)); ok('app do familiar sem erros de programa', errosP.length === 0, errosP.slice(0, 3).join(' | '));
   ok('nenhum arquivo do app faltando', a.ruins.filter((r) => !/convite|\/rest\/|\/auth\//.test(r)).length === 0, a.ruins.slice(0, 3).join(' | '));
