@@ -18,7 +18,7 @@ $$;
 -- Se a conta tem mais pacientes ou pessoas do que o plano permite (ex.: o teste acabou), valem os mais antigos; o resto fica só para leitura.
 create or replace function public.pode_editar_paciente(pid uuid) returns boolean
 language plpgsql stable security definer set search_path = public as $$
-declare dono uuid; pl text; maxp int; maxc int; pos int; papel text;
+declare dono uuid; pl text; maxp int; maxc int; pos int; v_papel text;
 begin
   if auth.uid() is null or pid is null then return false; end if;
   select dono_id into dono from public.pacientes where id = pid;
@@ -27,14 +27,14 @@ begin
   if pl is null then return false; end if;
   select max_pacientes, max_cuidadores into maxp, maxc from public.planos where codigo = pl;
   if maxp is not null then
-    select n into pos from (select id, row_number() over (order by criado_em, id) n from public.pacientes where dono_id = dono) t where id = pid;
+    select t.n into pos from (select p2.id, row_number() over (order by p2.criado_em, p2.id) n from public.pacientes p2 where p2.dono_id = dono) t where t.id = pid;
     if pos > maxp then return false; end if;
   end if;
   if dono = auth.uid() then return true; end if;
-  select m.papel into papel from public.membros_paciente m where m.paciente_id = pid and m.usuario_id = auth.uid();
-  if papel is distinct from 'cuidador' then return false; end if;
+  select m.papel into v_papel from public.membros_paciente m where m.paciente_id = pid and m.usuario_id = auth.uid();
+  if v_papel is distinct from 'cuidador' then return false; end if;
   if maxc is not null then
-    select n into pos from (select usuario_id, row_number() over (order by criado_em, usuario_id) n from public.membros_paciente where paciente_id = pid and papel <> 'dono') t where usuario_id = auth.uid();
+    select t.n into pos from (select m2.usuario_id, row_number() over (order by m2.criado_em, m2.usuario_id) n from public.membros_paciente m2 where m2.paciente_id = pid and m2.papel <> 'dono') t where t.usuario_id = auth.uid();
     if pos > maxc - 1 then return false; end if;
   end if;
   return true;
