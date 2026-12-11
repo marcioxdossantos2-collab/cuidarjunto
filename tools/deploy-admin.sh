@@ -34,6 +34,7 @@ sleep 8
 apk add --no-cache curl >/dev/null 2>&1
 TK=$(grep '^ROTINA_TOKEN=' .env | cut -d= -f2-); A=$(grep '^ANON_KEY=' .env | cut -d= -f2-)
 chama() { curl -s -m 120 -X POST http://supabase-envoy:8000/functions/v1/admin -H "apikey: $A" -H "Authorization: Bearer $A" -H "x-rotina-token: $TK" -H 'Content-Type: application/json' -d "$1"; echo; }
+echo "== porta 993:"; timeout 8 nc -zv 172.65.188.64 993 2>&1 | tail -1; timeout 8 nc -zv 172.65.188.64 465 2>&1 | tail -1
 echo "== diagnostico (1a vez baixa as bibliotecas)"; chama '{"acao":"diagnostico"}'
 echo "== rotina simulada"; chama '{"acao":"rotina","simular":true}'
 echo "== sem token (deve recusar)"; curl -s -X POST http://supabase-envoy:8000/functions/v1/admin -H "apikey: $A" -H 'Content-Type: application/json' -d '{"acao":"caixa"}'; echo

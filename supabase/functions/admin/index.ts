@@ -41,7 +41,10 @@ async function enviar(o: { para: string; assunto: string; html: string; texto?: 
   if (erro) throw new Error(erro);
 }
 async function comImap<R>(fn: (c: ImapFlow) => Promise<R>): Promise<R> {
-  const c = new ImapFlow({ host: IMAP_HOST, port: 993, secure: true, auth: { user: MAIL_USER, pass: MAIL_PASS }, logger: false });
+  // Conecta pelo IPv4 (o IPv6 do provedor recusa a conexão daqui)
+  let host = IMAP_HOST;
+  try { const ips = await Deno.resolveDns(IMAP_HOST, 'A'); if (ips[0]) host = ips[0]; } catch { /* usa o nome */ }
+  const c = new ImapFlow({ host, port: 993, secure: true, servername: IMAP_HOST, tls: { servername: IMAP_HOST }, auth: { user: MAIL_USER, pass: MAIL_PASS }, logger: false, connectionTimeout: 20000, greetingTimeout: 15000 } as ConstructorParameters<typeof ImapFlow>[0]);
   await c.connect();
   try { return await fn(c); } finally { try { await c.logout(); } catch { /* */ } }
 }
