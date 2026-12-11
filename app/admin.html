@@ -62,6 +62,15 @@ dialog label{display:block;font-weight:700;font-size:14px;margin-top:10px}dialog
 dialog .bt{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
 dialog .bt button{min-height:42px;padding:0 16px;border-radius:10px;font:inherit;font-weight:700;cursor:pointer;border:1px solid #d6deea;background:#fff}
 dialog .bt button.p{background:#0a2342;color:#fff;border-color:#0a2342}
+#de{max-width:1060px;width:96vw;padding:0}
+#de .eg{display:flex;flex-wrap:wrap;min-height:0}
+#de .ef{flex:1 1 300px;padding:20px;max-height:88vh;overflow:auto}
+#de .ep{flex:1.6 1 420px;background:#eef2f7;padding:14px;display:flex;flex-direction:column;gap:8px}
+#de .ep iframe{flex:1;width:100%;min-height:520px;border:0;border-radius:12px;background:#fff}
+#de textarea,#de input[type=text],#de input[type=url],#de input[type=date]{width:100%;margin-top:5px;font:inherit;font-size:15px;border:1px solid #d6deea;border-radius:10px;padding:10px 12px;color:#0e1a33}
+#de .two{display:flex;gap:8px}#de .two label{flex:1}
+#de .ok{color:#0b6b49;font-weight:700;font-size:14px;min-height:18px;margin:10px 0 0}
+#de .bt{flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -119,7 +128,25 @@ dialog .bt button.p{background:#0a2342;color:#fff;border-color:#0a2342}
   <div class="bt"><button value="x">Cancelar</button><button class="p" value="ok" id="dok">Salvar</button></div>
 </form></dialog>
 
+<dialog id="de"><div class="eg">
+  <form class="ef" id="ef" onsubmit="return false">
+    <h3>E-mail de cobrança</h3><p id="edp"></p>
+    <label>Tipo<select id="et"></select></label>
+    <div class="two"><label>Valor (R$)<input type="number" id="ev" min="0" step="0.01"></label><label>Vencimento<input type="date" id="evc"></label></div>
+    <label id="elim">Prazo antes de pausar<input type="date" id="el"></label>
+    <label>Link de pagamento do Asaas<input type="url" id="elk" placeholder="https://www.asaas.com/i/..."></label>
+    <p style="margin:4px 0 0;font-size:12.5px">No Asaas: Cobranças, abra a cobrança e copie o link da fatura.</p>
+    <label>Recado extra (opcional)<textarea id="ex" rows="3" maxlength="600"></textarea></label>
+    <label>Assinatura<input type="text" id="eas" maxlength="80"></label>
+    <p class="ok" id="eok" role="status"></p>
+    <div class="bt"><button type="button" id="ecl">Fechar</button><button type="button" id="ebx">Baixar .html</button><button type="button" id="emt">Abrir no e-mail</button><button type="button" class="p" id="ecp">Copiar e-mail</button></div>
+    <p style="margin:12px 0 0;font-size:12.5px">Copie, abra o webmail da Hostinger (ou Gmail/Outlook), escreva para o cliente e cole no corpo da mensagem: o timbrado vai junto.</p>
+  </form>
+  <div class="ep"><b style="font-size:13px;color:#33425a">Assunto: <span id="eas2"></span></b><iframe id="eif" title="Prévia do e-mail"></iframe></div>
+</div></dialog>
+
 <script src="/config.js"></script>
+<script src="/email-cobranca.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function(){
@@ -189,12 +216,13 @@ function desenhar(){
     <td>${esc(PL[x.plano]||x.plano||'–')}<small>${esc(x.ciclo||'')}</small></td>
     <td><span class="pill s-${esc(x.status)}">${esc(ST[x.status]||x.status||'–')}</span></td>
     <td>${dt(x.vence_em)}</td><td>${x.pacientes||0}</td><td>${brl(x.total_pago)}</td>
-    <td class="ac"><button type="button" data-a="dias" data-u="${x.usuario_id}">+ Dias</button><button type="button" data-a="plano" data-u="${x.usuario_id}">Plano</button><button type="button" class="${bl?'ok':'bad'}" data-a="${bl?'reativar':'bloquear'}" data-u="${x.usuario_id}">${bl?'Reativar':'Bloquear'}</button></td></tr>`}).join('');
+    <td class="ac"><button type="button" data-a="email" data-u="${x.usuario_id}">E-mail</button><button type="button" data-a="dias" data-u="${x.usuario_id}">+ Dias</button><button type="button" data-a="plano" data-u="${x.usuario_id}">Plano</button><button type="button" class="${bl?'ok':'bad'}" data-a="${bl?'reativar':'bloquear'}" data-u="${x.usuario_id}">${bl?'Reativar':'Bloquear'}</button></td></tr>`}).join('');
   $('#tb').querySelectorAll('button').forEach(b=>b.onclick=()=>acao(b.dataset.a,CL.find(x=>x.usuario_id===b.dataset.u)));
 }
 $('#q').oninput=desenhar;
 
 function acao(a,c){
+  if(a==='email'){emailCobranca(c);return}
   const d=$('#dl');$('#der').textContent='';$('#dp').textContent=(c.nome||c.email)+' · '+(PL[c.plano]||c.plano)+' · '+(ST[c.status]||c.status);
   if(a==='dias'){$('#dt').textContent='Dar dias de acesso';$('#dc').innerHTML='<label>Quantos dias<input type="number" id="vd" min="1" max="365" value="7"></label><label>Motivo (opcional)<input type="text" id="vn" maxlength="120" style="min-height:42px;border:1px solid #d6deea;border-radius:10px;padding:0 12px;font:inherit"></label>'}
   else if(a==='plano'){$('#dt').textContent='Trocar plano';$('#dc').innerHTML='<label>Novo plano<select id="vp">'+Object.entries(PL).map(([k,n])=>`<option value="${k}" ${k===c.plano?'selected':''}>${n}</option>`).join('')+'</select></label>'}
@@ -211,6 +239,33 @@ function acao(a,c){
     if(r.error){$('#der').textContent='Não deu certo: '+r.error.message;return}
     d.close();carregar()};
 }
+const PRECO={familia:{mensal:19.90,anual:149.90},profissional:{mensal:49.90,anual:379.90}};
+const iso=d=>{d=d?new Date(d):new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let EC=null,EM=null;
+function emailCobranca(c){
+  EC=c;const E=window.EmailCobranca;
+  $('#edp').textContent=(c.nome||'(sem nome)')+' · '+c.email;
+  $('#et').innerHTML=Object.entries(E.TIPOS).map(([k,t])=>`<option value="${k}">${t.nome}</option>`).join('');
+  const venc=c.vence_em&&new Date(c.vence_em);$('#et').value=c.status==='atrasada'||(venc&&venc<new Date())?'atraso':'lembrete';
+  const pr=PRECO[c.plano];$('#ev').value=pr?(pr[c.ciclo]||pr.mensal).toFixed(2):'';
+  $('#evc').value=iso(c.vence_em);$('#el').value=iso(new Date(Date.now()+5*864e5));$('#elk').value='';$('#ex').value='';
+  if(!$('#eas').value)$('#eas').value='Equipe Cuidar Junto';$('#eok').textContent='';
+  atualizarEmail();$('#de').showModal();
+}
+function atualizarEmail(){
+  if(!EC)return;const t=$('#et').value;$('#elim').hidden=t!=='aviso';
+  EM=window.EmailCobranca.montar({tipo:t,nome:EC.nome,plano:PL[EC.plano]||EC.plano||'Família',ciclo:EC.ciclo,valor:$('#ev').value,vencimento:$('#evc').value,limite:$('#el').value,proximo:t==='pago'&&EC.vence_em?iso(EC.vence_em):'',link:$('#elk').value.trim(),extra:$('#ex').value.trim(),assinatura:$('#eas').value.trim()});
+  $('#eas2').textContent=EM.assunto;$('#eif').srcdoc=EM.html;
+}
+['#et','#ev','#evc','#el','#elk','#ex','#eas'].forEach(s=>$(s).addEventListener('input',atualizarEmail));
+$('#ecl').onclick=()=>$('#de').close();
+$('#ecp').onclick=async()=>{
+  if($('#et').value!=='pago'&&!$('#elk').value.trim()&&!confirm('Sem o link de pagamento o e-mail vai sem o botão de pagar. Copiar assim mesmo?'))return;
+  try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([EM.html],{type:'text/html'}),'text/plain':new Blob([$('#eif').contentDocument.body.innerText],{type:'text/plain'})})]);$('#eok').textContent='Copiado. Agora é só colar no corpo do e-mail.'}
+  catch(e){const d=$('#eif').contentDocument,r=d.createRange();r.selectNodeContents(d.body);const sl=d.getSelection();sl.removeAllRanges();sl.addRange(r);d.execCommand('copy');$('#eok').textContent='Copiado. Agora é só colar no corpo do e-mail.'}
+};
+$('#emt').onclick=()=>{location.href='mailto:'+encodeURIComponent(EC.email)+'?subject='+encodeURIComponent(EM.assunto)};
+$('#ebx').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([EM.html],{type:'text/html'}));a.download='cobranca-'+String(EC.nome||'cliente').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-')+'.html';a.click()};
 entrar();
 })();
 </script>
