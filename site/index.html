@@ -591,9 +591,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
   // entrada ao rolar
   if(!RM&&'IntersectionObserver' in window){
     var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px',threshold:.08});
-    var sel='.band .sec-h,.steps>li,.gal>figure,.dm-steps>li,.dm-stage,#plans,.pays,.band .wrap>.grid>*,.band .wrap>ul>li,.band .wrap>ol>li,details,.band form';
+    var sel='.band .sec-h,.steps>li,.gal,.dm-steps,.dm-stage,#plans,.pays,.band .wrap>.grid>*,.band .wrap>ul>li,.band .wrap>ol>li,details,.band form';
     document.querySelectorAll(sel).forEach(function(el){if(el.closest('.co')||el.getBoundingClientRect().top<innerHeight*.9)return;
       var i=0,p=el.previousElementSibling;while(p&&i<5){i++;p=p.previousElementSibling}el.style.setProperty('--d',(Math.min(i,4)*.08)+'s');el.classList.add('rv');io.observe(el)});
+    // garantia: nada fica invisível se a pessoa pular direto para outra parte da página
+    var tk=0;addEventListener('scroll',function(){if(tk)return;tk=setTimeout(function(){tk=0;document.querySelectorAll('.rv:not(.in)').forEach(function(el){if(el.getBoundingClientRect().top<innerHeight*.95){el.classList.add('in');io.unobserve(el)}})},180)},{passive:true});
   }
 })();
 </script>

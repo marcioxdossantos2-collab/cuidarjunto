@@ -26,6 +26,8 @@
       : '<b>Instalar ' + NOME + '</b><small>Fica na tela inicial e abre em tela cheia.</small>';
     bar.innerHTML = '<img src="' + ic + '" alt=""><div>' + txt + '</div>' + (modo === 'pronto' ? '<button type="button" class="ok">Instalar</button>' : '') + '<button type="button" class="no" aria-label="Fechar">' + (modo === 'pronto' ? 'Agora não' : 'Fechar') + '</button>';
     document.body.appendChild(bar);
+    // fica acima da barra de abas, sem cobrir a navegação
+    var nav = document.querySelector('#tabs, nav.tabs, nav[aria-label]'); if (nav && nav.offsetParent !== null && /fixed|sticky/.test(getComputedStyle(nav).position)) bar.style.bottom = 'calc(' + (nav.offsetHeight + 22) + 'px + env(safe-area-inset-bottom))';
     bar.querySelector('.no').onclick = function () { fechar(true); };
     var ok = bar.querySelector('.ok');
     if (ok) ok.onclick = async function () { if (!ev) return; ev.prompt(); try { var r = await ev.userChoice; if (r && r.outcome === 'accepted') fechar(false); } catch (e) {} ev = null; };
