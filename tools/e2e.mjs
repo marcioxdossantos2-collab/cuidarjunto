@@ -85,7 +85,7 @@ try {
   const pid = s.patients[0].id;
   await a.click('#tabs [data-t=cuidados]'); await a.waitForTimeout(400); await a.click('#addM'); await a.waitForTimeout(400);
   await a.fill('#sheet [name=name]', 'Dipirona'); await a.waitForTimeout(300);
-  ok('aviso de alergia aparece ao cadastrar remédio', /alerg/i.test(await a.textContent('#sheet')));
+  ok('aviso de alergia aparece ao cadastrar remédio', ((await a.textContent('#alg')) || '').trim().length > 0, ((await a.textContent('#alg')) || '').trim().slice(0, 70));
   await a.fill('#sheet [name=name]', 'Losartana'); await a.fill('#sheet [name=dose]', '50 mg'); await a.fill('#sheet [name=times]', '08:00, 20:00'); await a.click('#sheet button[type=submit]');
   const tMed = await espera(async () => ((await rest(A.access_token, 'pacientes?select=dados&id=eq.' + pid))[0]?.dados?.meds || []).some((m) => m.name === 'Losartana'), 8000);
   ok('remédio novo chega ao servidor', tMed >= 0, tMed + ' ms');
