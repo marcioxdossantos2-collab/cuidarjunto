@@ -167,6 +167,7 @@
     window.CJ_SAINDO = true;
     try { await sb.auth.signOut(); } catch (e) {}
     try { ['cj-conta', 'cj-base', 'cuidar-junto-v4'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
+    try { await new Promise(function (ok) { var d = indexedDB.deleteDatabase('cj-fotos'); d.onsuccess = d.onerror = d.onblocked = ok; setTimeout(ok, 1500); }); } catch (e) {}
     location.reload();
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
