@@ -22,7 +22,7 @@ echo "8 Pedro registra (versao 1->2):"; api $TB -X PATCH "$G/rest/v1/pacientes?i
 echo "9 Ana com versao antiga (deve voltar vazio = conflito):"; api $TA -X PATCH "$G/rest/v1/pacientes?id=eq.$PID&versao=eq.1" -H 'Prefer: return=representation' -d '{"versao":2}' | jq -c '[.[]|.versao]'
 echo "10 Ana le o registro do Pedro:"; api $TA "$G/rest/v1/pacientes?select=dados->checks"; echo
 C2=$(api $TA -X POST $G/rest/v1/rpc/criar_convite -d "{\"pid\":\"$PID\",\"p_papel\":\"leitura\"}" | tr -d '"')
-api $TC -X POST $G/rest/v1/rpc/aceitar_convite -d "{\"p_codigo\":\"$C2\"}" >/dev/null
+echo "10b convite leitura: $C2"; api $TC -X POST $G/rest/v1/rpc/aceitar_convite -d "{\"p_codigo\":\"$C2\"}"; echo
 echo "11 Lu (so acompanha) tenta editar (deve voltar vazio):"; api $TC -X PATCH "$G/rest/v1/pacientes?id=eq.$PID" -H 'Prefer: return=representation' -d '{"versao":9}' | jq -c '[.[]|.versao]'
 echo "12 membros (Ana):"; api $TA -X POST $G/rest/v1/rpc/membros_de -d "{\"pid\":\"$PID\"}" | jq -c '[.[]|[.nome,.papel]]'
 echo "13 situacao Lu:"; api $TC -X POST $G/rest/v1/rpc/minha_situacao -d '{}' | jq -c .
