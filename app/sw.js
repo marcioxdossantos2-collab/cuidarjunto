@@ -1,5 +1,5 @@
 // Cuidar Junto: guarda o app no aparelho para abrir mesmo sem internet.
-const V = 'cj-v1';
+const V = 'cj-v2';
 const BASE = ['/', '/index.html', '/conta.js', '/manifest.webmanifest', '/icon.svg', '/icon-192.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(BASE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== V).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });

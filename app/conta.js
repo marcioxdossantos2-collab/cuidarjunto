@@ -8,6 +8,14 @@
   try {
     if (window.supabase && CJ.url && CJ.anon) sb = window.supabase.createClient(CJ.url, CJ.anon);
   } catch (e) {}
+  window.CJ_SB = sb;
+  // convite por link: guarda o código até a pessoa entrar na conta
+  try {
+    var cv = new URLSearchParams(location.search).get('convite');
+    if (cv && /^[a-z0-9]{6,40}$/i.test(cv)) { localStorage.setItem('cj-convite', cv); history.replaceState(null, '', location.pathname + location.hash); }
+  } catch (e) {}
+  var convite = ''; try { convite = localStorage.getItem('cj-convite') || ''; } catch (e) {}
+  function avisarSessao(s) { window.CJ_SESSAO = s; try { window.dispatchEvent(new CustomEvent('cj-sessao', { detail: s })); } catch (e) {} }
 
   var css = '#cjc{position:fixed;inset:0;z-index:60;background:linear-gradient(160deg,#0a2342 0%,#124a6e 58%,#1b7a95 100%);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;font-family:inherit}' +
     '#cjc .bx{background:#fff;color:#0e1a33;border-radius:24px;padding:26px 22px;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,.25)}' +
@@ -22,14 +30,16 @@
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   var esc = function (v) { return String(v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var modo = location.hash === '#criar' ? 'criar' : 'entrar';
+  var modo = location.hash === '#criar' || convite ? 'criar' : 'entrar';
+  var infoConvite = null;
   var box;
 
   function tela() {
     if (!box) { box = document.createElement('div'); box.id = 'cjc'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'cjh'); document.body.appendChild(box); }
     var criar = modo === 'criar';
     box.innerHTML = '<form class="bx" novalidate><h2 id="cjh">' + (criar ? 'Criar conta grátis' : 'Entrar no Cuidar Junto') + '</h2>' +
-      '<p>' + (criar ? '14 dias do plano Família grátis. Sem cartão.' : 'Use o e-mail e a senha da sua conta.') + '</p>' +
+      (infoConvite ? '<p style="background:#e3f1f7;color:#0f4f69;border-radius:12px;padding:10px 12px;font-weight:600">' + esc(infoConvite.convidou) + ' convidou você para acompanhar os cuidados de ' + esc(infoConvite.paciente) + '. ' + (criar ? 'Crie sua conta para entrar.' : 'Entre com sua conta.') + '</p>' : '') +
+      '<p>' + (infoConvite ? (criar ? 'Quem é convidado não paga nada.' : 'Use o e-mail e a senha da sua conta.') : criar ? '14 dias do plano Família grátis. Sem cartão.' : 'Use o e-mail e a senha da sua conta.') + '</p>' +
       (criar ? '<label>Seu nome<input type="text" name="nome" autocomplete="name" required></label>' : '') +
       '<label>E-mail<input type="email" name="email" autocomplete="email" required></label>' +
       '<label>Senha<input type="password" name="senha" autocomplete="' + (criar ? 'new-password' : 'current-password') + '" required' + (criar ? ' placeholder="Mínimo de 8 caracteres"' : '') + '></label>' +
@@ -66,7 +76,7 @@
         if (!r.data.session) { er.style.color = '#0f8a5f'; er.textContent = 'Enviamos um link para o seu e-mail. Confirme e depois entre.'; bt.disabled = false; return; }
         if (criar) await sb.from('consentimentos').insert(['termos', 'privacidade', 'dados_saude'].map(function (t) { return { usuario_id: r.data.session.user.id, tipo: t, versao: TERMOS }; }));
         if (location.hash === '#criar') history.replaceState(null, '', location.pathname);
-        box.remove(); box = null; situacao(r.data.session);
+        box.remove(); box = null; situacao(r.data.session); avisarSessao(r.data.session);
       } catch (x) {
         var m = String((x && x.message) || x);
         er.textContent = /invalid login/i.test(m) ? 'E-mail ou senha não conferem.' : /already|registered/i.test(m) ? 'Esse e-mail já tem conta. Toque em Já tenho conta.' : 'Não deu certo agora: ' + m;
@@ -84,13 +94,14 @@
 
   async function situacao(sess) {
     try {
-      var r = await sb.from('assinaturas').select('plano,status,vence_em').eq('usuario_id', sess.user.id).maybeSingle();
-      var a = r.data; if (!a) return;
+      var r = await sb.rpc('minha_situacao');
+      var a = r.data && r.data[0]; if (!a) return;
       try { localStorage.setItem(CACHE, JSON.stringify(a)); } catch (e) {}
       window.CJ_CONTA = a;
       var nomes = { gratis: 'Grátis', familia: 'Família', profissional: 'Profissional', empresas: 'Empresas' };
       var dt = new Date(a.vence_em).toLocaleDateString('pt-BR');
       var venceu = new Date(a.vence_em) < new Date();
+      if (a.convidado) return;
       if (a.status === 'teste' && !venceu) aviso('Teste do plano ' + nomes[a.plano] + ' até ' + dt + '. <a href="' + SITE + '/#planos">Assinar</a>', 7000);
       else if (a.status === 'atrasada') aviso('Sua assinatura está com pagamento pendente. <a href="' + SITE + '/#planos">Regularizar</a>', 9000);
       else if (a.status !== 'ativa' || venceu) aviso('Seu período de teste acabou. <a href="' + SITE + '/#planos">Escolher um plano</a>', 9000);
@@ -123,10 +134,11 @@
     if (recuperando) { setTimeout(function () { if (!box) novaSenha(); }, 400); return; }
     var s = null;
     try { s = (await sb.auth.getSession()).data.session; } catch (e) {}
-    if (s) { situacao(s); return; }
+    if (s) { situacao(s); avisarSessao(s); return; }
     var offline = !navigator.onLine;
     var conhecido = false; try { conhecido = !!localStorage.getItem(CACHE); } catch (e) {}
     if (offline && conhecido) return; // sem internet, quem já entrou antes continua usando
+    if (convite) { try { var v = await sb.rpc('ver_convite', { p_codigo: convite }); if (v.data && v.data[0] && v.data[0].valido) infoConvite = v.data[0]; } catch (e) {} }
     tela();
   }
 
@@ -134,11 +146,17 @@
     var a = window.CJ_CONTA;
     if (!a) { try { a = JSON.parse(localStorage.getItem(CACHE)); } catch (e) {} }
     if (!a) return 'Entre na sua conta para ver o plano';
+    if (a.convidado) return 'Acesso liberado pelo plano de quem convidou você';
     var nomes = { gratis: 'Grátis', familia: 'Família', profissional: 'Profissional', empresas: 'Empresas' };
     var st = { teste: 'em teste até', ativa: 'ativa até', atrasada: 'pagamento pendente desde', cancelada: 'cancelada em', bloqueada: 'bloqueada desde' };
     return 'Plano ' + (nomes[a.plano] || a.plano) + ', ' + (st[a.status] || a.status) + ' ' + new Date(a.vence_em).toLocaleDateString('pt-BR');
   };
 
-  window.CJ_SAIR = async function () { try { await sb.auth.signOut(); localStorage.removeItem(CACHE); } catch (e) {} location.reload(); };
+  window.CJ_SAIR = async function () {
+    try { if (window.CJ_SYNC_FLUSH) await window.CJ_SYNC_FLUSH(); } catch (e) {}
+    try { await sb.auth.signOut(); } catch (e) {}
+    try { ['cj-conta', 'cj-base', 'cuidar-junto-v4'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
+    location.reload();
+  };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();

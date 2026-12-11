@@ -132,7 +132,7 @@ h3{font-size:17px;margin:22px 0 8px;font-weight:800;letter-spacing:-.01em}
 </style>
 <div class="app">
 <header class="wb" id="wb"></header>
-<div class="sample">Pacientes e dados de exemplo. Edite em Perfil ou zere a demonstração.</div>
+<div class="sample" id="sample">Pacientes e dados de exemplo. Edite em Perfil ou zere a demonstração.</div>
 <main id="main"></main>
 <style>
 nav.tabs{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));margin:0 10px 10px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:color-mix(in srgb,var(--app) 88%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:24px;box-shadow:var(--sh2);padding:4px;z-index:5}
@@ -427,7 +427,7 @@ function seed(){
   const today=dkey(),now=hm();
   const fam=a=>a.map(([name,rel,phone,email])=>({id:uid(),name,rel,phone,email}));
   const med=(name,dose,via,t,ind,presc,obs,stock,unit,per,x={})=>Object.assign({id:uid(),name,dose,via,times:t,ind,presc,obs,active:true,stock,unit,per,prn:false,int:6,prnWhy:''},x);
-  const p1={id:uid(),name:'Maria Aparecida Souza',birth:'1948-03-14',weight:'62',sangue:'O+',convenio:'Unimed',mode:'casa',hospital:'',leito:'',setor:'',medico:'Dra. Helena Prado (cardiologista)',allergies:'Dipirona, Sulfa',conditions:'Hipertensão, Diabetes tipo 2, Insuficiência cardíaca',
+  const p1={id:uid(),demo:true,name:'Maria Aparecida Souza',birth:'1948-03-14',weight:'62',sangue:'O+',convenio:'Unimed',mode:'casa',hospital:'',leito:'',setor:'',medico:'Dra. Helena Prado (cardiologista)',allergies:'Dipirona, Sulfa',conditions:'Hipertensão, Diabetes tipo 2, Insuficiência cardíaca',
     family:fam([['Ana','filha','11 98888-1234','ana@exemplo.com'],['Pedro','filho','11 97777-5678','pedro@exemplo.com'],['Rosa','cuidadora','11 96666-0000','']]),
     meds:[med('Losartana','50 mg','VO (oral)',['08:00','20:00'],'pressão','Dra. Helena Prado','',6,'comp.',1),
       med('Metformina','850 mg','VO (oral)',['07:30','19:30'],'diabetes','Dr. Carlos Melo','Após as refeições',40,'comp.',1),
@@ -437,7 +437,7 @@ function seed(){
       med('Paracetamol','750 mg','VO (oral)',[],'febre ou dor','Dra. Helena Prado','Máximo 4 doses por dia',18,'comp.',1,{prn:true,int:6,prnWhy:'febre acima de 37,8 °C ou dor'})],
     procs:[{id:uid(),name:'Glicemia capilar',times:['07:00','18:00'],obs:'Anotar valor'},{id:uid(),name:'Pressão arterial',times:['08:00','20:00'],obs:'Anotar valor'},{id:uid(),name:'Curativo no calcanhar direito',times:['09:00'],obs:'Soro fisiológico + cobertura'},{id:uid(),name:'Mudança de posição',times:['10:00','14:00','18:00'],obs:''}],
     checks:{},events:[],reports:[],vitals:[],prnLog:[],ranges:DEFR()};
-  const p2={id:uid(),name:'José Carlos Lima',birth:'1951-09-02',weight:'78',sangue:'A+',convenio:'SUS',mode:'hospital',hospital:'Hospital São Lucas',leito:'312-B',setor:'Clínica médica, 3º andar',medico:'Dr. Rafael Nunes',allergies:'Nenhuma conhecida',conditions:'Pneumonia, DPOC',
+  const p2={id:uid(),demo:true,name:'José Carlos Lima',birth:'1951-09-02',weight:'78',sangue:'A+',convenio:'SUS',mode:'hospital',hospital:'Hospital São Lucas',leito:'312-B',setor:'Clínica médica, 3º andar',medico:'Dr. Rafael Nunes',allergies:'Nenhuma conhecida',conditions:'Pneumonia, DPOC',
     family:fam([['Lúcia','esposa','21 99999-4321','lucia@exemplo.com'],['Marcos','filho','21 98888-1111','']]),
     meds:[med('Ceftriaxona','1 g','EV (endovenosa)',['10:00','22:00'],'pneumonia','Dr. Rafael Nunes','','','',1),
       med('Formoterol + Budesonida','1 inalação','Inalatória',['08:00','20:00'],'DPOC','Dr. Rafael Nunes','','','',1),
@@ -469,11 +469,12 @@ function seed(){
   p1.scales=[{id:uid(),k:'morse',date:ago(5),score:45,level:'Alto'},{id:uid(),k:'braden',date:ago(5),score:14,level:'Moderado'}];
   return{patients:[p1,p2],cur:p1.id,user:'Ana',tab:'hoje',trial:ago(3),help:{}};
 }
-function mig(p){p.routine??={};p.handovers??=[];p.wounds??=[];p.appts??=[];p.diary??=[];p.scales??=[];p.photo??='';p.waterGoal??=1500;for(const m of p.meds){m.color??='';m.form??='Comprimido';m.photo??=''}p.vitals??=[];p.prnLog??=[];p.ranges=Object.assign(DEFR(),p.ranges||{});p.sangue??='';p.convenio??='';for(const m of p.meds){m.stock??='';m.unit??='comp.';m.per??=1;m.prn??=false;m.int??=6;m.prnWhy??=''}}
+function mig(p){if(p.demo===undefined)p.demo=!/^[0-9a-f-]{36}$/i.test(p.id)&&['Maria Aparecida Souza','José Carlos Lima'].includes(p.name);p.routine??={};p.handovers??=[];p.wounds??=[];p.appts??=[];p.diary??=[];p.scales??=[];p.photo??='';p.waterGoal??=1500;for(const m of p.meds){m.color??='';m.form??='Comprimido';m.photo??=''}p.vitals??=[];p.prnLog??=[];p.ranges=Object.assign(DEFR(),p.ranges||{});p.sangue??='';p.convenio??='';for(const m of p.meds){m.stock??='';m.unit??='comp.';m.per??=1;m.prn??=false;m.int??=6;m.prnWhy??=''}}
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.patients)S=seed();
 S.patients.forEach(mig);S.help??={};S.trial??=dkey();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{saveLocal();nvAgendar()};
 const P=()=>S.patients.find(p=>p.id===S.cur)||S.patients[0];
 let day=dkey(),filt='todos',rtype='dia',rto='',vk='pa';
 
@@ -507,6 +508,7 @@ function header(){
   <div class="who"><div class="av" aria-hidden="true">${p.photo?`<img src="${esc(p.photo)}" alt="">`:esc(ini(p.name))}</div><div><h1>${esc(p.name)}</h1><div class="wbmeta">${age(p.birth)} anos${p.weight?' · '+esc(p.weight)+' kg':''}${p.sangue?' · '+esc(p.sangue):''} · registrando como ${esc(S.user)}</div></div></div>
   <div class="chips"><span class="chip ${p.mode==='hospital'?'h':''}"><span class="dot"></span>${p.mode==='hospital'?esc(p.hospital)+(p.leito?' · leito '+esc(p.leito):''):'Em casa'}</span><span class="chip al">Alergias: ${esc(p.allergies||'não informado')}</span>${p.conditions?`<span class="chip">${esc(p.conditions)}</span>`:''}</div>`;
   $('#swp').onclick=switcher;$('#sos').onclick=emgSheet;$('#hlp').onclick=helpSheet;
+  const sm=$('#sample');if(sm)sm.style.display=p.demo?'':'none';
 }
 
 function vHoje(){
@@ -827,7 +829,7 @@ function emgSheet(){
 
 function vPerfil(){
   const p=P();
-  return `<div class="trial"><span class="ib med">${IC.heart}</span><div style="flex:1"><b>Teste grátis do Premium</b><div class="muted">${trialLeft()?`Faltam ${trialLeft()} dia${trialLeft()===1?'':'s'} · tudo liberado`:'Teste encerrado'}</div></div><button type="button" class="btn pr" data-pw>Ver planos</button></div>
+  return `<div class="trial"><span class="ib med">${IC.heart}</span><div style="flex:1"><b>Sua assinatura</b><div class="muted">${window.CJ_TXT?esc(CJ_TXT()):'Entre na conta para ver o plano'}</div></div><button type="button" class="btn pr" data-pw>Ver planos</button></div>
   <h2>Paciente</h2>
   <div class="row" style="gap:14px;margin-bottom:6px"><span class="avp">${p.photo?`<img src="${esc(p.photo)}" alt="Foto do paciente">`:esc(ini(p.name))}</span><label class="btn2" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer">${IC.cam}Foto do paciente<input type="file" accept="image/*" id="pph" hidden></label>${p.photo?'<button type="button" class="btn2" id="pphx">Remover</button>':''}</div>
   <form id="pf">
@@ -841,19 +843,21 @@ function vPerfil(){
   <div id="hf" style="display:${p.mode==='hospital'?'block':'none'}"><label class="f">Hospital<input name="hospital" value="${esc(p.hospital)}"></label><div class="two"><label class="f">Leito<input name="leito" value="${esc(p.leito)}"></label><label class="f">Setor<input name="setor" value="${esc(p.setor)}"></label></div></div>
   <button class="btn pr" type="submit">Salvar paciente</button></form>
   <h2>Família e cuidadores</h2>
+  ${vAcesso(p)}
+  <h3 style="margin-top:16px">Contatos para relatórios</h3>
   <div class="list">${p.family.map(f=>`<div class="it"><div><b>${esc(f.name)}</b> <span class="muted">· ${esc(f.rel)}</span><div class="muted">${esc(f.phone||'')}${f.phone&&f.email?' · ':''}${esc(f.email||'')}</div></div><button type="button" class="btn2" data-ef="${f.id}">Editar</button></div>`).join('')}</div>
   <div class="row" style="margin-top:10px"><button type="button" class="btn pr" id="addF">+ Pessoa</button></div>
   <label class="f" style="margin-top:18px">Quem está usando o app agora<select id="usr">${p.family.map(f=>`<option ${f.name===S.user?'selected':''}>${esc(f.name)}</option>`).join('')}${p.family.some(f=>f.name===S.user)?'':`<option selected>${esc(S.user)}</option>`}</select></label>
   <h2>Outros pacientes</h2><div class="row"><button type="button" class="btn2" id="swp2">Trocar paciente</button><button type="button" class="btn2" id="newP">+ Novo paciente</button></div>
   <h2>Preferências</h2><div class="list"><div class="it"><div><b>Letra grande</b><div class="muted">Aumenta textos e botões para quem enxerga pior</div></div><label class="cb" style="margin:0"><input type="checkbox" id="big" ${S.big?'checked':''} aria-label="Letra grande"></label></div><div class="it"><div><b>Modo simples</b><div class="muted">Mostra só o próximo cuidado, com um botão grande</div></div><label class="cb" style="margin:0"><input type="checkbox" id="smp" ${S.simple?'checked':''} aria-label="Modo simples"></label></div><div class="it" style="display:block"><b>Tema</b><div class="seg" style="margin-top:8px">${[['auto','Automático'],['light','Claro'],['dark','Escuro']].map(([v,l])=>`<label><input type="radio" name="thm" value="${v}" ${(S.theme||'auto')===v?'checked':''}><span>${l}</span></label>`).join('')}</div><b style="display:block;margin-top:14px">Cor de destaque</b><div class="sw">${Object.entries(ACC).map(([k,c])=>`<button type="button" data-acc="${k}" aria-pressed="${(S.acc||'oceano')===k}" aria-label="${c[3]}" title="${c[3]}" style="background:linear-gradient(135deg,${c[0]},${c[2]})"></button>`).join('')}</div></div><div class="it"><div><b>Cópia de segurança</b><div class="muted">Exportar ou importar todos os dados</div></div><button type="button" class="btn2" id="bk">Abrir</button></div><div class="it"><div><b>Manual interativo</b><div class="muted">Lições guiadas dentro do próprio app</div></div><button type="button" class="btn2" id="man">Abrir</button></div><div class="it"><div><b>Apresentação do app</b><div class="muted">Ver de novo as telas de boas-vindas</div></div><button type="button" class="btn2" id="reob">Ver</button></div></div>
-  <h2>Conta</h2><div class="list"><div class="it"><div><b>Minha assinatura</b><div class="muted">${window.CJ_TXT?esc(CJ_TXT()):'Sem conexão com a conta'}</div></div><a class="btn2" href="https://cuidarjuntoapp.com.br/#planos" style="text-decoration:none">Planos</a></div><div class="it"><div><b>Sair da conta</b><div class="muted">Os registros continuam neste aparelho</div></div><button type="button" class="btn2" onclick="window.CJ_SAIR&&CJ_SAIR()">Sair</button></div></div>
-  <h3>Dados neste aparelho</h3><p class="muted">Por enquanto, os registros ficam guardados só neste aparelho. Faça cópias de segurança de vez em quando.</p><button type="button" class="btn2" id="rst">Zerar e recarregar exemplo</button>`;
+  <h2>Conta</h2><div class="list"><div class="it"><div><b>Minha assinatura</b><div class="muted">${window.CJ_TXT?esc(CJ_TXT()):'Sem conexão com a conta'}</div></div><a class="btn2" href="https://cuidarjuntoapp.com.br/#planos" style="text-decoration:none">Planos</a></div><div class="it"><div><b>Sair da conta</b><div class="muted">Os registros ficam salvos na sua conta</div></div><button type="button" class="btn2" onclick="window.CJ_SAIR&&CJ_SAIR()">Sair</button></div></div>
+  <h3>Onde ficam os dados</h3><p class="muted" id="nvst">${esc(nvTxt())}</p>${NV&&NV.me?'':'<button type="button" class="btn2" id="rst">Zerar e recarregar exemplo</button>'}`;
 }
 function bindPerfil(){
   const p=P(),f=$('#pf');
   f.querySelectorAll('[name=mode]').forEach(r=>r.onchange=()=>$('#hf').style.display=r.value==='hospital'?'block':'none');
   f.onsubmit=e=>{e.preventDefault();const d=new FormData(f);for(const k of ['name','birth','weight','sangue','convenio','allergies','conditions','medico','mode','hospital','leito','setor'])p[k]=(d.get(k)||'').trim();save();render();toast('Paciente salvo')};
-  $('#addF').onclick=()=>famSheet();$$('[data-ef]').forEach(b=>b.onclick=()=>famSheet(p.family.find(x=>x.id===b.dataset.ef)));
+  bindAcesso(p);$('#addF').onclick=()=>famSheet();$$('[data-ef]').forEach(b=>b.onclick=()=>famSheet(p.family.find(x=>x.id===b.dataset.ef)));
   $('#usr').onchange=e=>{S.user=e.target.value;save();render()};
   $('#swp2').onclick=switcher;
   $('#big').onchange=e=>{S.big=e.target.checked;applyBig();save()};$('#reob').onclick=()=>showOnb();$('#man').onclick=helpSheet;
@@ -864,7 +868,7 @@ function bindPerfil(){
   $('#pph').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{p.photo=await imgFile(f,256,.8);save();render();toast('Foto atualizada')}catch(er){toast('Não foi possível ler a foto')}};
   const px=$('#pphx');if(px)px.onclick=()=>{p.photo='';save();render()};
   $('#newP').onclick=()=>{const n={id:uid(),name:'Novo paciente',birth:'',weight:'',sangue:'',convenio:'',mode:'casa',hospital:'',leito:'',setor:'',medico:'',allergies:'',conditions:'',family:[{id:uid(),name:S.user,rel:'familiar',phone:'',email:''}],meds:[],procs:[],checks:{},events:[],reports:[],vitals:[],prnLog:[],ranges:DEFR()};mig(n);S.patients.push(n);S.cur=n.id;save();render();toast('Preencha os dados do paciente')};
-  const r=$('#rst');r.onclick=()=>{if(r.dataset.c){S=seed();day=dkey();save();go('hoje');toast('Exemplo recarregado')}else{r.dataset.c=1;r.textContent='Tocar de novo para confirmar'}};
+  const r=$('#rst');if(r)r.onclick=()=>{if(r.dataset.c){S=seed();day=dkey();save();go('hoje');toast('Exemplo recarregado')}else{r.dataset.c=1;r.textContent='Tocar de novo para confirmar'}};
 }
 function famSheet(x){
   const p=P(),n=!x;x=x||{name:'',rel:'',phone:'',email:''};
@@ -897,8 +901,8 @@ function insights(p){const w=week(p),wd=['dom','seg','ter','qua','qui','sex','s�
   <div class="kpis"><div><b>${Math.round(w.ot*100)}%</b><span>dados no horário</span></div><div><b>${w.vo}</b><span>medições fora da faixa</span></div><div><b>${w.cf}</b><span>relatórios confirmados</span></div></div></div>`}
 let plan='ano';
 function pwSheet(){
-  const B=[['Família conectada em tempo real','Todos veem cada checagem na hora, no celular de cada um.'],['Lembretes no horário','Notificação e WhatsApp quando chega a hora ou um remédio atrasa.'],['Relatórios em PDF','Com cabeçalho, prontos para o médico e para a internação.'],['Histórico completo e gráficos de 90 dias','Leve a evolução da pressão e da glicemia para a consulta.'],['Pacientes ilimitados','Cuide do pai e da mãe no mesmo app.'],['Foto da receita','Cadastre os remédios fotografando a prescrição.']];
-  sheet(`<div class="pw"><span class="brand"><i>${LOGO('lgp')}</i>Cuidar Junto Premium</span><h2>Cuide com tranquilidade</h2><p>${trialLeft()?`Seu teste grátis termina em ${trialLeft()} dia${trialLeft()===1?'':'s'}.`:'Seu teste grátis terminou.'}</p></div>
+  const B=[['Família conectada em tempo real','Todos veem cada checagem na hora, no celular de cada um.'],['Lembretes no horário','Notificação e WhatsApp quando chega a hora ou um remédio atrasa.'],['Relatórios em PDF','Com cabeçalho, prontos para o médico e para a internação.'],['Histórico completo e gráficos de 90 dias','Leve a evolução da pressão e da glicemia para a consulta.'],['Até 3 pacientes e 10 pessoas','Cuide do pai e da mãe no mesmo app, com a família toda.'],['Foto da receita','Cadastre os remédios fotografando a prescrição.']];
+  sheet(`<div class="pw"><span class="brand"><i>${LOGO('lgp')}</i>Cuidar Junto Premium</span><h2>Cuide com tranquilidade</h2><p>${window.CJ_TXT?esc(CJ_TXT()):''}</p></div>
   <div class="ben">${B.map(([t,d])=>`<div><span class="ck">${IC.chk}</span><span><b>${t}</b><br><span class="muted">${d}</span></span></div>`).join('')}</div>
   <div class="plans"><button type="button" class="plan" data-pl="mes" aria-pressed="${plan==='mes'}"><span class="muted">Mensal</span><b>R$ 19,90</b><span class="muted">por mês</span></button><button type="button" class="plan" data-pl="ano" aria-pressed="${plan==='ano'}"><span class="off">-37%</span><span class="muted">Anual</span><b>R$ 149,90</b><span class="muted">R$ 12,49 por mês</span></button></div>
   <button type="button" class="btn pr" id="buy" style="width:100%">Assinar Premium</button>
@@ -967,7 +971,8 @@ function helpSheet(){const n=LES.filter(l=>S.help[l.id]).length;
   <div class="tbar"><i style="width:${n/LES.length*100}%"></i></div><div class="muted" style="margin-bottom:12px">${n} de ${LES.length} lições concluídas</div>
   ${LES.map((l,i)=>`<button type="button" class="rc" style="margin-bottom:8px" data-les="${l.id}"><span class="ib ${S.help[l.id]?'proc':'med'}">${S.help[l.id]?IC.chk:`<b style="font-size:16px">${i+1}</b>`}</span><span style="flex:1"><b>${l.t}</b><span class="muted">${l.d} · ${l.steps.length} passos</span></span></button>`).join('')}
   <h3>Perguntas frequentes</h3><div class="faq">
-  <details><summary>Onde ficam os dados?</summary><p>Nesta versão de teste, só neste celular. Na versão final, numa conta protegida, compartilhada com a família que você convidar.</p></details>
+  <details><summary>Onde ficam os dados?</summary><p>Na sua conta, protegida, e compartilhados só com quem você convidar. Uma cópia fica neste celular para o app funcionar sem internet; quando a internet volta, tudo é enviado.</p></details>
+  <details><summary>Como a família vê o que foi feito?</summary><p>Em Perfil, “Convidar para o app”. Quem aceita o convite vê cada cuidado registrado na hora, no próprio celular.</p></details>
   <details><summary>Posso cuidar de mais de um paciente?</summary><p>Sim. Use Trocar no topo ou Perfil, “+ Novo paciente”.</p></details>
   <details><summary>Como a família recebe os relatórios?</summary><p>Pela aba Relatórios, por WhatsApp ou e-mail. Quem recebe responde CONFIRMO e você marca como confirmado.</p></details>
   <details><summary>O app substitui o médico?</summary><p>Não. Ele organiza e registra os cuidados. Doses, faixas e mudanças de tratamento devem ser combinadas com o médico.</p></details></div>
@@ -1196,7 +1201,7 @@ function bkSheet(){const js=JSON.stringify(S);
 
 let onSub=null;
 function sheet(html,fn){const f=$('#sheet');f.innerHTML=html;onSub=fn;$('#ov').classList.add('on');f.scrollTop=0;f.querySelectorAll('[data-x]').forEach(b=>b.onclick=close);setTimeout(()=>f.querySelector('input:not([type=radio]):not([type=checkbox]),select,textarea,button')?.focus(),50)}
-function close(){$('#ov').classList.remove('on');onSub=null}
+function close(){$('#ov').classList.remove('on');onSub=null;if(NV&&NV.pend){NV.pend=false;setTimeout(nvSync,50)}}
 $('#sheet').onsubmit=e=>{e.preventDefault();if(onSub&&onSub(new FormData(e.target))===false)return;close();save();render()};
 $('#ov').onclick=e=>{if(e.target.id==='ov')close()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
@@ -1226,6 +1231,182 @@ $('#obskip').onclick=endOnb;
 document.addEventListener('keydown',e=>{if($('#onb').classList.contains('hide'))return;const s=$('#slides');if(e.key==='ArrowRight')s.scrollBy({left:s.clientWidth});if(e.key==='ArrowLeft')s.scrollBy({left:-s.clientWidth})});
 let spDone=false;const endSplash=()=>{if(spDone)return;spDone=true;$('#splash').classList.add('hide');if(!S.onb)showOnb()};
 $('#splash').onclick=endSplash;setTimeout(endSplash,matchMedia('(prefers-reduced-motion:reduce)').matches?600:1900);
+// ---------- nuvem: família conectada ----------
+var NV={sb:null,me:null,nome:'',email:'',papel:{},bloq:{},busy:false,again:false,pend:false,t:null,ok:0,erro:'',ch:null};
+let BASE={};try{BASE=JSON.parse(localStorage.getItem('cj-base'))||{}}catch(e){}
+const saveBase=()=>{try{localStorage.setItem('cj-base',JSON.stringify(BASE))}catch(e){}};
+const isU=s=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(s));
+const JS=x=>JSON.stringify(x);
+const newU=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
+// junta as mudanças deste aparelho (l) com as de outro (s), a partir da última versão comum (b)
+function m3(b,l,s){
+  const jl=JS(l),js=JS(s);if(jl===js)return l;const jb=JS(b);if(jl===jb)return s;if(js===jb)return l;
+  if(Array.isArray(l)&&Array.isArray(s)){b=Array.isArray(b)?b:[];
+    const ids=[...l,...s].length&&[...l,...s].every(x=>x&&typeof x==='object'&&x.id!=null);
+    const key=x=>ids?'i:'+x.id:'j:'+JS(x);
+    const bm=new Map(b.map(x=>[key(x),x])),sm=new Map(s.map(x=>[key(x),x])),seen=new Set(),out=[];
+    for(const x of l){const k=key(x);if(seen.has(k))continue;seen.add(k);if(sm.has(k))out.push(m3(bm.get(k),x,sm.get(k)));else if(!bm.has(k))out.push(x)}
+    for(const x of s){const k=key(x);if(seen.has(k))continue;seen.add(k);if(!bm.has(k))out.push(x)}
+    return out}
+  const ob=v=>v&&typeof v==='object'&&!Array.isArray(v);
+  if(ob(l)&&ob(s)){b=ob(b)?b:{};const o={};
+    for(const k of new Set([...Object.keys(l),...Object.keys(s)])){const iL=k in l,iS=k in s,iB=k in b;
+      if(iL&&iS)o[k]=m3(b[k],l[k],s[k]);
+      else if(iL){if(!iB||JS(b[k])!==JS(l[k]))o[k]=l[k]}
+      else if(!iB||JS(b[k])!==JS(s[k]))o[k]=s[k]}
+    return o}
+  return l}
+const sheetOpen=()=>$('#ov').classList.contains('on');
+function nvTxt(){
+  if(!NV.me)return 'Os registros estão só neste aparelho. Entre na sua conta para salvar na nuvem e acompanhar com a família.';
+  if(!navigator.onLine)return 'Sem internet: o que você registrar fica neste aparelho e é enviado quando a conexão voltar.';
+  if(NV.erro)return NV.erro;
+  if(NV.ok)return 'Tudo salvo na sua conta. Última sincronização às '+new Date(NV.ok).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'.';
+  return 'Sincronizando…';
+}
+function nvStatus(){const e=$('#nvst');if(e)e.textContent=nvTxt()}
+function nvAgendar(){if(!NV||!NV.me)return;clearTimeout(NV.t);NV.t=setTimeout(nvEnviar,600)}
+function trocarConteudo(alvo,novo){for(const k of Object.keys(alvo))delete alvo[k];Object.assign(alvo,novo);return alvo}
+async function nvPush(doc,ver){
+  const r=await NV.sb.from('pacientes').update({dados:doc,nome:doc.name||'Paciente',versao:ver+1,atualizado_por:NV.me,atualizado_em:new Date().toISOString()}).eq('id',doc.id).eq('versao',ver).select('versao');
+  if(r.error)throw r.error;
+  if(r.data&&r.data.length){BASE[doc.id]={v:ver+1,d:JS(doc)};delete NV.bloq[doc.id];return 'ok'}
+  const c=await NV.sb.from('pacientes').select('versao').eq('id',doc.id).maybeSingle();
+  if(c.data&&c.data.versao!==ver)return 'conflito';
+  if(!NV.bloq[doc.id]){NV.bloq[doc.id]=1;toast('Assinatura inativa: os registros ficam neste aparelho até regularizar o plano.')}
+  NV.erro='A assinatura de quem cadastrou o paciente não está ativa. Os registros ficam neste aparelho até regularizar.';
+  return 'bloq'}
+// envio rápido: só o que mudou neste aparelho
+async function nvEnviar(){
+  if(!NV.me)return;if(NV.busy){NV.again=true;return}
+  let precisa=false;NV.busy=true;
+  try{for(const p of S.patients){if(p.demo)continue;const b=BASE[p.id];
+      if(!b){precisa=true;continue}
+      if(JS(p)===b.d||NV.bloq[p.id])continue;
+      if(NV.papel[p.id]==='leitura'){precisa=true;continue}
+      const r=await nvPush(p,b.v);if(r==='conflito')precisa=true}
+    if(!precisa){saveBase();NV.ok=Date.now();if(!NV.bloq||!Object.keys(NV.bloq).length)NV.erro='';nvStatus()}
+  }catch(e){NV.erro='Não deu para enviar agora. Tentamos de novo em instantes.';nvStatus();setTimeout(nvAgendar,15000)}
+  finally{NV.busy=false}
+  if(precisa||NV.again){NV.again=false;nvSync()}
+}
+// sincronização completa: traz o que os outros fizeram e junta com o deste aparelho
+async function nvSync(){
+  if(!NV.me)return;if(sheetOpen()){NV.pend=true;return}
+  if(NV.busy){NV.again=true;return}NV.busy=true;let mudou=false;
+  try{
+    const [r,m]=await Promise.all([NV.sb.from('pacientes').select('id,dono_id,versao'),NV.sb.from('membros_paciente').select('paciente_id,papel').eq('usuario_id',NV.me)]);
+    if(r.error)throw r.error;
+    const pap={};(m.data||[]).forEach(x=>pap[x.paciente_id]=x.papel);
+    const rows=r.data||[];
+    rows.forEach(x=>NV.papel[x.id]=x.dono_id===NV.me?'dono':(pap[x.id]||'leitura'));
+    const busca=rows.filter(x=>{const loc=S.patients.find(p=>p.id===x.id),b=BASE[x.id];return !loc||!b||b.v!==x.versao||JS(loc)!==b.d}).map(x=>x.id);
+    const full={};
+    if(busca.length){const f=await NV.sb.from('pacientes').select('id,versao,dados').in('id',busca);if(f.error)throw f.error;(f.data||[]).forEach(x=>full[x.id]=x)}
+    for(const id of busca){const row=full[id];if(!row)continue;
+      const sd=Object.assign({},row.dados||{},{id});delete sd.demo;mig(sd);
+      const loc=S.patients.find(p=>p.id===id),b=BASE[id];
+      if(!loc){S.patients.push(sd);BASE[id]={v:row.versao,d:JS(sd)};mudou=true;continue}
+      const mexeu=!b||JS(loc)!==b.d;
+      if(!mexeu||NV.papel[id]==='leitura'){
+        if(mexeu&&NV.papel[id]==='leitura')toast('Você só acompanha '+(sd.name||'este paciente')+'. Sua mudança não foi salva.');
+        trocarConteudo(loc,sd);BASE[id]={v:row.versao,d:JS(sd)};mudou=true;continue}
+      let doc=m3(b?JSON.parse(b.d):{},JSON.parse(JS(loc)),sd);doc.id=id;mig(doc);
+      const res=await nvPush(doc,row.versao);
+      if(res==='ok'){trocarConteudo(loc,doc);mudou=true}else if(res==='conflito')NV.again=true}
+    const ids=new Set(rows.map(x=>x.id));
+    for(const p of [...S.patients]){if(ids.has(p.id)||p.demo)continue;
+      if(BASE[p.id]){S.patients=S.patients.filter(x=>x!==p);delete BASE[p.id];mudou=true;toast('Você não acompanha mais '+p.name+'.');continue}
+      if(!isU(p.id)){const nid=newU();if(S.cur===p.id)S.cur=nid;p.id=nid}
+      const ins=await NV.sb.from('pacientes').insert({id:p.id,dono_id:NV.me,nome:p.name||'Paciente',dados:p,versao:1});
+      if(ins.error){const msg=String(ins.error.message||'');
+        NV.erro=/limite_pacientes/.test(msg)?'Seu plano chegou ao limite de pacientes. '+p.name+' fica só neste aparelho.':/row-level|permission|policy/i.test(msg)?'Sua assinatura não está ativa. '+p.name+' fica só neste aparelho até regularizar.':'Não deu para enviar '+p.name+' agora.';
+        toast(NV.erro);continue}
+      BASE[p.id]={v:1,d:JS(p)};NV.papel[p.id]='dono';mudou=true}
+    if(S.patients.some(p=>!p.demo)&&S.patients.some(p=>p.demo)){S.patients=S.patients.filter(p=>!p.demo);mudou=true}
+    if(!S.patients.length){const d=seed();S.patients=d.patients;mudou=true}
+    if(!S.patients.find(p=>p.id===S.cur)&&S.patients[0]){S.cur=S.patients[0].id;mudou=true}
+    saveBase();NV.ok=Date.now();if(!Object.keys(NV.bloq).length&&!/limite|ativa|enviar/.test(NV.erro))NV.erro='';
+  }catch(e){NV.erro='Sem conexão com a nuvem agora. Os registros estão guardados neste aparelho.';setTimeout(nvSync,20000)}
+  finally{NV.busy=false}
+  if(mudou){saveLocal();if(!sheetOpen())render();else NV.pend=true}
+  nvStatus();
+  if(NV.again){NV.again=false;setTimeout(nvSync,300)}
+}
+function nvOuvir(){
+  if(NV.ch)NV.sb.removeChannel(NV.ch);
+  let tm=null;const quando=()=>{clearTimeout(tm);tm=setTimeout(nvSync,400)};
+  NV.ch=NV.sb.channel('cj-'+NV.me)
+    .on('postgres_changes',{event:'*',schema:'public',table:'pacientes'},pl=>{const n=pl.new||{};if(n.id&&BASE[n.id]&&BASE[n.id].v===n.versao)return;quando()})
+    .on('postgres_changes',{event:'*',schema:'public',table:'membros_paciente',filter:'usuario_id=eq.'+NV.me},quando)
+    .subscribe();
+}
+async function nvConvite(){
+  let c='';try{c=localStorage.getItem('cj-convite')||''}catch(e){}
+  if(!c)return;
+  const r=await NV.sb.rpc('aceitar_convite',{p_codigo:c});
+  try{localStorage.removeItem('cj-convite')}catch(e){}
+  if(r.error){const m=String(r.error.message);
+    toast(/expirado/.test(m)?'Este convite expirou. Peça um novo link.':/ja_usado/.test(m)?'Este convite já foi usado. Peça um novo link.':/limite_pessoas/.test(m)?'O plano de quem convidou chegou ao limite de pessoas.':'Não deu para aceitar o convite.');return}
+  S.onb=1;$('#onb').classList.add('hide');
+  await nvSync();
+  const p=S.patients.find(x=>x.id===r.data);
+  if(p){S.cur=p.id;
+    if(!p.family.some(f=>(f.email&&f.email.toLowerCase()===NV.email)||f.name===NV.nome)&&NV.papel[p.id]!=='leitura'){p.family.push({id:uid(),name:NV.nome,rel:'familiar',phone:'',email:NV.email});save()}
+    saveLocal();go('hoje');toast('Pronto! Agora você acompanha '+p.name+'.')}
+}
+async function nvIniciar(sess){
+  if(!window.CJ_SB||!sess||NV.me===sess.user.id)return;
+  NV.sb=window.CJ_SB;NV.me=sess.user.id;NV.email=String(sess.user.email||'').toLowerCase();
+  NV.nome=(sess.user.user_metadata&&sess.user.user_metadata.nome)||NV.email.split('@')[0];
+  if(S.userConta!==NV.me){S.user=NV.nome;S.userConta=NV.me;saveLocal()}
+  if(S.tab==='perfil'&&!sheetOpen())render();
+  nvOuvir();await nvSync();await nvConvite();
+}
+window.addEventListener('cj-sessao',e=>nvIniciar(e.detail));
+if(window.CJ_SESSAO)nvIniciar(window.CJ_SESSAO);
+window.CJ_SYNC_FLUSH=async()=>{clearTimeout(NV.t);try{await nvEnviar()}catch(e){}};
+addEventListener('online',()=>{nvStatus();nvSync()});addEventListener('offline',nvStatus);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')nvSync()});
+setInterval(()=>{if(document.visibilityState==='visible')nvSync()},60000);
+
+// ---------- convidar a família para o app ----------
+const PAP={dono:'Responsável',cuidador:'Registra cuidados',leitura:'Só acompanha'};
+function vAcesso(p){
+  if(p.demo)return `<div class="alert" style="display:block">Este é um paciente de exemplo. <b>Cadastre o seu paciente</b> (em “+ Novo paciente”) para convidar a família.</div>`;
+  if(!NV.me)return `<div class="alert" style="display:block">Entre na sua conta para convidar a família e acompanharem juntos.</div>`;
+  const dono=NV.papel[p.id]==='dono';
+  return `<div class="list" id="mbr"><div class="it"><div class="muted">Carregando quem acompanha…</div></div></div>
+  ${dono?`<div class="row" style="margin-top:10px"><button type="button" class="btn pr" id="cvd">Convidar para o app</button></div>`:`<p class="muted" style="margin-top:8px">Você ${NV.papel[p.id]==='leitura'?'acompanha (só vê)':'registra cuidados'} neste paciente.</p>`}`;
+}
+async function bindAcesso(p){
+  const b=$('#cvd');if(b)b.onclick=()=>conviteSheet(p);
+  const box=$('#mbr');if(!box||!NV.me||!isU(p.id))return;
+  if(!BASE[p.id]){box.innerHTML='<div class="it"><div class="muted">Enviando o paciente para a nuvem…</div></div>';return}
+  const r=await NV.sb.rpc('membros_de',{pid:p.id});if(!$('#mbr'))return;
+  if(r.error){box.innerHTML='<div class="it"><div class="muted">Sem conexão agora.</div></div>';return}
+  const dono=NV.papel[p.id]==='dono';
+  box.innerHTML=(r.data||[]).map(m=>`<div class="it"><div><b>${esc(m.nome||m.email)}${m.usuario_id===NV.me?' (você)':''}</b><div class="muted">${esc(PAP[m.papel]||m.papel)} · ${esc(m.email||'')}</div></div>${dono&&m.papel!=='dono'?`<button type="button" class="btn2" data-rmm="${m.usuario_id}" data-n="${esc(m.nome||m.email)}">Remover</button>`:''}${!dono&&m.usuario_id===NV.me?`<button type="button" class="btn2" data-sair="1">Sair</button>`:''}</div>`).join('');
+  $$('[data-rmm]').forEach(x=>x.onclick=async()=>{if(!x.dataset.c){x.dataset.c=1;x.textContent='Confirmar';return}
+    const d=await NV.sb.from('membros_paciente').delete().eq('paciente_id',p.id).eq('usuario_id',x.dataset.rmm);toast(d.error?'Não deu para remover agora':x.dataset.n+' não acompanha mais');bindAcesso(p)});
+  $$('[data-sair]').forEach(x=>x.onclick=async()=>{if(!x.dataset.c){x.dataset.c=1;x.textContent='Confirmar saída';return}
+    const d=await NV.sb.from('membros_paciente').delete().eq('paciente_id',p.id).eq('usuario_id',NV.me);if(d.error){toast('Não deu agora');return}nvSync()});
+}
+function conviteSheet(p){
+  sheet(`<h2>Convidar para o app</h2><p class="muted" style="margin-top:-6px">A pessoa recebe um link, cria a conta dela e passa a ver os cuidados de ${esc(p.name.split(' ')[0])} na hora, no próprio celular.</p>
+  <label class="f">O que a pessoa pode fazer<div class="seg"><label><input type="radio" name="pap" value="cuidador" checked><span>Registrar cuidados</span></label><label><input type="radio" name="pap" value="leitura"><span>Só acompanhar</span></label></div></label>
+  <div id="cvr"></div>
+  <div class="row"><button class="btn pr" type="submit" id="cvg">Gerar link</button><button class="btn2" type="button" data-x>Fechar</button></div>`,fd=>{
+    (async()=>{const g=$('#cvg');g.disabled=true;
+      const r=await NV.sb.rpc('criar_convite',{pid:p.id,p_papel:fd.get('pap')});g.disabled=false;
+      if(r.error){$('#cvr').innerHTML=`<div class="alert">Não deu para gerar o link agora.</div>`;return}
+      const link=location.origin+'/?convite='+r.data,txt=`Oi! Estou usando o Cuidar Junto para organizar os cuidados de ${p.name.split(' ')[0]}. Entre por este link para acompanhar comigo: ${link}`;
+      $('#cvr').innerHTML=`<label class="f">Link do convite (vale 7 dias, para 1 pessoa)<input readonly id="cvl" value="${esc(link)}"></label>
+      <div class="row" style="margin-bottom:10px"><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt)}">Enviar pelo WhatsApp</a><button type="button" class="btn2" id="cvc">Copiar link</button></div>`;
+      g.textContent='Gerar outro link';
+      $('#cvc').onclick=async()=>{try{await navigator.clipboard.writeText(link);toast('Link copiado')}catch(e){const i=$('#cvl');i.select();toast('Link selecionado: copie')}};
+    })();return false});
+}
 applyBig();applyTheme();
 render();
 setInterval(()=>{if(S.tab==='hoje'&&!T&&!$('#ov').classList.contains('on'))render()},60000);
