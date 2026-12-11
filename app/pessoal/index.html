@@ -187,6 +187,8 @@ function pnStatus(){const e=$('#pnst');if(e)e.textContent=pnTxt()}
 function pnAg(){if(!PN.me)return;clearTimeout(PN.t);PN.t=setTimeout(nuvem,900)}
 function aplicar(doc){const cfg=S.cfg;S=Object.assign(blank(),JSON.parse(JSON.stringify(doc)),{cfg});S.v=2;S.sos=S.sos||[];S.medicoes=S.medicoes||[];S.doses=S.doses||{};if(S.nome||S.meds.length)S.cfg.onb=true;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const gravaBase=()=>{try{localStorage.setItem(BK,JSON.stringify(PB))}catch(e){}};
+// não redesenha a tela por cima de quem está digitando
+function pnRender(){const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&$('#m').contains(a)){setTimeout(pnRender,3000);return}render()}
 async function nuvem(){
   if(!sb||!LIBERADO||!PN.me)return;if(PN.busy){PN.again=true;return}PN.busy=true;let mudou=false;
   try{
@@ -203,12 +205,16 @@ async function nuvem(){
         const u=await sb.from('dados_pessoais').update({dados:doc,versao:ver+1,atualizado_em:new Date().toISOString()}).eq('usuario_id',PN.me).eq('versao',ver).select('versao');
         if(u.error)throw u.error;
         if(!u.data||!u.data.length){if(PN.conf++<4)PN.again=true;else throw new Error('sem permissao')}
-        else{PN.conf=0;if(doc!==loc){aplicar(doc);mudou=true}PB={v:ver+1,d:CS(docLocal())};gravaBase()}}
+        else{PN.conf=0;const agora=docLocal();
+          // se a pessoa registrou algo enquanto o envio estava a caminho, isso fica e segue no próximo envio
+          if(CS(agora)===lj){if(doc!==loc){aplicar(doc);mudou=true}PB={v:ver+1,d:CS(docLocal())}}
+          else{if(doc!==loc){aplicar(m3(loc,agora,doc));mudou=true}PB={v:ver+1,d:CS(doc)};PN.again=true}
+          gravaBase()}}
     }
     PN.ok=Date.now();PN.erro='';
   }catch(e){PN.erro='Não deu para salvar na sua conta agora. Os registros estão guardados neste celular e tentamos de novo em instantes.';setTimeout(nuvem,20000)}
   finally{PN.busy=false}
-  if(mudou&&LIBERADO)render();
+  if(mudou&&LIBERADO)pnRender();
   pnStatus();if(PN.again){PN.again=false;setTimeout(nuvem,300)}
 }
 async function pnInicio(){

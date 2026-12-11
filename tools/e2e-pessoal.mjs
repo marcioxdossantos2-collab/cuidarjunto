@@ -31,7 +31,7 @@ try {
   await a.fill('#on', 'Teste'); await a.click('#ok'); await a.click('#exemplo');
   const t1 = await espera(async () => { const l = await linha(); return l && (l.dados.meds || []).length === 3; });
   ok('remédios vão para a conta', t1 > 0, t1 + ' ms');
-  const l1 = await linha(); ok('preferências do aparelho não sobem', l1 && !('cfg' in l1.dados)); ok('hora da gravação é a do servidor', l1 && Math.abs(Date.now() - Date.parse(l1.atualizado_em)) < 120000, l1 && l1.atualizado_em);
+  const l1 = await linha(); const n0 = (l1.dados.sos || []).length; ok('preferências do aparelho não sobem', l1 && !('cfg' in l1.dados)); ok('hora da gravação é a do servidor', l1 && Math.abs(Date.now() - Date.parse(l1.atualizado_em)) < 120000, l1 && l1.atualizado_em);
   await a.click('nav [data-v=aj]'); await espera(async () => /salvos na sua conta/.test(await a.textContent('#pnst')));
   ok('Ajustes mostra que está salvo na conta', /salvos na sua conta/.test(await a.textContent('#pnst')), (await a.textContent('#pnst')).slice(0, 80));
 
@@ -39,29 +39,34 @@ try {
   const t2 = await espera(async () => { const s = await c.evaluate(LS); return s && (s.meds || []).length === 3 && s.nome === 'Teste'; });
   ok('segundo aparelho recebe os remédios e o nome', t2 > 0, t2 + ' ms'); ok('segundo aparelho não pede o nome de novo', await c.locator('#on').count() === 0);
   await c.click('nav [data-v=hoje]'); await c.locator('[data-sos]').first().click();
-  ok('registro do segundo aparelho vai para a conta', await espera(async () => ((await linha()).dados.sos || []).length === 1) > 0);
-  await ver(a); const t3 = await espera(async () => ((await a.evaluate(LS)).sos || []).length === 1);
+  ok('registro do segundo aparelho vai para a conta', await espera(async () => ((await linha()).dados.sos || []).length === n0 + 1) > 0);
+  await ver(a); const t3 = await espera(async () => ((await a.evaluate(LS)).sos || []).length === n0 + 1);
   ok('primeiro aparelho recebe o registro ao voltar ao app', t3 > 0, t3 + ' ms');
 
   // os dois sem internet, cada um registra uma coisa, depois voltam
+  const nM0 = ((await linha()).dados.medicoes || []).length;
   await a.context().setOffline(true); await c.context().setOffline(true);
   await a.click('nav [data-v=hoje]'); await a.click('[data-medir]'); await a.fill('#v1', '128'); await a.fill('#v2', '82'); await a.click('#msv2');
   await c.locator('[data-sos]').first().click(); await a.waitForTimeout(1500);
   const nMed = ((await a.evaluate(LS)).medicoes || []).length;
-  ok('sem internet continua registrando no aparelho', nMed >= 1 && ((await c.evaluate(LS)).sos || []).length === 2);
+  ok('sem internet continua registrando no aparelho', nMed === nM0 + 1 && ((await c.evaluate(LS)).sos || []).length === n0 + 2, 'medicoes ' + nMed + ' sos ' + ((await c.evaluate(LS)).sos || []).length);
   await a.context().setOffline(false); await c.context().setOffline(false);
   await a.evaluate(() => dispatchEvent(new Event('online'))); await espera(async () => ((await linha()).dados.medicoes || []).length === nMed);
   await c.evaluate(() => dispatchEvent(new Event('online')));
-  const t4 = await espera(async () => { const l = await linha(); return (l.dados.sos || []).length === 2 && (l.dados.medicoes || []).length === nMed; }, 15000);
+  const t4 = await espera(async () => { const l = await linha(); return (l.dados.sos || []).length === n0 + 2 && (l.dados.medicoes || []).length === nMed; }, 15000);
   ok('ao voltar a internet, os dois registros ficam na conta (nenhum se perde)', t4 > 0, t4 + ' ms');
-  await ver(a); ok('os dois aparelhos terminam iguais', await espera(async () => { const x = await a.evaluate(LS), y = await c.evaluate(LS); return x.sos.length === 2 && y.medicoes.length === nMed; }) > 0);
+  await ver(a); ok('os dois aparelhos terminam iguais', await espera(async () => { const x = await a.evaluate(LS), y = await c.evaluate(LS); return x.sos.length === n0 + 2 && y.medicoes.length === nMed && x.medicoes.length === nMed && y.sos.length === n0 + 2; }) > 0);
 
   // recarregar não perde nada; sair apaga do aparelho e mantém na conta
-  await c.reload(); ok('recarregar a página mantém tudo', await espera(async () => { const s = await c.evaluate(LS); return s && s.meds.length === 3 && s.sos.length === 2; }) > 0);
+  await c.reload(); ok('recarregar a página mantém tudo', await espera(async () => { const s = await c.evaluate(LS); return s && s.meds.length === 3 && s.sos.length === n0 + 2; }) > 0);
+  // dois toques seguidos: o segundo acontece com o envio do primeiro a caminho
+  await c.click('nav [data-v=hoje]'); await c.locator('[data-sos]').first().click(); await c.waitForTimeout(930); await c.locator('[data-sos]').first().click();
+  ok('toque feito durante o envio não se perde', await espera(async () => ((await linha()).dados.sos || []).length === n0 + 4) > 0, 'conta ' + ((await linha()).dados.sos || []).length + ' aparelho ' + (await c.evaluate(LS)).sos.length);
+  await ver(a); await espera(async () => (await a.evaluate(LS)).sos.length === n0 + 4);
   await a.click('nav [data-v=aj]'); await a.click('#asair');
   ok('sair apaga os registros do aparelho', await espera(async () => await a.evaluate(() => !localStorage.getItem('meus-remedios-v1') && !localStorage.getItem('mr-base'))) > 0);
   const lf = await linha().catch(() => null); ok('conta continua com tudo depois de sair', !lf || lf.dados.meds.length === 3, lf ? 'versao ' + lf.versao : 'sessao encerrada');
-  ok('sem erros no navegador', a.erros.length + c.erros.length === 0, [...a.erros, ...c.erros].slice(0, 4).join(' | '));
+  const erros = [...a.erros, ...c.erros].filter((x) => !/ERR_INTERNET_DISCONNECTED|Failed to fetch/.test(x)); ok('sem erros no navegador', erros.length === 0, erros.slice(0, 4).join(' | '));
   const ruins = [...a.ruins, ...c.ruins].filter((x) => !/logout/.test(x)); ok('sem respostas de erro do servidor', ruins.length === 0, ruins.slice(0, 4).join(' | '));
 } catch (e) { ok('teste rodou até o fim', false, String(e).slice(0, 300)); }
 await b.close();

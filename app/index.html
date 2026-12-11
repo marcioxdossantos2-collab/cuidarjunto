@@ -1357,7 +1357,10 @@ async function nvSync(){
         ftHid(sd);trocarConteudo(loc,sd);BASE[id]={v:row.versao,d:sdj};mudou=true;continue}
       const doc=m3(b?JSON.parse(b.d):{},JSON.parse(lj),JSON.parse(sdj));doc.id=id;mig(doc);
       const res=await nvPush(id,JS(doc),row.versao);
-      if(res==='ok'){ftHid(doc);trocarConteudo(loc,doc);mudou=true}else if(res==='conflito')NV.again=true}
+      if(res==='ok'){let fim=doc;const aj=DJ(loc);
+        // o que foi registrado enquanto o envio estava a caminho continua no aparelho e segue no próximo envio
+        if(aj!==lj){fim=m3(JSON.parse(lj),JSON.parse(aj),doc);fim.id=id;mig(fim);NV.again=true}
+        ftHid(fim);trocarConteudo(loc,fim);mudou=true}else if(res==='conflito')NV.again=true}
     const ids=new Set(rows.map(x=>x.id));
     for(const p of [...S.patients]){if(ids.has(p.id)||p.demo)continue;
       if(BASE[p.id]){S.patients=S.patients.filter(x=>x!==p);delete BASE[p.id];mudou=true;toast('Você não acompanha mais '+p.name+'.');continue}
