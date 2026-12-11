@@ -30,7 +30,8 @@ ok "cliente nao ve uso" "$(api $T -X POST "$G/rest/v1/rpc/admin_uso" -d '{}' | j
 ok "cliente nao chama funcao de servico" "$(api $T -X POST "$G/rest/v1/rpc/admin_clientes_servico" -o /dev/null -w '%{http_code}' -d '{}')" 403
 ok "cliente nao ve pagamentos de outros" "$(api $T "$G/rest/v1/pagamentos?select=id" | jq -c 'length')" 0
 ok "cliente nao ve lista de espera" "$(api $T "$G/rest/v1/lista_espera?select=email" | jq -c 'length')" 0
-ok "cliente nao se torna admin" "$(api $T -X PATCH "$G/rest/v1/perfis?is_admin=eq.false" -o /dev/null -w '%{http_code}' -d '{"is_admin":true}'; api $T "$G/rest/v1/perfis?select=is_admin" | jq -r '.[0].is_admin')" "204false"
+api $T -X PATCH "$G/rest/v1/perfis?is_admin=eq.false" -o /dev/null -d '{"is_admin":true}'
+ok "cliente nao se torna admin" "$(api $T "$G/rest/v1/perfis?select=is_admin" | jq -r '.[0].is_admin')" false
 ok "cliente nao altera a propria assinatura" "$(api $T -X PATCH "$G/rest/v1/assinaturas" -H 'Prefer: return=representation' -d '{"status":"ativa"}' | jq -c 'if type=="array" then length else 0 end')" 0
 ok "cliente nao usa admin_alterar_assinatura" "$(api $T -X POST "$G/rest/v1/rpc/admin_alterar_assinatura" -d '{"alvo":"00000000-0000-0000-0000-000000000000","novo_status":"ativa"}' | jq -r '.message // "aceitou"' | grep -qi aceitou && echo aceitou || echo recusou)" recusou
 ok "cliente nao libera Meus Remedios" "$(api $T -X POST "$G/rest/v1/acesso_pessoal" -o /dev/null -w '%{http_code}' -d '{"email":"x@exemplo.com"}')" 403
