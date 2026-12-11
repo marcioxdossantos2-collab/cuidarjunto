@@ -255,6 +255,7 @@ function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeou
 async function fn(acao,dados){const r=await fetch(CJ.url+'/functions/v1/admin',{method:'POST',headers:{apikey:CJ.anon,Authorization:'Bearer '+SES.access_token,'Content-Type':'application/json'},body:JSON.stringify(Object.assign({acao},dados||{}))});
   const j=await r.json().catch(()=>({erro:'Resposta inválida do servidor'}));if(!r.ok||j.erro)throw new Error(j.erro||('Erro '+r.status));return j}
 function baixarCSV(nome,linhas){const s=linhas.map(l=>l.map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+s],{type:'text/csv;charset=utf-8'}));a.download=nome;a.click()}
+const gratisAgora=x=>x.plano!=='gratis'&&((x.status==='teste'&&dias(x.vence_em)<0)||x.status==='cancelada'||(x.status==='atrasada'&&dias(x.vence_em)<-7));
 const cliPorId=id=>D.cl.find(c=>c.usuario_id===id);
 const cliPorEmail=e=>D.cl.find(c=>String(c.email).toLowerCase()===String(e||'').toLowerCase());
 const nomeDe=c=>c?(c.nome||c.email):'Cliente';
@@ -317,7 +318,7 @@ function desGeral(){
   const at=[];
   const atr=cl.filter(x=>x.status==='atrasada');if(atr.length)at.push(['e',atr.length+' cliente(s) com pagamento atrasado','Ver e mandar cobrança','clientes:atrasada']);
   const tv=cl.filter(x=>x.status==='teste'&&dias(x.vence_em)>=0&&dias(x.vence_em)<=3);if(tv.length)at.push(['w',tv.length+' teste(s) terminando em até 3 dias',tv.slice(0,3).map(nomeDe).join(', '),'clientes:teste']);
-  const tf=cl.filter(x=>x.status==='teste'&&dias(x.vence_em)<0);if(tf.length)at.push(['w',tf.length+' teste(s) já terminaram sem assinatura','Boa hora para um contato pessoal','clientes:teste']);
+  const tf=cl.filter(x=>x.status==='teste'&&dias(x.vence_em)<0);if(tf.length)at.push(['w',tf.length+' teste(s) já terminaram sem assinatura','Estão usando o plano Grátis. Boa hora para um contato pessoal','clientes:teste']);
   if(D.caixa&&D.caixa.naoLidos)at.push(['i',D.caixa.naoLidos+' e-mail(s) não lido(s)','Caixa contato@','emails']);
   const ln=D.ls.filter(x=>(Date.now()-new Date(x.criado_em))<7*864e5);if(ln.length)at.push(['i',ln.length+' contato(s) novo(s) do site nesta semana',ln.slice(0,3).map(x=>x.nome).join(', '),'contatos']);
   const bk=D.ev.find(x=>x.tipo==='backup');if(!bk||(Date.now()-new Date(bk.criado_em))>2*864e5)at.push(['e','Backup do banco sem registro recente',bk?'Último em '+dt(bk.criado_em):'Nenhum registro ainda','sistema']);
@@ -350,7 +351,7 @@ function desClientes(){
   $('#tb').innerHTML=ls.map(x=>{const bl=x.status==='bloqueada'||x.status==='cancelada',u=D.uso[x.usuario_id]||{},dd=dias(x.vence_em);
     return `<tr><td><button type="button" class="nm" data-v="${x.usuario_id}">${esc(x.nome||'(sem nome)')}</button><small>${esc(x.email)}${x.telefone?' · '+esc(x.telefone):''}</small></td>
     <td>${esc(PL[x.plano]||x.plano||'–')}<small>${esc(x.ciclo||'')}</small></td>
-    <td><span class="pill s-${esc(x.status)}">${esc(ST[x.status]||x.status||'–')}</span></td>
+    <td><span class="pill s-${esc(x.status)}">${esc(ST[x.status]||x.status||'–')}</span>${gratisAgora(x)?'<small>usando o Grátis</small>':''}</td>
     <td>${dt(x.vence_em)}<small>${dd==null?'':dd>=0?'em '+dd+' dia'+(dd===1?'':'s'):'há '+(-dd)+' dia'+(dd===-1?'':'s')}</small></td>
     <td>${u.pacientes_dono||0} paciente(s)<small>${u.membros||0} convidado(s)${u.convidado_em?' · convidado em '+u.convidado_em:''}</small></td>
     <td>${dth(u.ultima_atividade||x.ultimo_acesso)}</td><td class="r">${brl(x.total_pago)}</td>
@@ -381,7 +382,7 @@ function acao(a,c){
   const t={dias:'Dar dias de acesso',plano:'Trocar plano',bloquear:'Bloquear cliente',reativar:'Reativar cliente'}[a];
   const corpo=a==='dias'?'<label class="f">Quantos dias<input type="number" id="vd" min="1" max="365" value="7"></label><label class="f">Motivo (opcional)<input type="text" id="vn" maxlength="120"></label>'
     :a==='plano'?'<label class="f">Novo plano<select id="vp">'+Object.entries(PL).map(([k,n])=>`<option value="${k}" ${k===c.plano?'selected':''}>${n}</option>`).join('')+'</select></label>'
-    :a==='bloquear'?'<p>O cliente continua vendo os dados, mas não consegue mais registrar. Nada é apagado.</p>':'<label class="f">Liberar por quantos dias<input type="number" id="vd" min="1" max="365" value="30"></label>';
+    :a==='bloquear'?'<p>O cliente continua vendo os dados, mas não consegue mais registrar nem no plano Grátis. Nada é apagado.</p>':'<label class="f">Liberar por quantos dias<input type="number" id="vd" min="1" max="365" value="30"></label>';
   dlg(`<h3>${t}</h3><p class="sub">${esc(nomeDe(c))} · ${esc(PL[c.plano]||c.plano)} · ${esc(ST[c.status]||c.status)}</p>${corpo}<p class="msg er" id="der"></p><div class="bt"><button type="button" class="btn" data-x>Cancelar</button><button type="button" class="btn p" id="dok">Salvar</button></div>`);
   $('#dok').onclick=async()=>{const arg={alvo:c.usuario_id};
     if(a==='dias'){arg.dias_extras=+$('#vd').value;arg.nota=$('#vn').value||null;if(!(arg.dias_extras>0)){$('#der').textContent='Informe os dias.';return}}

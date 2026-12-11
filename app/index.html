@@ -475,7 +475,7 @@ function mig(p){if(p.demo===undefined)p.demo=!/^[0-9a-f-]{36}$/i.test(p.id)&&['M
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.patients)S=seed();
 S.patients.forEach(mig);S.help??={};S.trial??=dkey();
-const saveLocal=()=>{if(window.CJ_SAINDO)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const saveLocal=()=>{if(window.CJ_SAINDO)return;try{localStorage.setItem(KEY,FT.ok?DJ(S):JSON.stringify(S))}catch(e){}};
 const save=()=>{saveLocal();nvAgendar()};
 const P=()=>S.patients.find(p=>p.id===S.cur)||S.patients[0];
 let day=dkey(),filt='todos',rtype='dia',rto='',vk='pa';
@@ -869,7 +869,7 @@ function bindPerfil(){
   $('#bk').onclick=bkSheet;$('#inst').onclick=()=>{const r=window.CJ_INSTALAR?CJ_INSTALAR():'';if(r==='instalado')toast('O app já está instalado neste aparelho')};
   $('#pph').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{p.photo=await imgFile(f,256,.8);save();render();toast('Foto atualizada')}catch(er){toast('Não foi possível ler a foto')}};
   const px=$('#pphx');if(px)px.onclick=()=>{p.photo='';save();render()};
-  $('#newP').onclick=()=>{const n={id:uid(),name:'Novo paciente',birth:'',weight:'',sangue:'',convenio:'',mode:'casa',hospital:'',leito:'',setor:'',medico:'',allergies:'',conditions:'',family:[{id:uid(),name:S.user,rel:'familiar',phone:'',email:''}],meds:[],procs:[],checks:{},events:[],reports:[],vitals:[],prnLog:[],ranges:DEFR()};mig(n);S.patients.push(n);S.cur=n.id;save();render();toast('Preencha os dados do paciente')};
+  $('#newP').onclick=()=>{const c=window.CJ_CONTA||{},meus=S.patients.filter(x=>!x.demo&&(!BASE[x.id]||NV.papel[x.id]==='dono')).length;if(NV.me&&c.max_pacientes&&meus>=c.max_pacientes){toast('Seu plano permite '+c.max_pacientes+' paciente'+(c.max_pacientes>1?'s':'')+'. Veja os planos para cadastrar mais.','Ver planos',pwSheet);return}const n={id:uid(),name:'Novo paciente',birth:'',weight:'',sangue:'',convenio:'',mode:'casa',hospital:'',leito:'',setor:'',medico:'',allergies:'',conditions:'',family:[{id:uid(),name:S.user,rel:'familiar',phone:'',email:''}],meds:[],procs:[],checks:{},events:[],reports:[],vitals:[],prnLog:[],ranges:DEFR()};mig(n);S.patients.push(n);S.cur=n.id;save();render();toast('Preencha os dados do paciente')};
   const r=$('#rst');if(r)r.onclick=()=>{if(r.dataset.c){S=seed();day=dkey();save();go('hoje');toast('Exemplo recarregado')}else{r.dataset.c=1;r.textContent='Tocar de novo para confirmar'}};
 }
 function famSheet(x){
@@ -1233,13 +1233,30 @@ $('#obskip').onclick=endOnb;
 document.addEventListener('keydown',e=>{if($('#onb').classList.contains('hide'))return;const s=$('#slides');if(e.key==='ArrowRight')s.scrollBy({left:s.clientWidth});if(e.key==='ArrowLeft')s.scrollBy({left:-s.clientWidth})});
 let spDone=false;const endSplash=()=>{if(spDone)return;spDone=true;$('#splash').classList.add('hide');if(!S.onb)showOnb()};
 $('#splash').onclick=endSplash;setTimeout(endSplash,matchMedia('(prefers-reduced-motion:reduce)').matches?600:1900);
+// ---------- fotos: ficam fora do documento do paciente ----------
+// Na memória as fotos são imagens prontas; no servidor e na cópia do aparelho o documento leva só a referência (cjf:<id>).
+var FT={r2d:new Map(),d2r:new Map(),pend:new Set(),db:null,ok:false,fila:[],tent:0};
+const isRef=v=>typeof v==='string'&&v.startsWith('cjf:');
+const isImg=v=>typeof v==='string'&&v.startsWith('data:image/');
+const newU=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
+function ftPut(r,d,up){try{if(FT.db)FT.db.transaction('f','readwrite').objectStore('f').put({d,up},r);else FT.fila.push([r,d,up])}catch(e){}}
+function ftRef(d){let r=FT.d2r.get(d);if(!r){r='cjf:'+newU();FT.d2r.set(d,r);FT.r2d.set(r,d);FT.pend.add(r);ftPut(r,d,0)}return r}
+const DJ=x=>JSON.stringify(x,(k,v)=>isImg(v)?ftRef(v):v);
+function ftAnda(o,fn){const w=x=>{if(Array.isArray(x)){for(let i=0;i<x.length;i++){const v=x[i];if(isRef(v))fn(x,i,v);else if(v&&typeof v==='object')w(v)}}else if(x&&typeof x==='object'){for(const k in x){const v=x[k];if(isRef(v))fn(x,k,v);else if(v&&typeof v==='object')w(v)}}};w(o)}
+function ftHid(o){let n=0;ftAnda(o,(x,k,v)=>{const d=FT.r2d.get(v);if(d){x[k]=d;n++}});return n}
+function ftFaltam(o){const s=new Set();ftAnda(o,(x,k,v)=>{if(!FT.r2d.has(v))s.add(v)});return [...s]}
+document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&isRef(t.getAttribute('src'))){t.removeAttribute('src');t.alt='Foto carregando…';t.style.background='var(--soft)';t.style.minHeight='48px'}},true);
+try{const rq=indexedDB.open('cj-fotos',1);rq.onupgradeneeded=()=>rq.result.createObjectStore('f');
+  rq.onsuccess=()=>{FT.db=rq.result;const cur=FT.db.transaction('f').objectStore('f').openCursor();
+    cur.onsuccess=e=>{const c=e.target.result;if(c){const r=c.key,v=c.value||{};if(v.d&&!FT.r2d.has(r)){FT.r2d.set(r,v.d);if(!FT.d2r.has(v.d))FT.d2r.set(v.d,r)}if(v.d&&!v.up)FT.pend.add(r);c.continue();return}
+      FT.ok=true;for(const [r,d,u] of FT.fila)ftPut(r,d,u);FT.fila=[];const n=ftHid(S);saveLocal();if(n&&!$('#ov').classList.contains('on'))render();if(NV.me)nvFotos()}}}catch(e){}
+
 // ---------- nuvem: família conectada ----------
-var NV={sb:null,me:null,nome:'',email:'',papel:{},bloq:{},busy:false,again:false,pend:false,t:null,ok:0,erro:'',ch:null};
+var NV={sb:null,me:null,nome:'',email:'',papel:{},edit:null,bloq:{},busy:false,again:false,pend:false,t:null,ok:0,erro:'',ch:null};
 let BASE={};try{BASE=JSON.parse(localStorage.getItem('cj-base'))||{}}catch(e){}
 const saveBase=()=>{try{localStorage.setItem('cj-base',JSON.stringify(BASE))}catch(e){}};
 const isU=s=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(s));
 const JS=x=>JSON.stringify(x);
-const newU=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
 // junta as mudanças deste aparelho (l) com as de outro (s), a partir da última versão comum (b)
 function m3(b,l,s){
   const jl=JS(l),js=JS(s);if(jl===js)return l;const jb=JS(b);if(jl===jb)return s;if(js===jb)return l;
@@ -1259,6 +1276,8 @@ function m3(b,l,s){
     return o}
   return l}
 const sheetOpen=()=>$('#ov').classList.contains('on');
+const soLe=id=>NV.papel[id]==='leitura'||(NV.edit&&!NV.edit.has(id));
+const porQueSoLe=(id,nome)=>NV.papel[id]==='leitura'?'Você só acompanha '+nome+'. Sua mudança não foi salva.':NV.papel[id]==='dono'?'No seu plano atual, '+nome+' está só para leitura. Assine para voltar a registrar.':'O plano de quem cadastrou '+nome+' não permite registrar agora. Sua mudança não foi salva.';
 function nvTxt(){
   if(!NV.me)return 'Os registros estão só neste aparelho. Entre na sua conta para salvar na nuvem e acompanhar com a família.';
   if(!navigator.onLine)return 'Sem internet: o que você registrar fica neste aparelho e é enviado quando a conexão voltar.';
@@ -1269,14 +1288,35 @@ function nvTxt(){
 function nvStatus(){const e=$('#nvst');if(e)e.textContent=nvTxt()}
 function nvAgendar(){if(!NV||!NV.me)return;clearTimeout(NV.t);NV.t=setTimeout(nvEnviar,600)}
 function trocarConteudo(alvo,novo){for(const k of Object.keys(alvo))delete alvo[k];Object.assign(alvo,novo);return alvo}
-async function nvPush(doc,ver){
-  const r=await NV.sb.from('pacientes').update({dados:doc,nome:doc.name||'Paciente',versao:ver+1,atualizado_por:NV.me,atualizado_em:new Date().toISOString()}).eq('id',doc.id).eq('versao',ver).select('versao');
+// envia as fotos novas deste aparelho que aparecem no documento
+async function ftSubir(pid,dj){
+  const refs=[...new Set(dj.match(/cjf:[0-9a-f-]{36}/g)||[])].filter(r=>FT.pend.has(r)&&FT.r2d.has(r));
+  for(const r of refs){try{const d=FT.r2d.get(r),blob=await (await fetch(d)).blob();
+    const up=await NV.sb.storage.from('fotos').upload(pid+'/'+r.slice(4)+'.jpg',blob,{contentType:blob.type||'image/jpeg',upsert:true});
+    if(!up.error){FT.pend.delete(r);ftPut(r,d,1)}}catch(e){}}
+}
+// baixa as fotos que outros aparelhos enviaram
+let ftBusy=false,ftT=null;
+async function nvFotos(){
+  if(!NV.me||ftBusy)return;ftBusy=true;let baixou=0,falta=0;
+  try{for(const p of S.patients){if(p.demo||!BASE[p.id])continue;let aqui=0;
+      for(const r of ftFaltam(p)){try{const x=await NV.sb.storage.from('fotos').download(p.id+'/'+r.slice(4)+'.jpg');if(x.error||!x.data){falta++;continue}
+          const d=await new Promise((ok,er)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=er;fr.readAsDataURL(x.data)});
+          FT.r2d.set(r,d);if(!FT.d2r.has(d))FT.d2r.set(d,r);ftPut(r,d,1);aqui++}catch(e){falta++}}
+      if(aqui){ftHid(p);baixou+=aqui}}
+  }finally{ftBusy=false}
+  if(baixou){saveLocal();if(!sheetOpen())render()}
+  clearTimeout(ftT);if(falta&&FT.tent++<6)ftT=setTimeout(nvFotos,5000)
+}
+async function nvPush(pid,dj,ver){
+  await ftSubir(pid,dj);const doc=JSON.parse(dj);
+  const r=await NV.sb.from('pacientes').update({dados:doc,nome:doc.name||'Paciente',versao:ver+1,atualizado_por:NV.me,atualizado_em:new Date().toISOString()}).eq('id',pid).eq('versao',ver).select('versao');
   if(r.error)throw r.error;
-  if(r.data&&r.data.length){BASE[doc.id]={v:ver+1,d:JS(doc)};delete NV.bloq[doc.id];return 'ok'}
-  const c=await NV.sb.from('pacientes').select('versao').eq('id',doc.id).maybeSingle();
+  if(r.data&&r.data.length){BASE[pid]={v:ver+1,d:dj};delete NV.bloq[pid];return 'ok'}
+  const c=await NV.sb.from('pacientes').select('versao').eq('id',pid).maybeSingle();
   if(c.data&&c.data.versao!==ver)return 'conflito';
-  if(!NV.bloq[doc.id]){NV.bloq[doc.id]=1;toast('Assinatura inativa: os registros ficam neste aparelho até regularizar o plano.')}
-  NV.erro='A assinatura de quem cadastrou o paciente não está ativa. Os registros ficam neste aparelho até regularizar.';
+  if(!NV.bloq[pid]){NV.bloq[pid]=1;toast('Este paciente está só para leitura no plano atual. Os registros ficam neste aparelho.')}
+  NV.erro='Um paciente está só para leitura no plano atual. O que você registrar nele fica só neste aparelho.';
   return 'bloq'}
 // envio rápido: só o que mudou neste aparelho
 async function nvEnviar(){
@@ -1284,10 +1324,10 @@ async function nvEnviar(){
   let precisa=false;NV.busy=true;
   try{for(const p of S.patients){if(p.demo)continue;const b=BASE[p.id];
       if(!b){precisa=true;continue}
-      if(JS(p)===b.d||NV.bloq[p.id])continue;
-      if(NV.papel[p.id]==='leitura'){precisa=true;continue}
-      const r=await nvPush(p,b.v);if(r==='conflito')precisa=true}
-    if(!precisa){saveBase();NV.ok=Date.now();if(!NV.bloq||!Object.keys(NV.bloq).length)NV.erro='';nvStatus()}
+      const dj=DJ(p);if(dj===b.d||NV.bloq[p.id])continue;
+      if(soLe(p.id)){precisa=true;continue}
+      const r=await nvPush(p.id,dj,b.v);if(r==='conflito')precisa=true}
+    if(!precisa){saveBase();NV.ok=Date.now();if(!Object.keys(NV.bloq).length)NV.erro='';nvStatus()}
   }catch(e){NV.erro='Não deu para enviar agora. Tentamos de novo em instantes.';nvStatus();setTimeout(nvAgendar,15000)}
   finally{NV.busy=false}
   if(precisa||NV.again){NV.again=false;nvSync()}
@@ -1297,42 +1337,45 @@ async function nvSync(){
   if(!NV.me)return;if(sheetOpen()){NV.pend=true;return}
   if(NV.busy){NV.again=true;return}NV.busy=true;let mudou=false;
   try{
-    const [r,m]=await Promise.all([NV.sb.from('pacientes').select('id,dono_id,versao'),NV.sb.from('membros_paciente').select('paciente_id,papel').eq('usuario_id',NV.me)]);
+    const [r,m,ed]=await Promise.all([NV.sb.from('pacientes').select('id,dono_id,versao'),NV.sb.from('membros_paciente').select('paciente_id,papel').eq('usuario_id',NV.me),NV.sb.rpc('meus_pacientes_editaveis').then(x=>x,()=>({error:1}))]);
     if(r.error)throw r.error;
     const pap={};(m.data||[]).forEach(x=>pap[x.paciente_id]=x.papel);
     const rows=r.data||[];
     rows.forEach(x=>NV.papel[x.id]=x.dono_id===NV.me?'dono':(pap[x.id]||'leitura'));
-    const busca=rows.filter(x=>{const loc=S.patients.find(p=>p.id===x.id),b=BASE[x.id];return !loc||!b||b.v!==x.versao||JS(loc)!==b.d}).map(x=>x.id);
+    NV.edit=!ed.error&&Array.isArray(ed.data)?new Set(ed.data.map(x=>typeof x==='string'?x:(x&&(x.meus_pacientes_editaveis||x.id)))):null;
+    if(NV.edit)for(const k of Object.keys(NV.bloq))if(NV.edit.has(k))delete NV.bloq[k];
+    const busca=rows.filter(x=>{const loc=S.patients.find(p=>p.id===x.id),b=BASE[x.id];return !loc||!b||b.v!==x.versao||DJ(loc)!==b.d}).map(x=>x.id);
     const full={};
     if(busca.length){const f=await NV.sb.from('pacientes').select('id,versao,dados').in('id',busca);if(f.error)throw f.error;(f.data||[]).forEach(x=>full[x.id]=x)}
     for(const id of busca){const row=full[id];if(!row)continue;
-      const sd=Object.assign({},row.dados||{},{id});delete sd.demo;mig(sd);
+      const sd=Object.assign({},row.dados||{},{id});delete sd.demo;mig(sd);const sdj=JS(sd);
       const loc=S.patients.find(p=>p.id===id),b=BASE[id];
-      if(!loc){S.patients.push(sd);BASE[id]={v:row.versao,d:JS(sd)};mudou=true;continue}
-      const mexeu=!b||JS(loc)!==b.d;
-      if(!mexeu||NV.papel[id]==='leitura'){
-        if(mexeu&&NV.papel[id]==='leitura')toast('Você só acompanha '+(sd.name||'este paciente')+'. Sua mudança não foi salva.');
-        trocarConteudo(loc,sd);BASE[id]={v:row.versao,d:JS(sd)};mudou=true;continue}
-      let doc=m3(b?JSON.parse(b.d):{},JSON.parse(JS(loc)),sd);doc.id=id;mig(doc);
-      const res=await nvPush(doc,row.versao);
-      if(res==='ok'){trocarConteudo(loc,doc);mudou=true}else if(res==='conflito')NV.again=true}
+      if(!loc){ftHid(sd);S.patients.push(sd);BASE[id]={v:row.versao,d:sdj};mudou=true;continue}
+      const lj=DJ(loc),mexeu=!b||lj!==b.d;
+      if(!mexeu||soLe(id)){
+        if(mexeu&&b)toast(porQueSoLe(id,sd.name||'este paciente'));
+        ftHid(sd);trocarConteudo(loc,sd);BASE[id]={v:row.versao,d:sdj};mudou=true;continue}
+      const doc=m3(b?JSON.parse(b.d):{},JSON.parse(lj),JSON.parse(sdj));doc.id=id;mig(doc);
+      const res=await nvPush(id,JS(doc),row.versao);
+      if(res==='ok'){ftHid(doc);trocarConteudo(loc,doc);mudou=true}else if(res==='conflito')NV.again=true}
     const ids=new Set(rows.map(x=>x.id));
     for(const p of [...S.patients]){if(ids.has(p.id)||p.demo)continue;
       if(BASE[p.id]){S.patients=S.patients.filter(x=>x!==p);delete BASE[p.id];mudou=true;toast('Você não acompanha mais '+p.name+'.');continue}
       if(!isU(p.id)){const nid=newU();if(S.cur===p.id)S.cur=nid;p.id=nid}
-      const ins=await NV.sb.from('pacientes').insert({id:p.id,dono_id:NV.me,nome:p.name||'Paciente',dados:p,versao:1});
+      const dj=DJ(p);
+      const ins=await NV.sb.from('pacientes').insert({id:p.id,dono_id:NV.me,nome:p.name||'Paciente',dados:JSON.parse(dj),versao:1});
       if(ins.error){const msg=String(ins.error.message||'');
-        NV.erro=/limite_pacientes/.test(msg)?'Seu plano chegou ao limite de pacientes. '+p.name+' fica só neste aparelho.':/row-level|permission|policy/i.test(msg)?'Sua assinatura não está ativa. '+p.name+' fica só neste aparelho até regularizar.':'Não deu para enviar '+p.name+' agora.';
+        NV.erro=/limite_pacientes/.test(msg)?'Seu plano chegou ao limite de pacientes. '+p.name+' fica só neste aparelho. Veja os planos em Perfil.':/bloqueada|row-level|permission|policy/i.test(msg)?'Sua conta não pode cadastrar pacientes agora. '+p.name+' fica só neste aparelho.':'Não deu para enviar '+p.name+' agora.';
         toast(NV.erro);continue}
-      BASE[p.id]={v:1,d:JS(p)};NV.papel[p.id]='dono';mudou=true}
+      BASE[p.id]={v:1,d:dj};NV.papel[p.id]='dono';if(NV.edit)NV.edit.add(p.id);mudou=true;await ftSubir(p.id,dj)}
     if(S.patients.some(p=>!p.demo)&&S.patients.some(p=>p.demo)){S.patients=S.patients.filter(p=>!p.demo);mudou=true}
     if(!S.patients.length){const d=seed();S.patients=d.patients;mudou=true}
     if(!S.patients.find(p=>p.id===S.cur)&&S.patients[0]){S.cur=S.patients[0].id;mudou=true}
-    saveBase();NV.ok=Date.now();if(!Object.keys(NV.bloq).length&&!/limite|ativa|enviar/.test(NV.erro))NV.erro='';
+    saveBase();NV.ok=Date.now();if(!Object.keys(NV.bloq).length&&!/limite|cadastrar|enviar/.test(NV.erro))NV.erro='';
   }catch(e){NV.erro='Sem conexão com a nuvem agora. Os registros estão guardados neste aparelho.';setTimeout(nvSync,20000)}
   finally{NV.busy=false}
   if(mudou){saveLocal();if(!sheetOpen())render();else NV.pend=true}
-  nvStatus();
+  nvStatus();FT.tent=0;nvFotos();
   if(NV.again){NV.again=false;setTimeout(nvSync,300)}
 }
 function nvOuvir(){

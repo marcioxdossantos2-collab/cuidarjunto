@@ -55,14 +55,14 @@
       nome: 'Teste terminando', grupo: 'relacionamento', det: 2, linkFixo: PLANOS,
       assunto: function (o) { var n = o.dias || 3; return 'Seu teste do Cuidar Junto termina em ' + n + ' dia' + (n > 1 ? 's' : ''); },
       faixa: ['#fff2de', '#7a4100', 'Teste terminando'],
-      texto: function (o) { return 'Seu teste grátis do plano <b>' + esc(o.plano || 'Família') + '</b> termina em <b>' + dataBR(o.vencimento) + '</b>. Para continuar com os lembretes, a família conectada e todo o histórico do paciente, é só escolher um plano. Leva menos de 2 minutos, por Pix, cartão ou boleto.' + (o.uso ? '<br><br>' + esc(o.uso) : ''); },
+      texto: function (o) { return 'Seu teste grátis do plano <b>' + esc(o.plano || 'Família') + '</b> termina em <b>' + dataBR(o.vencimento) + '</b>. Depois dessa data a conta continua no <b>plano Grátis</b>, com 1 paciente e 2 pessoas. Para manter até 3 pacientes e a família inteira acompanhando, é só assinar. Leva menos de 2 minutos, por Pix, cartão ou boleto.' + (o.uso ? '<br><br>' + esc(o.uso) : ''); },
       botao: 'Continuar no Cuidar Junto'
     },
     teste_fim: {
       nome: 'Teste terminou', grupo: 'relacionamento', det: 2, linkFixo: PLANOS,
-      assunto: function () { return 'Seu teste terminou, mas seus registros estão guardados'; },
-      faixa: ['#fdebe6', '#a3221b', 'Teste encerrado'],
-      texto: function (o) { return 'O teste grátis terminou em <b>' + dataBR(o.vencimento) + '</b>. <b>Nada foi apagado</b>: remédios, horários e todo o histórico continuam guardados na sua conta. Escolha um plano para voltar a registrar e manter a família acompanhando.'; },
+      assunto: function () { return 'Seu teste terminou: sua conta continua no plano Grátis'; },
+      faixa: ['#e3f1f7', '#0f4f69', 'Teste encerrado'],
+      texto: function (o) { return 'O teste grátis terminou em <b>' + dataBR(o.vencimento) + '</b>. <b>Nada foi apagado</b> e a sua conta continua funcionando no <b>plano Grátis</b>: 1 paciente e 2 pessoas (você e mais uma). Se você cadastrou mais pacientes ou convidou mais gente, eles ficam só para leitura até você assinar.'; },
       botao: 'Continuar no Cuidar Junto'
     },
     livre: {

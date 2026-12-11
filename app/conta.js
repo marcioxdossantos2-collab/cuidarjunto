@@ -39,7 +39,7 @@
     var criar = modo === 'criar';
     box.innerHTML = '<form class="bx" novalidate><h2 id="cjh">' + (criar ? 'Criar conta grátis' : 'Entrar no Cuidar Junto') + '</h2>' +
       (infoConvite ? '<p style="background:#e3f1f7;color:#0f4f69;border-radius:12px;padding:10px 12px;font-weight:600">' + esc(infoConvite.convidou) + ' convidou você para acompanhar os cuidados de ' + esc(infoConvite.paciente) + '. ' + (criar ? 'Crie sua conta para entrar.' : 'Entre com sua conta.') + '</p>' : '') +
-      '<p>' + (infoConvite ? (criar ? 'Quem é convidado não paga nada.' : 'Use o e-mail e a senha da sua conta.') : criar ? '14 dias do plano Família grátis. Sem cartão.' : 'Use o e-mail e a senha da sua conta.') + '</p>' +
+      '<p>' + (infoConvite ? (criar ? 'Quem é convidado não paga nada.' : 'Use o e-mail e a senha da sua conta.') : criar ? '14 dias do plano Família grátis, sem cartão. Depois, continue no plano Grátis ou assine.' : 'Use o e-mail e a senha da sua conta.') + '</p>' +
       (criar ? '<label>Seu nome<input type="text" name="nome" autocomplete="name" required></label>' : '') +
       '<label>E-mail<input type="email" name="email" autocomplete="email" required></label>' +
       '<label>Senha<input type="password" name="senha" autocomplete="' + (criar ? 'new-password' : 'current-password') + '" required' + (criar ? ' placeholder="Mínimo de 8 caracteres"' : '') + '></label>' +
@@ -102,6 +102,13 @@
       var dt = new Date(a.vence_em).toLocaleDateString('pt-BR');
       var venceu = new Date(a.vence_em) < new Date();
       if (a.convidado) return;
+      if (a.efetivo === null) { aviso('Sua conta está bloqueada. Fale com a gente: contato@cuidarjuntoapp.com.br', 9000); return; }
+      if (a.efetivo === 'gratis') {
+        var visto = 0; try { visto = Number(localStorage.getItem('cj-aviso-gratis') || 0); } catch (e) {}
+        if (Date.now() - visto > 3 * 864e5) { try { localStorage.setItem('cj-aviso-gratis', Date.now()); } catch (e) {}
+          aviso((a.plano !== 'gratis' && a.status === 'teste' ? 'Seu teste terminou e a conta continua no plano Grátis: ' : 'Plano Grátis: ') + '1 paciente e 2 pessoas. <a href="' + SITE + '/#planos">Ver planos</a>', 9000); }
+        return;
+      }
       if (a.status === 'teste' && !venceu) aviso('Teste do plano ' + nomes[a.plano] + ' até ' + dt + '. <a href="' + SITE + '/#planos">Assinar</a>', 7000);
       else if (a.status === 'atrasada') aviso('Sua assinatura está com pagamento pendente. <a href="' + SITE + '/#planos">Regularizar</a>', 9000);
       else if (a.status !== 'ativa' || venceu) aviso('Seu período de teste acabou. <a href="' + SITE + '/#planos">Escolher um plano</a>', 9000);
@@ -142,11 +149,14 @@
     tela();
   }
 
+  var nomesPl = { gratis: 'Grátis', familia: 'Família', profissional: 'Profissional', empresas: 'Empresas' };
   window.CJ_TXT = function () {
     var a = window.CJ_CONTA;
     if (!a) { try { a = JSON.parse(localStorage.getItem(CACHE)); } catch (e) {} }
     if (!a) return 'Entre na sua conta para ver o plano';
     if (a.convidado) return 'Acesso liberado pelo plano de quem convidou você';
+    if (a.efetivo === null) return 'Conta bloqueada. Fale com o suporte';
+    if (a.efetivo === 'gratis') return 'Plano Grátis: 1 paciente e 2 pessoas' + (a.plano !== 'gratis' && a.status === 'teste' ? ' (o teste do ' + (nomesPl[a.plano] || a.plano) + ' terminou em ' + new Date(a.vence_em).toLocaleDateString('pt-BR') + ')' : '');
     var nomes = { gratis: 'Grátis', familia: 'Família', profissional: 'Profissional', empresas: 'Empresas' };
     var st = { teste: 'em teste até', ativa: 'ativa até', atrasada: 'pagamento pendente desde', cancelada: 'cancelada em', bloqueada: 'bloqueada desde' };
     return 'Plano ' + (nomes[a.plano] || a.plano) + ', ' + (st[a.status] || a.status) + ' ' + new Date(a.vence_em).toLocaleDateString('pt-BR');
