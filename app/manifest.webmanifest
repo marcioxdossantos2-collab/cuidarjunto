@@ -3,6 +3,7 @@
   "short_name": "Cuidar Junto",
   "description": "A família cuidando junto, em casa ou no hospital.",
   "lang": "pt-BR",
+  "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
