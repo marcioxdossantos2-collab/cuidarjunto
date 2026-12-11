@@ -20,6 +20,7 @@ language sql stable security definer set search_path = public as $$
 $$;
 
 -- Papéis válidos para membros
+alter table public.membros_paciente drop constraint if exists membros_paciente_papel_check;
 alter table public.membros_paciente drop constraint if exists membros_papel_ok;
 update public.membros_paciente set papel = 'cuidador' where papel not in ('dono','cuidador','leitura');
 alter table public.membros_paciente add constraint membros_papel_ok check (papel in ('dono','cuidador','leitura'));
