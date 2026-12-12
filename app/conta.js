@@ -111,7 +111,9 @@
           aviso((a.plano !== 'gratis' && a.status === 'teste' ? 'Seu teste terminou e a conta continua no plano Grátis: ' : 'Plano Grátis: ') + '1 paciente e 2 pessoas. <a href="' + SITE + '/#planos">Ver planos</a>', 9000); }
         return;
       }
-      if (a.status === 'teste' && !venceu) aviso('Teste do plano ' + nomes[a.plano] + ' até ' + dt + '. <a href="' + SITE + '/#planos">Assinar</a>', 7000);
+      // quem acabou de chegar ainda está cadastrando o paciente: o aviso do teste só aparece depois, para não cobrir os primeiros passos
+      var novo = false; try { var st = JSON.parse(localStorage.getItem('cuidar-junto-v4')); novo = !st || !st.onb || !(st.patients || []).some(function (p) { return !p.demo; }); } catch (e) {}
+      if (a.status === 'teste' && !venceu) { if (!novo) aviso('Teste do plano ' + nomes[a.plano] + ' até ' + dt + '. <a href="' + SITE + '/#planos">Assinar</a>', 7000); }
       else if (a.status === 'atrasada') aviso('Sua assinatura está com pagamento pendente. <a href="' + SITE + '/#planos">Regularizar</a>', 9000);
       else if (a.status !== 'ativa' || venceu) aviso('Seu período de teste acabou. <a href="' + SITE + '/#planos">Escolher um plano</a>', 9000);
     } catch (e) {}
