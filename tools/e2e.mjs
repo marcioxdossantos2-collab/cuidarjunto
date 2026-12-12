@@ -21,6 +21,8 @@ const b = await chromium.launch();
 async function pagina(sess, vp = { width: 390, height: 844 }) {
   const c = await b.newContext({ viewport: vp, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
   if (sess) await c.addInitScript((s) => { if (!localStorage.getItem('__e2e')) { localStorage.setItem('sb-api-auth-token', s); localStorage.setItem('__e2e', '1'); } }, JSON.stringify(sess));
+  // o alarme de horário abre sozinho conforme a hora em que o teste roda; aqui ele é fechado para não cobrir os cliques
+  await c.addInitScript(() => { new MutationObserver(() => { const a = document.querySelector('#ov.on #alist'); if (a) { const x = document.querySelector('#sheet [data-x]'); if (x) x.click(); } }).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }); });
   const p = await c.newPage(); p.erros = []; p.ruins = [];
   p.on('pageerror', (e) => p.erros.push(String(e).slice(0, 180)));
   p.on('console', (m) => { if (m.type() === 'error') p.erros.push('console: ' + m.text().slice(0, 180)); });
@@ -84,7 +86,11 @@ try {
   ok('paciente de exemplo vem marcado como EXEMPLO e sem botão de WhatsApp', /EXEMPLO/.test(await a.innerText('#wb')) && (await a.isVisible('#sample')) && (await a.locator('#lmb').count()) === 0);
   ok('no exemplo, o cartão pede só o primeiro passo', (await a.locator('#stp [data-st]').count()) === 1 && /Cadastrar meu paciente/.test(await a.innerText('#stp')), (await a.innerText('#stp')).replace(/\n+/g, ' | ').slice(0, 90));
   await a.click('#tabs [data-t=mais]'); await a.click('[data-go=perfil]'); await a.waitForTimeout(400);
-  ok('perfil mostra a assinatura de teste', /teste/i.test(await a.textContent('.trial')), (await a.textContent('.trial')).trim().slice(0, 70));
+  { const t = await a.innerText('#main'); ok('perfil mostra a assinatura de teste, uma vez só', /em teste/i.test(t) && (t.match(/assinatura/gi) || []).length === 1, (t.split('\n').find((x) => /teste/i.test(x)) || '').slice(0, 70)); }
+  await a.click('[data-pw]'); await a.waitForTimeout(400);
+  { const t = await a.innerText('#sheet'); ok('tela de planos mostra os planos reais e leva ao site', /R\$ 149,90/.test(t) && /1 paciente e 2 pessoas/.test(t) && !/exemplo|Premium/i.test(t) && (await a.getAttribute('#buy', 'href')) === SITE + '/#planos', t.replace(/\n+/g, ' | ').slice(0, 90)); }
+  await a.click('#sheet [data-x]'); await a.waitForTimeout(300);
+  await a.click('#bk'); await a.waitForTimeout(300); ok('cópia de segurança não tem mais Importar para quem usa conta', (await a.locator('#bkr').count()) === 0 && (await a.locator('#bkx').count()) === 1); await a.click('#sheet [data-x]'); await a.waitForTimeout(300);
   await a.click('#tabs [data-t=hoje]'); await a.waitForTimeout(300); await a.click('#stp [data-st=pac]'); await a.waitForTimeout(500);
   await a.fill('#sheet [name=name]', 'Paciente Teste E2E'); await a.fill('#sheet [name=allergies]', 'Dipirona'); await a.fill('#sheet [name=tel]', '11 99999-0000'); await a.click('#sheet button[type=submit]'); await a.waitForTimeout(800);
   ok('depois do paciente, o app leva para os remédios (passo 2 de 4)', /Passo 2 de 4/.test((await a.innerText('#stf').catch(() => '')) || ''), ((await a.innerText('#stf').catch(() => '')) || '').replace(/\n+/g, ' | ').slice(0, 70));
@@ -125,6 +131,9 @@ try {
   ok('familiar vê só o paciente real, sem exemplo', s.patients.length === 1 && s.cur === pid && s.user === 'Pedro E2E', s.patients.map((q) => q.name).join() + ' / ' + s.user);
   ok('familiar vê o remédio cadastrado pelo dono', s.patients[0].meds.some((m) => m.name === 'Losartana'));
   ok('convite usado não serve para outra pessoa', /ja_usado/.test(JSON.stringify(await rest(C.access_token, 'rpc/aceitar_convite', { method: 'POST', body: JSON.stringify({ p_codigo: link.split('convite=')[1] }) }))));
+  await p.click('#tabs [data-t=cuidados]'); await p.waitForTimeout(500);
+  ok('cuidador não vê adicionar nem editar remédio', !(await p.isVisible('#addM')) && (await p.locator('[data-em]:visible').count()) === 0, ((await p.innerText('#nmd').catch(() => '')) || '').slice(0, 80));
+  await p.click('#tabs [data-t=hoje]'); await p.waitForTimeout(300);
   const sit = await rest(B.access_token, 'rpc/minha_situacao', { method: 'POST', body: '{}' });
   info('situação do convidado: ' + JSON.stringify(sit).slice(0, 120));
 
@@ -182,6 +191,10 @@ try {
   ok('quem só acompanha vê o painel do dia, sem os primeiros passos', (await l.locator('#pan').count()) === 1 && (await l.locator('#stp').count()) === 0);
   await a.click('#tabs [data-t=hoje]'); await a.waitForTimeout(300); await a.click('#tabs [data-t=pessoas]'); await a.waitForTimeout(1500);
   const mb = (await a.innerText('#mbr')).replace(/\n/g, ' | '); ok('dono vê as três pessoas e os papéis', /Pedro E2E/.test(mb) && /Lu E2E/.test(mb) && /Familiar \(só acompanha\)/.test(mb) && /Cuidador/.test(mb), mb.slice(0, 160));
+  await a.selectOption('[data-mp][data-n="Lu E2E"]', 'cuidador');
+  ok('responsável troca o papel de uma pessoa sem remover', (await espera(async () => { const ms = await rest(A.access_token, 'rpc/membros_de', { method: 'POST', body: JSON.stringify({ pid }) }); return Array.isArray(ms) && ms.some((x) => /Lu E2E/.test(x.nome || '') && x.papel === 'cuidador'); }, 8000)) >= 0);
+  ok('só o responsável troca papel', /so_o_dono/.test(JSON.stringify(await rest(B.access_token, 'rpc/mudar_papel', { method: 'POST', body: JSON.stringify({ pid, p_usuario: C.user.id, p_papel: 'leitura' }) }))));
+  await a.waitForTimeout(800); await a.selectOption('[data-mp][data-n="Lu E2E"]', 'leitura'); await a.waitForTimeout(1500);
   const rm = await a.$$('[data-rmm]'); for (const x of rm) { if ((await x.getAttribute('data-n')) === 'Lu E2E') { await x.click(); await x.click(); } }
   const t4 = await espera(async () => { const x = await l.evaluate(LS); return x && !x.patients.some((q) => q.id === pid); }, 15000);
   ok('pessoa removida perde o acesso na hora', t4 >= 0, t4 + ' ms');
@@ -259,9 +272,22 @@ try {
   ok('app do dono sem erros de programa', errosA.length === 0, errosA.slice(0, 3).join(' | '));
   const errosP = p.erros.filter((e) => !/Failed to load resource|net::/.test(e)); ok('app do familiar sem erros de programa', errosP.length === 0, errosP.slice(0, 3).join(' | '));
   ok('nenhum arquivo do app faltando', a.ruins.filter((r) => !/convite|\/rest\/|\/auth\//.test(r)).length === 0, a.ruins.slice(0, 3).join(' | '));
+  await a.click('#tabs [data-t=mais]'); await a.click('[data-go=rel]'); await a.waitForTimeout(500);
+  await a.evaluate(() => { window.__pr = 0; window.print = () => { window.__pr++; }; }); await a.click('#pdf'); await a.waitForTimeout(400);
+  ok('relatório em PDF: monta a folha com cabeçalho e abre a impressão', (await a.evaluate(() => window.__pr)) === 1 && /Paciente Teste E2E/.test(await a.evaluate(() => document.querySelector('#prn2').textContent)) && !/Premium/.test(await a.innerText('#main')));
+  await a.click('#tabs [data-t=hoje]'); await a.waitForTimeout(300); await a.click('[data-d="1"]'); await a.waitForTimeout(500);
+  ok('dia futuro não deixa marcar', (await a.locator('.tl [data-q]').count()) === 0 && /ainda não chegou/.test(await a.innerText('#main'))); await a.click('[data-d="-1"]'); await a.waitForTimeout(300);
   await p.evaluate(() => window.CJ_SAIR()); await p.waitForTimeout(3500);
   const pos = await p.evaluate(() => ({ dados: localStorage.getItem('cuidar-junto-v4') || '', login: !!document.getElementById('cjc') }));
   ok('sair apaga os dados do paciente do aparelho e volta ao login', !/Paciente Teste E2E/.test(pos.dados) && pos.login);
+
+  // ---------- excluir paciente ----------
+  await a.click('#tabs [data-t=mais]'); await a.click('[data-go=perfil]'); await a.waitForTimeout(500); await a.click('#xpc'); await a.waitForTimeout(300);
+  await a.fill('#sheet [name=conf]', 'outro'); await a.click('#sheet button[type=submit]'); await a.waitForTimeout(800);
+  ok('excluir paciente pede o nome certo', (await rest(A.access_token, 'pacientes?select=id')).length === 1);
+  await a.fill('#sheet [name=conf]', 'paciente'); await a.click('#sheet button[type=submit]');
+  ok('responsável exclui o paciente', (await espera(async () => (await rest(A.access_token, 'pacientes?select=id')).length === 0, 10000)) >= 0);
+  ok('outra pessoa não exclui paciente de ninguém', /so_o_dono|dono/.test(JSON.stringify(await rest(B.access_token, 'rpc/excluir_paciente', { method: 'POST', body: JSON.stringify({ pid }) }))));
 
   // ---------- outras telas ----------
   console.log('== MEUS REMÉDIOS E PAINEL');

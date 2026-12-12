@@ -119,13 +119,14 @@
     } catch (e) {}
   }
 
-  function novaSenha() {
+  function novaSenha(deDentro) {
     if (!box) { box = document.createElement('div'); box.id = 'cjc'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'cjh'); document.body.appendChild(box); }
     box.innerHTML = '<form class="bx" novalidate><h2 id="cjh">Criar nova senha</h2><p>Escolha uma senha nova para a sua conta.</p>' +
       '<label>Nova senha<input type="password" name="s1" autocomplete="new-password" placeholder="Mínimo de 8 caracteres" required></label>' +
       '<label>Repita a senha<input type="password" name="s2" autocomplete="new-password" required></label>' +
-      '<p class="er" role="alert"></p><button class="pri" type="submit">Salvar senha</button></form>';
+      '<p class="er" role="alert"></p><button class="pri" type="submit">Salvar senha</button>' + (deDentro === true ? '<button class="lk" type="button" data-c>Cancelar</button>' : '') + '</form>';
     var f = box.querySelector('form'), er = box.querySelector('.er');
+    var cc = box.querySelector('[data-c]'); if (cc) cc.onclick = function () { box.remove(); box = null; };
     f.onsubmit = async function (ev) {
       ev.preventDefault(); er.textContent = '';
       if (f.s1.value.length < 8) { er.textContent = 'A senha precisa ter pelo menos 8 caracteres.'; return; }
@@ -166,6 +167,7 @@
     return 'Plano ' + (nomes[a.plano] || a.plano) + ', ' + (st[a.status] || a.status) + ' ' + new Date(a.vence_em).toLocaleDateString('pt-BR');
   };
 
+  window.CJ_SENHA = function () { if (sb && !box) novaSenha(true); };
   window.CJ_SAIR = async function () {
     try { if (window.CJ_SYNC_FLUSH) await window.CJ_SYNC_FLUSH(); } catch (e) {}
     window.CJ_SAINDO = true;

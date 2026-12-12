@@ -265,9 +265,9 @@ nav.top .links .btn{min-height:44px;padding:0 18px;opacity:1}
     <div class="dm s1" id="dm">
       <div>
         <ol class="dm-steps">
-          <li><button type="button" data-s="1" aria-current="step"><i>1</i><b>O app lembra na hora</b><span>Às 8h, o celular de quem está com o paciente avisa: é hora da Losartana.</span></button></li>
+          <li><button type="button" data-s="1" aria-current="step"><i>1</i><b>O app lembra na hora</b><span>Às 8h, com o app aberto, o celular de quem está com o paciente toca: é hora da Losartana.</span></button></li>
           <li><button type="button" data-s="2"><i>2</i><b>Um toque registra</b><span>Rosa toca em Feito. Fica gravado quem deu, a que horas, e o estoque já desconta.</span></button></li>
-          <li><button type="button" data-s="3"><i>3</i><b>A família vê na hora</b><span>Pedro está no trabalho e recebe o aviso no celular dele, em segundos.</span></button></li>
+          <li><button type="button" data-s="3"><i>3</i><b>A família vê na hora</b><span>Pedro está no trabalho, abre o app e vê a marcação em segundos.</span></button></li>
           <li><button type="button" data-s="4"><i>4</i><b>Relatório do dia confirmado</b><span>No fim do dia chega o resumo. Pedro confirma com um toque e Rosa fica sabendo.</span></button></li>
         </ol>
         <div class="dm-ctl"><button type="button" id="dm-pp" aria-pressed="false">Pausar</button><a class="btn pri" href="#planos" style="min-height:44px">Quero isso na minha família</a></div>
@@ -449,10 +449,10 @@ nav.top .links .btn{min-height:44px;padding:0 18px;opacity:1}
 </style>
 <section class="band" id="instalar" aria-labelledby="in-h">
   <div class="wrap">
-    <div class="sec-h"><span class="eyebrow">Sem loja de aplicativos</span><h2 id="in-h">Instale direto pelo site, em menos de um minuto</h2><p>O Cuidar Junto fica na tela do celular como qualquer app, abre em tela cheia e avisa na hora do remédio.</p></div>
+    <div class="sec-h"><span class="eyebrow">Sem loja de aplicativos</span><h2 id="in-h">Instale direto pelo site, em menos de um minuto</h2><p>O Cuidar Junto fica na tela do celular como qualquer app, abre em tela cheia e, aberto, toca na hora do remédio.</p></div>
     <div class="inst">
       <article><h3><span aria-hidden="true">▲</span>No Android</h3><ol><li><div>Abra o link do Cuidar Junto no <b>Chrome</b>.</div></li><li><div>Toque em <span class="k">Instalar</span> no aviso que aparece embaixo, ou em <span class="k">Instalar app</span> no menu <span class="k">⋮</span>.</div></li><li><div>Confirme. O ícone aparece na tela inicial.</div></li></ol></article>
-      <article><h3><span aria-hidden="true">●</span>No iPhone</h3><ol><li><div>Abra o link no <b>Safari</b>.</div></li><li><div>Toque em <span class="k">Compartilhar</span> e depois em <span class="k">Adicionar à Tela de Início</span>.</div></li><li><div>Abra pelo ícone e permita as notificações. Precisa do iOS 16.4 ou mais novo.</div></li></ol></article>
+      <article><h3><span aria-hidden="true">●</span>No iPhone</h3><ol><li><div>Abra o link no <b>Safari</b>.</div></li><li><div>Toque em <span class="k">Compartilhar</span> e depois em <span class="k">Adicionar à Tela de Início</span>.</div></li><li><div>Abra pelo ícone. Para receber notificações com o app aberto, ative em Mais, Paciente, plano e ajustes. Precisa do iOS 16.4 ou mais novo.</div></li></ol></article>
     </div>
     <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:22px 0 4px"><a class="btn pri" href="https://app.cuidarjuntoapp.com.br/?instalar=1">Instalar o app agora</a><span style="font-size:14.5px;color:var(--mut)">Abra este botão no celular: o app já mostra o aviso de instalação.</span></div>
     <div class="why">
@@ -479,7 +479,7 @@ nav.top .links .btn{min-height:44px;padding:0 18px;opacity:1}
       <details><summary>O app substitui o médico ou a enfermagem?</summary><p>Não. Ele organiza e registra o cuidado. Doses, faixas de sinais vitais e mudanças no tratamento são sempre combinadas com a equipe de saúde.</p></details>
       <details><summary>Como pago e como cancelo?</summary><p>Pelo site, com Pix, cartão de crédito ou boleto no plano anual. A primeira cobrança só acontece depois dos 14 dias de teste. Você cancela quando quiser, e se pedir em até 7 dias depois de uma cobrança, devolvemos o valor.</p></details>
       <details><summary>Preciso de cartão para testar?</summary><p>Não. O teste do plano Família dura 14 dias e, se você não assinar, a conta continua no plano Grátis sem perder nada.</p></details>
-      <details><summary>Preciso baixar em alguma loja de aplicativos?</summary><p>Não. O Cuidar Junto é instalado direto pelo site, no Android e no iPhone, e fica na tela do celular como qualquer app, com notificações. É só abrir app.cuidarjuntoapp.com.br no celular e tocar em Instalar.</p></details>
+      <details><summary>Preciso baixar em alguma loja de aplicativos?</summary><p>Não. O Cuidar Junto é instalado direto pelo site, no Android e no iPhone, e fica na tela do celular como qualquer app. É só abrir app.cuidarjuntoapp.com.br no celular e tocar em Instalar.</p></details>
     </div>
   </div>
 </section>
@@ -607,8 +607,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 {
 const P=[
  {n:'Grátis',f:'Para começar com um paciente',m:0,a:0,items:['1 paciente e 2 pessoas','Agenda, checagem e estoque','Ficha de emergência','Relatório em texto','Sem prazo para acabar'],cta:'Começar grátis'},
- {n:'Família',f:'Para a família toda acompanhar junto',m:19.90,a:149.90,star:1,items:['Até 3 pacientes e 10 pessoas','Família em tempo real','Lembretes no horário','Relatórios em PDF','Histórico completo e fotos','Passagem de plantão'],cta:'Testar 14 dias grátis'},
- {n:'Profissional',f:'Para cuidadores com vários pacientes',m:49.90,a:379.90,items:['Até 10 pacientes e 20 pessoas','Tudo do plano Família','Painel de pacientes','Relatório com a sua marca'],cta:'Testar 14 dias grátis'},
+ {n:'Família',f:'Para a família toda acompanhar junto',m:19.90,a:149.90,star:1,items:['Até 3 pacientes e 10 pessoas','Família em tempo real','Alarme na hora do remédio','Relatórios em PDF','Histórico completo e fotos','Passagem de plantão'],cta:'Testar 14 dias grátis'},
+ {n:'Profissional',f:'Para cuidadores com vários pacientes',m:49.90,a:379.90,items:['Até 10 pacientes e 20 pessoas','Tudo do plano Família','Visão de todos os pacientes','PDF com o nome do seu serviço'],cta:'Testar 14 dias grátis'},
  {n:'Empresas',f:'Home care e casas de repouso',pp:9.90,items:['A partir de 20 pacientes','Equipe com papéis e escalas','Painel do gestor','Contrato e nota fiscal'],cta:'Falar com a equipe',biz:1}];
 const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 let bill='a';
