@@ -72,15 +72,19 @@ try {
 
   // ---------- app: dono ----------
   console.log('== APP: FAMÍLIA CONECTADA');
-  const A = await conta('a', 'Ana E2E'), B = await conta('b', 'Pedro E2E'), C = await conta('c', 'Lu E2E');
+  const A = await conta('a', 'Ana E2E'), B = await conta('b', 'Pedro E2E'), C = await conta('c', 'Lu E2E'), D = await conta('d', 'Maria E2E');
   const a = await pagina(A); await a.goto(APP, { waitUntil: 'load' }); await a.waitForTimeout(3000);
   ok('conta nova entra sem tela de login', !(await a.$('#cjc')));
   if (await a.isVisible('#obskip')) await a.click('#obskip');
   let s = await a.evaluate(LS); ok('conta nova vê só o paciente de exemplo', s && s.patients.every((p) => p.demo), s && s.patients.map((p) => p.name).join(', '));
   ok('exemplo não vai para o servidor', (await rest(A.access_token, 'pacientes?select=id')).length === 0);
-  await a.click('#tabs [data-t=perfil]'); await a.waitForTimeout(400);
+  ok('menu de baixo tem 4 itens', (await a.locator('#tabs button').count()) === 4, (await a.innerText('#tabs')).replace(/\n+/g, ' · '));
+  ok('conta nova vê os 4 primeiros passos, com 2 a 4 travados até cadastrar o paciente', (await a.locator('#stp .sti').count()) === 4 && (await a.locator('#stp [data-st][disabled]').count()) === 3, (await a.innerText('#stp')).replace(/\n+/g, ' | ').slice(0, 90));
+  await a.click('#tabs [data-t=mais]'); await a.click('[data-go=perfil]'); await a.waitForTimeout(400);
   ok('perfil mostra a assinatura de teste', /teste/i.test(await a.textContent('.trial')), (await a.textContent('.trial')).trim().slice(0, 70));
-  await a.click('#newP'); await a.waitForTimeout(1500); await a.fill('#pf [name=name]', 'Paciente Teste E2E'); await a.fill('#pf [name=allergies]', 'Dipirona'); await a.click('#pf button[type=submit]');
+  await a.click('#tabs [data-t=hoje]'); await a.waitForTimeout(300); await a.click('#stp [data-st=pac]'); await a.waitForTimeout(500);
+  await a.fill('#sheet [name=name]', 'Paciente Teste E2E'); await a.fill('#sheet [name=allergies]', 'Dipirona'); await a.fill('#sheet [name=tel]', '11 99999-0000'); await a.click('#sheet button[type=submit]'); await a.waitForTimeout(800);
+  ok('depois do paciente, o app leva para os remédios (passo 2 de 4)', /Passo 2 de 4/.test((await a.innerText('#stf').catch(() => '')) || ''), ((await a.innerText('#stf').catch(() => '')) || '').replace(/\n+/g, ' | ').slice(0, 70));
   const tIns = await espera(async () => (await rest(A.access_token, 'pacientes?select=nome')).some((x) => x.nome === 'Paciente Teste E2E'), 8000);
   ok('paciente novo é salvo na nuvem', tIns >= 0, tIns + ' ms');
   s = await a.evaluate(LS); ok('paciente de exemplo some depois de cadastrar o próprio', s.patients.length === 1 && !s.patients[0].demo);
@@ -91,16 +95,18 @@ try {
   await a.fill('#sheet [name=name]', 'Losartana'); await a.fill('#sheet [name=dose]', '50 mg'); await a.fill('#sheet [name=times]', '08:00, 20:00'); await a.click('#sheet button[type=submit]');
   const tMed = await espera(async () => ((await rest(A.access_token, 'pacientes?select=dados&id=eq.' + pid))[0]?.dados?.meds || []).some((m) => m.name === 'Losartana'), 8000);
   ok('remédio novo chega ao servidor', tMed >= 0, tMed + ' ms');
-  await a.click('#tabs [data-t=perfil]'); await a.waitForTimeout(900);
+  ok('depois do remédio, o próximo passo é o cuidado (passo 3 de 4)', /Passo 3 de 4/.test((await a.innerText('#stf').catch(() => '')) || ''));
+  await a.click('#tabs [data-t=pessoas]'); await a.waitForTimeout(1500);
   ok('dono aparece como responsável', /Ana E2E.*você/i.test((await a.innerText('#mbr')).replace(/\n/g, ' ')), (await a.innerText('#mbr')).replace(/\n/g, ' | ').slice(0, 80));
-  await a.click('#cvd'); await a.waitForTimeout(300); await a.click('#cvg'); await a.waitForSelector('#cvl', { timeout: 8000 }); const link = await a.inputValue('#cvl'); const wa = await a.getAttribute('#cvr a.wa', 'href');
+  ok('o primeiro papel sugerido é o próprio paciente', (await a.evaluate(() => document.querySelector('[name=pap]:checked').value)) === 'paciente');
+  await a.check('[name=pap][value=cuidador]', { force: true }); await a.fill('#cvn', 'Pedro'); await a.click('#cvg'); await a.waitForSelector('#cvl', { timeout: 8000 }); const link = await a.inputValue('#cvl'); const wa = await a.getAttribute('#cvw', 'href');
+  ok('link criado aparece em "esperando abrir"', (await espera(async () => /Pedro/.test(await a.innerText('#pend')), 6000)) >= 0, (await a.innerText('#pend')).replace(/\n+/g, ' | ').slice(0, 90));
   ok('convite gera link do app', link.startsWith(APP + '/?convite='), link.replace(/convite=.*/, 'convite=…'));
   ok('botão do WhatsApp leva o link', /^https:\/\/wa\.me\/\?text=/.test(wa) && decodeURIComponent(wa).includes(link));
-  await a.click('#sheet [data-x]');
 
   // ---------- familiar convidado ----------
   { const v = await pagina(null); await v.goto(link, { waitUntil: 'load' }); await v.waitForTimeout(2500); const tx = (await v.textContent('#cjc')) || '';
-    ok('convidado sem conta vê quem convidou e a tela de criar conta', /Ana E2E convidou/.test(tx) && /Criar conta/.test(tx), tx.trim().slice(0, 90)); await v.context().close(); }
+    ok('convidado sem conta vê quem convidou e a tela de criar conta', /Ana E2E convidou você para registrar/.test(tx) && /Criar conta/.test(tx), tx.trim().slice(0, 90)); await v.context().close(); }
   const p = await pagina(B); await p.goto(link, { waitUntil: 'load' });
   const tB = await espera(async () => { const x = await p.evaluate(LS); return x && x.patients.some((q) => q.id === pid); }, 12000);
   ok('familiar convidado recebe o paciente', tB >= 0, tB + ' ms');
@@ -127,7 +133,7 @@ try {
   ok('os dois celulares terminam com os mesmos dados', t3b >= 0, t3b + ' ms');
 
   // ---------- fotos (documento grande) ----------
-  await a.click('#tabs [data-t=ocorr]'); await a.waitForTimeout(400); await p.click('#tabs [data-t=ocorr]').catch(() => {});
+  await a.click('#tabs [data-t=mais]'); await a.click('[data-go=ocorr]'); await a.waitForTimeout(400); await p.click('#tabs [data-t=mais]').catch(() => {}); await p.click('[data-go=ocorr]').catch(() => {});
   const foto = Buffer.from((await a.evaluate(() => { const c = document.createElement('canvas'); c.width = 1600; c.height = 1200; const x = c.getContext('2d'); for (let i = 0; i < 9000; i++) { x.fillStyle = 'hsl(' + (Math.random() * 360) + ',70%,' + (30 + Math.random() * 50) + '%)'; x.fillRect(Math.random() * 1600, Math.random() * 1200, 40, 40); } return c.toDataURL('image/jpeg', .9); })).split(',')[1], 'base64');
   const tF0 = Date.now();
   for (let i = 1; i <= 8; i++) { await a.setInputFiles('#dfile', { name: 'foto' + i + '.jpg', mimeType: 'image/jpeg', buffer: foto }); await a.waitForSelector('#dprev img', { timeout: 8000 }); await a.fill('#dtx', 'Foto de teste ' + i); await a.click('#dform button[type=submit]'); await a.waitForTimeout(250); }
@@ -151,23 +157,69 @@ try {
   // ---------- segundo aparelho da mesma conta ----------
   { const a2 = await pagina(A, { width: 412, height: 915 }); await a2.goto(APP, { waitUntil: 'load' });
     let t = await espera(async () => { const x = await a2.evaluate(LS); return x && x.patients.some((q) => q.id === pid && q.meds.length === 1 && q.diary.length === 8); }, 15000);
-    await a2.click('#obskip').catch(() => {}); await a2.click('#tabs [data-t=ocorr]'); const tf2 = await espera(async () => (await fotosNaTela(a2)) === 8, 40000, 400); ok('celular novo baixa as 8 fotos', tf2 >= 0, tf2 + ' ms');
+    await a2.click('#obskip').catch(() => {}); await a2.click('#tabs [data-t=mais]'); await a2.click('[data-go=ocorr]'); const tf2 = await espera(async () => (await fotosNaTela(a2)) === 8, 40000, 400); ok('celular novo baixa as 8 fotos', tf2 >= 0, tf2 + ' ms');
     ok('celular novo com a mesma conta recebe tudo da nuvem', t >= 0, t + ' ms'); ok('celular novo sem erros', a2.erros.filter((e) => !/Failed to load resource/.test(e)).length === 0, a2.erros.slice(0, 2).join(' | ')); await a2.context().close(); }
 
   // ---------- só acompanha ----------
-  await a.click('#tabs [data-t=perfil]'); await a.waitForTimeout(700); await a.click('#cvd'); await a.waitForTimeout(250); await a.check('#sheet [name=pap][value=leitura]', { force: true }); await a.click('#cvg'); await a.waitForSelector('#cvl', { timeout: 8000 }); const link2 = await a.inputValue('#cvl'); await a.click('#sheet [data-x]');
+  await a.click('#tabs [data-t=pessoas]'); await a.waitForTimeout(900); await a.check('[name=pap][value=leitura]', { force: true }); await a.fill('#cvn', 'Lu'); await a.click('#cvg'); await a.waitForSelector('#cvl', { timeout: 8000 }); const link2 = await a.inputValue('#cvl');
   const l = await pagina(C); await l.goto(link2, { waitUntil: 'load' });
   ok('quem "só acompanha" recebe o paciente', (await espera(async () => { const x = await l.evaluate(LS); return x && x.patients.some((q) => q.id === pid); }, 12000)) >= 0);
   await l.waitForTimeout(1200); const v0 = (await rest(A.access_token, 'pacientes?select=versao&id=eq.' + pid))[0].versao;
   await l.click('#tabs [data-t=hoje]').catch(() => {}); await l.waitForTimeout(400); await l.click('[data-rt=water]'); await l.waitForTimeout(3500);
   ok('quem "só acompanha" não consegue alterar', (await rest(A.access_token, 'pacientes?select=versao&id=eq.' + pid))[0].versao === v0, (await l.textContent('#tmsg')).slice(0, 70));
   ok('servidor recusa escrita direta de quem só acompanha', (await rest(C.access_token, 'pacientes?id=eq.' + pid, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ nome: 'x' }) })).length === 0);
-  await a.click('#tabs [data-t=perfil]'); await a.waitForTimeout(900);
-  const mb = (await a.innerText('#mbr')).replace(/\n/g, ' | '); ok('dono vê as três pessoas e os papéis', /Pedro E2E/.test(mb) && /Lu E2E/.test(mb) && /Só acompanha/.test(mb) && /Registra cuidados/.test(mb), mb.slice(0, 140));
+  ok('quem só acompanha vê o painel do dia, sem os primeiros passos', (await l.locator('#pan').count()) === 1 && (await l.locator('#stp').count()) === 0);
+  await a.click('#tabs [data-t=hoje]'); await a.waitForTimeout(300); await a.click('#tabs [data-t=pessoas]'); await a.waitForTimeout(1500);
+  const mb = (await a.innerText('#mbr')).replace(/\n/g, ' | '); ok('dono vê as três pessoas e os papéis', /Pedro E2E/.test(mb) && /Lu E2E/.test(mb) && /Familiar \(só acompanha\)/.test(mb) && /Cuidador/.test(mb), mb.slice(0, 160));
   const rm = await a.$$('[data-rmm]'); for (const x of rm) { if ((await x.getAttribute('data-n')) === 'Lu E2E') { await x.click(); await x.click(); } }
   const t4 = await espera(async () => { const x = await l.evaluate(LS); return x && !x.patients.some((q) => q.id === pid); }, 15000);
   ok('pessoa removida perde o acesso na hora', t4 >= 0, t4 + ' ms');
   ok('servidor não mostra mais o paciente a quem foi removido', (await rest(C.access_token, 'pacientes?select=id')).length === 0);
+
+  // ---------- o próprio paciente recebe o link ----------
+  console.log('== APP: LINK DO PACIENTE E PAINEL DE QUEM CONTRATOU');
+  const hAtr = await a.evaluate(() => { const d = new Date(Date.now() - 45 * 60e3), n = new Date(); return d.getDate() !== n.getDate() ? '' : String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); });
+  await a.click('#tabs [data-t=cuidados]'); await a.waitForTimeout(400); await a.click('#addM'); await a.waitForTimeout(400);
+  await a.fill('#sheet [name=name]', 'Vitamina D'); await a.fill('#sheet [name=dose]', '1 gota'); await a.fill('#sheet [name=times]', hAtr || '00:00'); await a.click('#sheet button[type=submit]'); await a.waitForTimeout(700);
+  await a.click('#tabs [data-t=hoje]'); await a.waitForTimeout(600);
+  { const pan = (await a.innerText('#pan')).replace(/\n+/g, ' | ');
+    if (hAtr) ok('painel do responsável mostra o atraso e o botão de lembrar pelo WhatsApp do paciente', /Atrasado: Vitamina D/.test(pan) && /^https:\/\/wa\.me\/5511999990000\?text=/.test((await a.getAttribute('#lmb', 'href')) || ''), pan.slice(0, 130));
+    else info('virada do dia: teste do atraso pulado');
+    ok('painel conta remédios, cuidados e estoque', /de \d+ \| remédios/.test(pan) && /cuidados/.test(pan) && /de estoque/.test(pan), pan.slice(0, 90)); }
+  await a.click('#tabs [data-t=pessoas]'); await a.waitForTimeout(900); await a.check('[name=pap][value=paciente]', { force: true }); await a.fill('#cvn', 'Maria'); await a.click('#cvg'); await a.waitForSelector('#cvl', { timeout: 8000 });
+  const link3 = await a.inputValue('#cvl'), wa3 = decodeURIComponent((await a.getAttribute('#cvw', 'href')) || '');
+  ok('mensagem do link do paciente fala em marcar os remédios', /Oi, Maria!/.test(wa3) && /marcar os seus remédios/.test(wa3) && wa3.includes(link3), wa3.slice(0, 90));
+  ok('depois de enviar o link, os primeiros passos não cobram mais o convite', !/Passo 4 de 4/.test(await a.innerText('#main')));
+  { const v = await pagina(null); await v.goto(link3, { waitUntil: 'load' }); await v.waitForTimeout(2500); const tx = (await v.textContent('#cjc')) || '';
+    ok('paciente sem conta vê a explicação certa e a tela de criar conta', /Ana E2E enviou este link para você marcar os seus remédios/.test(tx) && /Criar conta/.test(tx), tx.trim().slice(0, 100)); await v.context().close(); }
+  const m = await pagina(D); await m.goto(link3, { waitUntil: 'load' });
+  const tM = await espera(async () => (await m.locator('#main .smp').count()) === 1, 15000);
+  ok('paciente abre o link e cai na tela simples', tM >= 0, tM + ' ms'); await m.waitForTimeout(2500);
+  { const tx = (await m.innerText('#main')).replace(/\n+/g, ' | ');
+    ok('tela do paciente: botão grande, sem menu e sem manual', (await m.isHidden('#tabs')) && (await m.locator('#hlp').count()) === 0 && (hAtr ? /Vitamina D/.test(tx) && /Tomei/.test(tx) && /Não tomei/.test(tx) : true), tx.slice(0, 130));
+    ok('paciente não recebe aviso de plano', !/Teste do plano|Assinar/.test(await m.innerText('body'))); }
+  { const ms = await rest(A.access_token, 'rpc/membros_de', { method: 'POST', body: JSON.stringify({ pid }) });
+    ok('servidor guarda o papel de paciente', Array.isArray(ms) && ms.some((x) => x.papel === 'paciente' && /Maria E2E/.test(x.nome || '')), JSON.stringify((ms || []).map?.((x) => x.papel)));
+    ok('paciente não consegue convidar ninguém', /so_o_dono|dono/.test(JSON.stringify(await rest(D.access_token, 'rpc/criar_convite', { method: 'POST', body: JSON.stringify({ pid, p_papel: 'cuidador', p_nome: 'x' }) })))); }
+  if (hAtr) {
+    await a.click('#tabs [data-t=hoje]'); await a.waitForTimeout(400); await m.click('#main .smp .chk');
+    const tT = await espera(async () => { const d = (await rest(A.access_token, 'pacientes?select=dados&id=eq.' + pid))[0].dados; return Object.values(d.checks || {}).flatMap((x) => Object.values(x)).some((c) => c.by === 'Maria E2E' && c.status === 'feito'); }, 12000, 300);
+    ok('paciente toca em "Tomei" e o registro chega ao servidor', tT >= 0, tT + ' ms');
+    const tV = await espera(async () => /por Maria E2E/.test(await a.innerText('#main')), 15000, 250);
+    ok('responsável vê em tempo real que o paciente tomou', tV >= 0 && tV < 12000, tV + ' ms');
+    ok('atraso some do painel do responsável', !/Atrasado: Vitamina D/.test(await a.innerText('#pan')));
+  }
+  await m.reload({ waitUntil: 'load' }); await m.waitForTimeout(900);
+  ok('ao abrir de novo, o paciente já cai direto na tela simples', (await m.locator('#main .smp').count()) === 1 && (await m.isHidden('#tabs')));
+  await m.waitForTimeout(2500); ok('e continua nela depois de sincronizar', (await m.locator('#main .smp').count()) === 1 && (await m.isHidden('#tabs')));
+  { const em = m.erros.filter((e) => !/Failed to load resource|net::/.test(e)); ok('tela do paciente sem erros de programa', em.length === 0, em.slice(0, 3).join(' | ')); }
+  await a.click('#tabs [data-t=pessoas]'); await a.waitForTimeout(1500);
+  { const mb = (await a.innerText('#mbr')).replace(/\n+/g, ' | '); ok('responsável vê o paciente em "quem já participa"', /Maria E2E/.test(mb) && /Paciente/.test(mb), mb.slice(0, 160)); }
+  await a.check('[name=pap][value=leitura]', { force: true }); await a.fill('#cvn', 'Link que será cancelado'); await a.click('#cvg'); await a.waitForSelector('#cvl', { timeout: 8000 }); const link4 = await a.inputValue('#cvl');
+  await espera(async () => (await a.locator('#pend [data-cxc]').count()) >= 1, 6000); await a.click('#pend [data-cxc]');
+  const tC = await espera(async () => { const v = await rest(C.access_token, 'rpc/ver_convite', { method: 'POST', body: JSON.stringify({ p_codigo: link4.split('convite=')[1] }) }); return Array.isArray(v) && (v.length === 0 || v[0].valido === false); }, 8000, 400);
+  ok('link cancelado deixa de valer', tC >= 0, tC + ' ms');
+  await m.context().close();
 
   // ---------- instalar, offline, sair ----------
   console.log('== APP: INSTALAR, SEM INTERNET, SAIR');

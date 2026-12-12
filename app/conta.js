@@ -38,7 +38,7 @@
     if (!box) { box = document.createElement('div'); box.id = 'cjc'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'cjh'); document.body.appendChild(box); }
     var criar = modo === 'criar';
     box.innerHTML = '<form class="bx" novalidate><h2 id="cjh">' + (criar ? 'Criar conta grátis' : 'Entrar no Cuidar Junto') + '</h2>' +
-      (infoConvite ? '<p style="background:#e3f1f7;color:#0f4f69;border-radius:12px;padding:10px 12px;font-weight:600">' + esc(infoConvite.convidou) + ' convidou você para acompanhar os cuidados de ' + esc(infoConvite.paciente) + '. ' + (criar ? 'Crie sua conta para entrar.' : 'Entre com sua conta.') + '</p>' : '') +
+      (infoConvite ? '<p style="background:#e3f1f7;color:#0f4f69;border-radius:12px;padding:10px 12px;font-weight:600">' + esc(infoConvite.convidou) + (infoConvite.papel === 'paciente' ? ' enviou este link para você marcar os seus remédios no Cuidar Junto. ' : ' convidou você para ' + (infoConvite.papel === 'cuidador' ? 'registrar' : 'acompanhar') + ' os cuidados de ' + esc(infoConvite.paciente) + '. ') + (criar ? 'Crie sua conta para entrar.' : 'Entre com sua conta.') + '</p>' : '') +
       '<p>' + (infoConvite ? (criar ? 'Quem é convidado não paga nada.' : 'Use o e-mail e a senha da sua conta.') : criar ? '14 dias do plano Família grátis, sem cartão. Depois, continue no plano Grátis ou assine.' : 'Use o e-mail e a senha da sua conta.') + '</p>' +
       (criar ? '<label>Seu nome<input type="text" name="nome" autocomplete="name" required></label>' : '') +
       '<label>E-mail<input type="email" name="email" autocomplete="email" required></label>' +
@@ -101,7 +101,9 @@
       var nomes = { gratis: 'Grátis', familia: 'Família', profissional: 'Profissional', empresas: 'Empresas' };
       var dt = new Date(a.vence_em).toLocaleDateString('pt-BR');
       var venceu = new Date(a.vence_em) < new Date();
-      if (a.convidado) return;
+      // quem entrou por um link (paciente, cuidador ou familiar) não recebe aviso de plano: quem cuida da assinatura é o responsável
+      var soConv = false; try { var pp = (JSON.parse(localStorage.getItem('cj-papel')) || {}).p || {}, vs = Object.keys(pp).map(function (k) { return pp[k]; }); soConv = vs.length > 0 && vs.indexOf('dono') < 0; } catch (e) {}
+      if (a.convidado || convite || soConv) return;
       if (a.efetivo === null) { aviso('Sua conta está bloqueada. Fale com a gente: contato@cuidarjuntoapp.com.br', 9000); return; }
       if (a.efetivo === 'gratis') {
         var visto = 0; try { visto = Number(localStorage.getItem('cj-aviso-gratis') || 0); } catch (e) {}
@@ -166,7 +168,7 @@
     try { if (window.CJ_SYNC_FLUSH) await window.CJ_SYNC_FLUSH(); } catch (e) {}
     window.CJ_SAINDO = true;
     try { await sb.auth.signOut(); } catch (e) {}
-    try { ['cj-conta', 'cj-base', 'cuidar-junto-v4'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
+    try { ['cj-conta', 'cj-base', 'cj-papel', 'cuidar-junto-v4'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
     try { await new Promise(function (ok) { var d = indexedDB.deleteDatabase('cj-fotos'); d.onsuccess = d.onerror = d.onblocked = ok; setTimeout(ok, 1500); }); } catch (e) {}
     location.reload();
   };
