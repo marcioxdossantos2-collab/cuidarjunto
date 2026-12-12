@@ -17,6 +17,8 @@ const b = await chromium.launch();
 async function pagina(s) {
   const c = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
   await c.addInitScript((x) => { if (!localStorage.getItem('__e2e')) { localStorage.setItem('sb-api-auth-token', x); localStorage.setItem('__e2e', '1'); } }, JSON.stringify(s));
+  // O alarme de dose toca de verdade conforme a hora em que o teste roda e cobre a tela; aqui ele é fechado para não travar os cliques.
+  await c.addInitScript(() => { new MutationObserver(() => document.querySelectorAll('.alarm').forEach((e) => e.remove())).observe(document, { childList: true, subtree: true }); });
   const p = await c.newPage(); p.erros = []; p.ruins = [];
   p.on('pageerror', (e) => p.erros.push(String(e).slice(0, 180)));
   p.on('console', (m) => { if (m.type() === 'error') p.erros.push('console: ' + m.text().slice(0, 180)); });
