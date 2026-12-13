@@ -626,7 +626,7 @@ draw();
 // preços atualizados pelo painel
 try{const C=window.CJ||{};if(C.url)fetch(C.url+'/rest/v1/planos?select=codigo,preco_mensal,preco_anual,preco_por_paciente',{headers:{apikey:C.anon}}).then(r=>r.ok?r.json():[]).then(ls=>{const nm={gratis:'Grátis',familia:'Família',profissional:'Profissional',empresas:'Empresas'};let mud=false;
   (ls||[]).forEach(x=>{const p=P.find(y=>y.n===nm[x.codigo]);if(!p)return;if(p.m&&x.preco_mensal!=null&&+x.preco_mensal!==p.m){p.m=+x.preco_mensal;mud=true}if(p.a&&x.preco_anual!=null&&+x.preco_anual!==p.a){p.a=+x.preco_anual;mud=true}if(p.pp&&x.preco_por_paciente!=null&&+x.preco_por_paciente!==p.pp){p.pp=+x.preco_por_paciente;mud=true}});if(mud)draw()}).catch(()=>{})}catch(e){}
-const CO={plan:'Família',cyc:'a',name:'',email:'',phone:'',doc:'',pass:'',pay:'pix',step:1,link:'',erro:''};
+const CO={plan:'Família',cyc:'a',name:'',email:'',phone:'',doc:'',pass:'',pay:'pix',step:1,link:'',erro:'',conta:/[?&]conta=1/.test(location.search),aviso:''};
 const co=document.getElementById('co'),cobd=document.getElementById('cobd');
 const e2=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const trialEnd=()=>{const d=new Date();d.setDate(d.getDate()+14);return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'})};
@@ -647,9 +647,15 @@ async function finalizar(){
   try{
     if(!sb)throw new Error('Não foi possível conectar. Tente de novo em instantes.');
     const nome=CO.name,tel=CO.phone.replace(/\D/g,'');
-    let r=await sb.auth.signUp({email:CO.email,password:CO.pass,options:{data:{nome,telefone:tel}}});
-    if(r.error&&/already|registered|exists/i.test(r.error.message))r=await sb.auth.signInWithPassword({email:CO.email,password:CO.pass});
-    if(r.error)throw new Error(/invalid login/i.test(r.error.message)?'Esse e-mail já tem conta e a senha não confere. Use a mesma senha do app.':r.error.message);
+    let r,tinha=CO.conta;
+    if(tinha)r=await sb.auth.signInWithPassword({email:CO.email,password:CO.pass});
+    else{r=await sb.auth.signUp({email:CO.email,password:CO.pass,options:{data:{nome,telefone:tel}}});
+      if(r.error&&/already|registered|exists/i.test(r.error.message)){tinha=true;r=await sb.auth.signInWithPassword({email:CO.email,password:CO.pass})}}
+    if(r.error&&tinha&&/invalid login|credentials/i.test(r.error.message)){
+      // e-mail já tem conta no app: volta ao passo 2 no modo "já uso o app", com o atalho para criar senha nova
+      CO.conta=true;CO.pass='';CO.aviso='Esse e-mail já tem conta no app e a senha não confere. Use a senha que você usa no app ou toque em Esqueci a senha.';CO.step=2;CO.busy=false;renderCo();return}
+    if(r.error)throw new Error(r.error.message);
+    CO.conta=tinha;
     if(!r.data.session)throw new Error('Confirme seu e-mail pelo link que enviamos e tente de novo.');
     const uid=r.data.session.user.id;
     await sb.from('consentimentos').insert(['termos','privacidade','dados_saude'].map(tipo=>({usuario_id:uid,tipo,versao:TERMOS})));
@@ -667,16 +673,23 @@ function renderCo(){
     cobd.querySelectorAll('[data-cy]').forEach(b=>b.onclick=()=>{CO.cyc=b.dataset.cy;if(CO.cyc==='m'&&CO.pay==='boleto')CO.pay='pix';renderCo()});
     cobd.querySelectorAll('[name=cpl]').forEach(r=>r.onchange=()=>{CO.plan=r.value;renderCo()});
     document.getElementById('cn').onclick=()=>{CO.step=2;renderCo()}}
-  else if(CO.step===2){cobd.innerHTML=`<form class="cof" id="cof" novalidate><label>Nome completo<input name="name" autocomplete="name" value="${e2(CO.name)}" required></label><label>E-mail (será seu login no app)<input name="email" type="email" autocomplete="email" value="${e2(CO.email)}" required></label><label>Crie uma senha para o app<input name="pass" type="password" autocomplete="new-password" minlength="8" value="${e2(CO.pass)}" required placeholder="Mínimo de 8 caracteres"></label><label>Celular com WhatsApp<input name="phone" type="tel" autocomplete="tel" inputmode="tel" value="${e2(CO.phone)}" placeholder="(11) 98888-0000"></label><label>CPF ou CNPJ (para a nota fiscal)<input name="doc" inputmode="numeric" autocomplete="off" value="${e2(CO.doc)}" required></label>
+  else if(CO.step===2){const ct=CO.conta;cobd.innerHTML=`<form class="cof" id="cof" novalidate><div class="demo" style="margin-bottom:10px">${ct?'Você vai assinar com a conta que já usa no app.':'Já usa o app Cuidar Junto?'} <button type="button" class="lk3" id="ctg" style="background:none;border:0;padding:0;font:inherit;font-weight:800;color:inherit;text-decoration:underline;cursor:pointer">${ct?'Sou novo, quero criar conta':'Entrar com a minha conta'}</button></div><label>Nome completo<input name="name" autocomplete="name" value="${e2(CO.name)}" required></label><label>${ct?'E-mail da sua conta no app':'E-mail (será seu login no app)'}<input name="email" type="email" autocomplete="email" value="${e2(CO.email)}" required></label><label>${ct?'Senha do app':'Crie uma senha para o app'}<input name="pass" type="password" autocomplete="${ct?'current-password':'new-password'}" ${ct?'':'minlength="8"'} value="${e2(CO.pass)}" required placeholder="${ct?'A mesma que você usa para entrar no app':'Mínimo de 8 caracteres'}"></label>${ct?'<button type="button" id="cesq" style="background:none;border:0;padding:0;margin:-2px 0 6px;font:inherit;font-size:14px;font-weight:700;color:var(--acc);text-decoration:underline;cursor:pointer;text-align:left">Esqueci a senha</button>':''}<label>Celular com WhatsApp<input name="phone" type="tel" autocomplete="tel" inputmode="tel" value="${e2(CO.phone)}" placeholder="(11) 98888-0000"></label><label>CPF ou CNPJ (para a nota fiscal)<input name="doc" inputmode="numeric" autocomplete="off" value="${e2(CO.doc)}" required></label>
     <label class="ck"><input type="checkbox" name="ok" required> Li e aceito os <a href="/termos.html" target="_blank">termos de uso</a> e a <a href="/privacidade.html" target="_blank">política de privacidade</a>.</label>
-    <label class="ck"><input type="checkbox" name="saude" required> Autorizo o tratamento dos dados de saúde que eu registrar no app, para organizar o cuidado do paciente, conforme a LGPD. Posso revogar quando quiser.</label><p class="coerr" id="coerr" role="alert"></p>
+    <label class="ck"><input type="checkbox" name="saude" required> Autorizo o tratamento dos dados de saúde que eu registrar no app, para organizar o cuidado do paciente, conforme a LGPD. Posso revogar quando quiser.</label><p class="coerr" id="coerr" role="alert">${e2(CO.aviso)}</p>
     <div class="coact"><button type="button" class="btn out" id="cb">Voltar</button><button type="submit" class="btn pri">Continuar</button></div></form>`;
     document.getElementById('cb').onclick=()=>{keep();CO.step=1;renderCo()};
-    const f=document.getElementById('cof');function keep(){const d=new FormData(f);CO.name=String(d.get('name')||'').trim();CO.email=String(d.get('email')||'').trim().toLowerCase();CO.phone=String(d.get('phone')||'').trim();CO.doc=String(d.get('doc')||'').trim();CO.pass=String(d.get('pass')||'')}
+    const f=document.getElementById('cof');
+    document.getElementById('ctg').onclick=()=>{keep();CO.conta=!CO.conta;CO.aviso='';renderCo()};
+    const ce=document.getElementById('cesq');if(ce)ce.onclick=async()=>{keep();const er=document.getElementById('coerr');
+      if(!/^\S+@\S+\.\S+$/.test(CO.email)){er.textContent='Escreva o e-mail da sua conta e toque de novo em Esqueci a senha.';return}
+      try{if(!sb)throw 0;const x=await sb.auth.resetPasswordForEmail(CO.email,{redirectTo:APP});if(x.error)throw x.error;er.style.color='#0f8a5f';er.textContent='Se houver conta com esse e-mail, enviamos um link para criar uma senha nova. Depois volte aqui e use a senha nova.'}
+      catch(x){er.textContent='Não deu para enviar agora. Tente de novo em instantes.'}};
+    function keep(){const d=new FormData(f);CO.name=String(d.get('name')||'').trim();CO.email=String(d.get('email')||'').trim().toLowerCase();CO.phone=String(d.get('phone')||'').trim();CO.doc=String(d.get('doc')||'').trim();CO.pass=String(d.get('pass')||'')}
     f.onsubmit=ev=>{ev.preventDefault();keep();const er=document.getElementById('coerr'),d=new FormData(f);
       if(CO.name.split(/\s+/).length<2){er.textContent='Escreva nome e sobrenome.';return}
       if(!/^\S+@\S+\.\S+$/.test(CO.email)){er.textContent='Confira o e-mail.';return}
-      if(CO.pass.length<8){er.textContent='A senha precisa ter pelo menos 8 caracteres.';return}
+      er.style.color='';CO.aviso='';
+      if(CO.conta?!CO.pass:CO.pass.length<8){er.textContent=CO.conta?'Escreva a senha que você usa no app.':'A senha precisa ter pelo menos 8 caracteres.';return}
       if(CO.phone&&CO.phone.replace(/\D/g,'').length<10){er.textContent='Confira o celular com DDD.';return}
       if(!okDoc(CO.doc)){er.textContent='Confira o CPF ou CNPJ.';return}
       if(!d.get('ok')||!d.get('saude')){er.textContent='Para continuar, marque as duas autorizações.';return}
@@ -687,15 +700,15 @@ function renderCo(){
     <label class="opt"><input type="radio" name="pay" value="card" ${CO.pay==='card'?'checked':''}><span class="rd"></span><span><b>Cartão de crédito</b><small>Cobrança automática a cada ${ann?'ano':'mês'}.</small></span></label>
     <label class="opt"><input type="radio" name="pay" value="boleto" ${CO.pay==='boleto'?'checked':''} ${ann?'':'disabled'}><span class="rd"></span><span><b>Boleto</b><small>${ann?'Enviado por e-mail e WhatsApp antes do vencimento.':'Disponível só no plano anual.'}</small></span></label>
     ${sum()}<p style="font-size:13.5px;color:var(--mut);margin:0 0 12px">Hoje você não paga nada. Cancele quando quiser; se pedir em até 7 dias depois de uma cobrança, devolvemos o valor.</p><p class="coerr" role="alert">${e2(CO.erro)}</p>
-    <div class="coact"><button type="button" class="btn out" id="cb">Voltar</button><button type="button" class="btn pri" id="cgo">Criar minha conta</button></div>`;
+    <div class="coact"><button type="button" class="btn out" id="cb">Voltar</button><button type="button" class="btn pri" id="cgo">${CO.conta?'Assinar com a minha conta':'Criar minha conta'}</button></div>`;
     cobd.querySelectorAll('[name=pay]').forEach(r=>r.onchange=()=>{CO.pay=r.value});
     document.getElementById('cb').onclick=()=>{CO.erro='';CO.step=2;renderCo()};
     document.getElementById('cgo').onclick=()=>{CO.step=4;finalizar()}}
-  else if(CO.step===4){cobd.innerHTML=`<p style="margin:24px 0;font-size:16px;font-weight:700" role="status">Criando sua conta e sua assinatura com segurança…</p>`}
+  else if(CO.step===4){cobd.innerHTML=`<p style="margin:24px 0;font-size:16px;font-weight:700" role="status">${CO.conta?'Entrando na sua conta e criando a assinatura com segurança…':'Criando sua conta e sua assinatura com segurança…'}</p>`}
   else{const pay={pix:'Pix',card:'cartão de crédito',boleto:'boleto'}[CO.pay];cobd.innerHTML=`
-    <div class="okic" aria-hidden="true">✓</div><h3 style="font-size:22px;font-weight:800">Conta criada, ${e2(CO.name.split(' ')[0])}!</h3>
+    <div class="okic" aria-hidden="true">✓</div><h3 style="font-size:22px;font-weight:800">${CO.conta?'Assinatura feita':'Conta criada'}, ${e2(CO.name.split(' ')[0])}!</h3>
     <p style="color:var(--mut);margin:6px 0 0">Plano ${e2(CO.plan)} ${CO.cyc==='a'?'anual':'mensal'} com ${e2(pay)}. Seu teste grátis vai até ${trialEnd()} e a 1ª cobrança vence nesse dia.</p>
-    <ol class="nexts"><li>Abra <b>app.cuidarjuntoapp.com.br</b> no celular e entre com <b>${e2(CO.email)}</b> e a senha que você criou.</li><li>Instale: no Android, toque em Instalar app; no iPhone, em Compartilhar e depois Adicionar à Tela de Início.</li><li>Cadastre o paciente e convide a família.</li>${CO.link?`<li>Quando quiser, deixe o pagamento pronto pelo link seguro do Asaas. Você também recebe esse link por e-mail.</li>`:''}</ol>
+    <ol class="nexts">${CO.conta?`<li>Volte ao app. Se você já estava dentro, o plano novo aparece em instantes em Mais, Paciente, plano e ajustes.</li>`:`<li>Abra <b>app.cuidarjuntoapp.com.br</b> no celular e entre com <b>${e2(CO.email)}</b> e a senha que você criou.</li><li>Instale: no Android, toque em Instalar app; no iPhone, em Compartilhar e depois Adicionar à Tela de Início.</li><li>Cadastre o paciente e convide a família.</li>`}${CO.link?`<li>Quando quiser, deixe o pagamento pronto pelo link seguro do Asaas. Você também recebe esse link por e-mail.</li>`:''}</ol>
     <div class="coact" style="margin-top:16px">${CO.link?`<a class="btn out" href="${e2(CO.link)}" target="_blank" rel="noopener">Ver a cobrança</a>`:''}<a class="btn pri" href="${APP}">Abrir o app</a></div>`}
   const f1=cobd.querySelector('button,input,a');if(CO.step!==2&&f1)f1.focus()}
 function bindBuy(){document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>openCo(b.dataset.buy))}

@@ -21,7 +21,7 @@
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     bar = document.createElement('div'); bar.id = 'cji'; bar.setAttribute('role', 'dialog'); bar.setAttribute('aria-label', 'Instalar ' + NOME);
     var ic = (document.querySelector('link[rel="apple-touch-icon"]') || {}).href || '/icon-192.png';
-    var txt = modo === 'ios' ? '<b>Instalar ' + NOME + ' no iPhone</b>' + (safari ? '<ol><li>Toque em <b style="display:inline">Compartilhar</b> (o quadrado com a seta).</li><li>Escolha <b style="display:inline">Adicionar à Tela de Início</b>.</li></ol>' : '<small>Abra este endereço no Safari para instalar.</small>')
+    var txt = modo === 'ios' ? '<b>Instalar ' + NOME + ' no iPhone</b>' + (safari ? '<ol><li>Toque em <b style="display:inline">Compartilhar</b> (o quadrado com a seta).</li><li>Escolha <b style="display:inline">Adicionar à Tela de Início</b>.</li><li>Abra pelo ícone e entre com o mesmo e-mail e senha: o app da Tela de Início não usa o login do Safari.</li></ol>' : '<small>Abra este endereço no Safari para instalar.</small>')
       : modo === 'manual' ? '<b>Instalar ' + NOME + '</b><small>No menu do navegador (⋮), toque em “Instalar app” ou “Adicionar à tela inicial”.</small>'
       : '<b>Instalar ' + NOME + '</b><small>Fica na tela inicial e abre em tela cheia.</small>';
     bar.innerHTML = '<img src="' + ic + '" alt=""><div>' + txt + '</div>' + (modo === 'pronto' ? '<button type="button" class="ok">Instalar</button>' : '') + '<button type="button" class="no" aria-label="Fechar">' + (modo === 'pronto' ? 'Agora não' : 'Fechar') + '</button>';

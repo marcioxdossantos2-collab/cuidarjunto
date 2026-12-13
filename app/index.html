@@ -972,7 +972,7 @@ function pwSheet(){const c=window.CJ_CONTA||{},atual={gratis:'Grátis',familia:'
   sheet(`<h2>Planos</h2><p class="muted" style="margin-top:-6px">${window.CJ_TXT?esc(CJ_TXT()):''}</p>
   <div class="list" id="pls">${PLANOS.map(([n,pr,pr2,lim])=>`<div class="it"><div><b>${n}</b>${n===atual?' <span class="pill p-feito" style="margin:0 0 0 6px">Seu plano</span>':''}<div class="muted">${lim}</div></div><div style="text-align:right;flex:none"><b>${pr}</b><div class="muted">${pr2}</div></div></div>`).join('')}</div>
   <p class="muted" style="margin:12px 0 0">A assinatura é feita no site, por Pix, cartão ou boleto, com 14 dias grátis. Lá está a lista do que cada plano inclui.</p>
-  <div class="row" style="margin-top:14px"><a class="btn pr" id="buy" style="flex:1;text-decoration:none" href="https://cuidarjuntoapp.com.br/#planos" target="_blank" rel="noopener">Ver e assinar no site</a><button class="btn2" type="button" data-x>Fechar</button></div>`,()=>{})}
+  <div class="row" style="margin-top:14px"><a class="btn pr" id="buy" style="flex:1;text-decoration:none" href="https://cuidarjuntoapp.com.br/?conta=1#planos" target="_blank" rel="noopener">Ver e assinar no site</a><button class="btn2" type="button" data-x>Fechar</button></div>`,()=>{})}
 const LES=[
  {id:'hoje',t:'Conhecendo a tela Hoje',d:'Pulseira, progresso e linha do tempo',tab:'hoje',steps:[
   {s:'#wb',h:'A pulseira do paciente',p:'Nome, onde o paciente está e as alergias ficam sempre à vista.'},
@@ -1288,8 +1288,8 @@ $$('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.t));
 function applyBig(){document.documentElement.classList.toggle('big',!!S.big)}
 $$('.lgm').forEach((e,i)=>e.innerHTML=LOGO('lgm'+i));
 let obi=0;
-function obBot(){$('#obbot').innerHTML=`<div class="obend"><button type="button" class="btn pr" id="obnew" style="min-height:56px;font-size:17px">Cadastrar meu paciente</button><button type="button" class="lk2" id="obex">Ver antes um paciente de exemplo</button></div>`;
-  $('#obex').onclick=()=>endOnb();$('#obnew').onclick=()=>{endOnb();go('hoje');pacienteSheet()}}
+function obBot(){$('#obbot').innerHTML=`<div class="obend"><button type="button" class="btn pr" id="obnew" style="min-height:56px;font-size:17px">Cadastrar meu paciente</button><button type="button" class="lk2" id="obex">Ver antes um paciente de exemplo</button>${NV.me?'<button type="button" class="lk2" id="obcv">Recebi um link de convite</button>':''}</div>`;
+  $('#obex').onclick=()=>endOnb();if($('#obcv'))$('#obcv').onclick=()=>{endOnb();codigoSheet()};$('#obnew').onclick=()=>{endOnb();go('hoje');pacienteSheet()}}
 function showOnb(){obBot();$('#onb').classList.remove('hide')}
 function endOnb(){S.onb=1;save();$('#onb').classList.add('hide')}
 $('#slides').addEventListener('scroll',()=>{const s=$('#slides'),i=Math.round(s.scrollLeft/s.clientWidth);if(i!==obi){obi=i;obBot()}},{passive:true});
@@ -1597,8 +1597,17 @@ function vPaciente(){const p=P(),d=dkey(),items=agenda(p).filter(i=>i.kind==='me
   <p class="muted" style="text-align:center;margin-top:18px">Quem cuida de você acompanha por aqui o que foi marcado.</p>`}
 
 // ---------- Pessoas: enviar o link e ver quem participa ----------
+// quem recebeu um link de outra pessoa e já está dentro de uma conta (por exemplo, no app instalado do iPhone)
+const cvCodHtml=()=>NV.me?`<div class="list" style="margin-top:18px"><div class="it"><div style="flex:1"><b>Recebeu um link de outra pessoa?</b><div class="muted">Cole o link ou o código para entrar no paciente dela.</div></div><button type="button" class="btn2" id="pcod">Usar convite</button></div></div>`:'';
+function codigoSheet(){sheet(`<h2>Entrar com um convite</h2><p class="muted" style="margin-top:-6px">Cole o link que chegou pelo WhatsApp, ou digite só o código que vem depois de <b>convite=</b>.</p>
+  <label class="f">Link ou código do convite<input id="cvcod" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ex.: 3f9a1c2b7d4e60"></label><div id="cvcer"></div>
+  <div class="row"><button class="btn pr" type="button" id="cvcok" style="flex:1">Entrar no paciente</button><button class="btn2" type="button" data-x>Cancelar</button></div>`);
+  $('#cvcok').onclick=async()=>{const c=window.CJ_CODIGO_DE?CJ_CODIGO_DE($('#cvcod').value):'';
+    if(!c){$('#cvcer').innerHTML='<div class="alert">Confira: o código tem letras e números, sem espaços.</div>';return}
+    try{localStorage.setItem('cj-convite',c)}catch(e){}
+    close();if(NV.me&&NV.sb)await nvConvite();else toast('Entre na sua conta para usar o convite.')}}
 function vPessoas(){const p=P(),papel=papelDe(p),first=esc(p.name.split(' ')[0]);
-  if(p.demo)return `<h2>Pessoas</h2><div class="alert" style="display:block">Este é um paciente de exemplo. <b>Cadastre o seu paciente</b> para enviar o link a quem vai participar.</div><div class="row"><button type="button" class="btn pr" data-st="pac">Cadastrar meu paciente</button></div>`;
+  if(p.demo)return `<h2>Pessoas</h2><div class="alert" style="display:block">Este é um paciente de exemplo. <b>Cadastre o seu paciente</b> para enviar o link a quem vai participar.</div><div class="row"><button type="button" class="btn pr" data-st="pac">Cadastrar meu paciente</button></div>${cvCodHtml()}`;
   if(!NV.me)return `<h2>Pessoas</h2><div class="alert" style="display:block">Entre na sua conta para enviar o link ao paciente, ao cuidador e à família.</div>`;
   const R=[['paciente','O próprio paciente','Marca que tomou o remédio. Tela simples, com um botão grande.','<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>'],['cuidador','Cuidador','Registra os remédios dados e os cuidados feitos.',IC.heart],['leitura','Familiar','Só acompanha. Não muda nada.','<svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>']];
   return `${passoFaixa(p)}${papel==='dono'?`<h2>Quem vai receber o link?</h2><form id="cvf"><div class="paps" role="radiogroup" aria-label="Papel de quem recebe o link">${R.map(([v,t,d,ic],i)=>`<label class="pap"><input type="radio" name="pap" value="${v}" ${i===0?'checked':''}><span class="ib proc">${ic}</span><span class="ptx"><b>${t}</b><span class="muted">${d}</span></span></label>`).join('')}</div>
@@ -1607,12 +1616,14 @@ function vPessoas(){const p=P(),papel=papelDe(p),first=esc(p.name.split(' ')[0])
   <div id="cvr"></div><button class="btn pr" type="submit" id="cvg" style="width:100%;margin-top:12px">Criar o link</button></form>`
   :`<h2>Pessoas</h2><p class="muted">Você participa como <b>${PAP[papel]||papel}</b> nos cuidados de ${first}. Só o responsável convida outras pessoas.</p>`}
   ${papel==='dono'?`<label class="cb" style="margin-top:16px"><input type="checkbox" id="pcu" ${p.perm&&p.perm.cuid?'checked':''}> Deixar o cuidador mudar a lista de remédios e os dados do paciente</label><p class="muted" style="margin:2px 0 0">Desligado, o cuidador só registra o que foi feito.</p>`:''}
-  <h2>Quem já participa</h2><div class="list ppl" id="mbr"><div class="it"><div class="muted">Carregando quem participa…</div></div></div><div id="pend"></div>`}
-function txtConvite(p,papel,nome,link){const first=p.name.split(' ')[0],oi='Oi'+(nome?', '+nome:'')+'! ';
-  return papel==='paciente'?oi+'Este é o link para você marcar os seus remédios no Cuidar Junto. É só abrir e criar a sua conta: '+link
+  <h2>Quem já participa</h2><div class="list ppl" id="mbr"><div class="it"><div class="muted">Carregando quem participa…</div></div></div><div id="pend"></div>${cvCodHtml()}`}
+function txtConvite(p,papel,nome,link){const first=p.name.split(' ')[0],oi='Oi'+(nome?', '+nome:'')+'! ',cod=(String(link).match(/convite=([a-z0-9]+)/i)||[])[1]||'';
+  const fim=cod?'\n\nSe você já tem o app instalado, abra o app e toque em "Recebi um convite" (ou em Pessoas, "Usar convite") e digite o código: '+cod:'';
+  return (papel==='paciente'?oi+'Este é o link para você marcar os seus remédios no Cuidar Junto. É só abrir e criar a sua conta: '+link
    :papel==='cuidador'?oi+'Estou usando o Cuidar Junto para organizar os cuidados de '+first+'. Entre por este link para registrar os remédios e os cuidados: '+link
-   :oi+'Estou usando o Cuidar Junto para organizar os cuidados de '+first+'. Entre por este link para acompanhar comigo: '+link}
+   :oi+'Estou usando o Cuidar Junto para organizar os cuidados de '+first+'. Entre por este link para acompanhar comigo: '+link)+fim}
 async function bindPessoas(){const p=P(),f=$('#cvf'),dono=papelDe(p)==='dono';
+  const pcod=$('#pcod');if(pcod)pcod.onclick=codigoSheet;
   const pcu=$('#pcu');if(pcu)pcu.onchange=()=>{p.perm=Object.assign({},p.perm,{cuid:pcu.checked});registra(p,pcu.checked?'Liberou o cuidador para mudar remédios e dados':'Tirou do cuidador a permissão de mudar remédios e dados');save();toast(pcu.checked?'O cuidador agora pode mudar remédios e dados.':'O cuidador agora só registra o que foi feito.')};
   if(f)f.onsubmit=async e=>{e.preventDefault();const g=$('#cvg'),fd=new FormData(f),papel=fd.get('pap')||'cuidador',nome=(fd.get('nome')||'').trim();
     if(!BASE[p.id]){$('#cvr').innerHTML='<div class="alert">O cadastro do paciente ainda está sendo enviado. Tente de novo em instantes.</div>';nvSync();return}

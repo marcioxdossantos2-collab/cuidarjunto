@@ -9,6 +9,14 @@
     if (window.supabase && CJ.url && CJ.anon) sb = window.supabase.createClient(CJ.url, CJ.anon);
   } catch (e) {}
   window.CJ_SB = sb;
+  // aceita o código sozinho ou o link inteiro (quem cola o link do WhatsApp no app instalado)
+  function codigoDe(t) {
+    t = String(t || '').trim();
+    var m = t.match(/[?&]convite=([a-z0-9]{6,40})/i); if (m) return m[1].toLowerCase();
+    t = t.replace(/[\s.\-]/g, '');
+    return /^[a-z0-9]{6,40}$/i.test(t) ? t.toLowerCase() : '';
+  }
+  window.CJ_CODIGO_DE = codigoDe;
   // convite por link: guarda o código até a pessoa entrar na conta
   try {
     var cv = new URLSearchParams(location.search).get('convite');
@@ -32,10 +40,60 @@
   var esc = function (v) { return String(v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var modo = location.hash === '#criar' || convite ? 'criar' : 'entrar';
   var infoConvite = null;
+  var conviteRuim = null; // link já usado, vencido ou cancelado: avisa antes de qualquer cadastro
   var box;
+  function caixa() { if (!box) { box = document.createElement('div'); box.id = 'cjc'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'cjh'); document.body.appendChild(box); } return box; }
+  function esquecerConvite() { convite = ''; infoConvite = null; try { localStorage.removeItem('cj-convite'); } catch (e) {} }
+  async function verConvite(cod) {
+    var v = await sb.rpc('ver_convite', { p_codigo: cod });
+    if (v.error) throw v.error;
+    return (v.data && v.data[0]) || { valido: false };
+  }
+
+  // o link não vale mais: diz o porquê e quem pode mandar outro, sem empurrar para o cadastro de comprador
+  function telaRuim() {
+    caixa();
+    var quem = conviteRuim && conviteRuim.convidou ? esc(conviteRuim.convidou) : 'quem enviou o link';
+    box.innerHTML = '<div class="bx"><h2 id="cjh">Este link não vale mais</h2>' +
+      '<p style="background:#fdecea;color:#8c1d18;border-radius:12px;padding:10px 12px;font-weight:600">Ele já foi usado, passou dos 7 dias ou foi cancelado. Cada link serve para uma pessoa só.</p>' +
+      '<p>Peça um link novo a ' + quem + '. Quando chegar, é só abrir de novo.</p>' +
+      '<button class="pri" type="button" data-cod>Tenho outro código ou link</button>' +
+      '<button class="lk" type="button" data-ent>Já participo: entrar na minha conta</button>' +
+      '<button class="lk" type="button" data-cri>Quero cadastrar alguém que eu cuido</button></div>';
+    box.querySelector('[data-cod]').onclick = function () { conviteRuim = null; telaCodigo(); };
+    box.querySelector('[data-ent]').onclick = function () { conviteRuim = null; modo = 'entrar'; tela(); };
+    box.querySelector('[data-cri]').onclick = function () { conviteRuim = null; modo = 'criar'; tela(); };
+    setTimeout(function () { box.querySelector('[data-cod]').focus(); }, 60);
+  }
+
+  // código digitado ou link colado: serve para quem instalou o app antes de abrir o convite (no iPhone o app instalado não vê o Safari)
+  function telaCodigo() {
+    caixa();
+    box.innerHTML = '<form class="bx" novalidate><h2 id="cjh">Entrar com um convite</h2>' +
+      '<p>Cole aqui o link que você recebeu pelo WhatsApp, ou digite só o código que vem depois de <b>convite=</b>.</p>' +
+      '<label>Link ou código do convite<input type="text" name="cod" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ex.: 3f9a1c2b7d4e60"></label>' +
+      '<p class="er" role="alert"></p><button class="pri" type="submit">Continuar</button>' +
+      '<button class="lk" type="button" data-v>Voltar</button></form>';
+    var f = box.querySelector('form'), er = box.querySelector('.er'), ci = f.querySelector('[name=cod]');
+    box.querySelector('[data-v]').onclick = function () { tela(); };
+    f.onsubmit = async function (ev) {
+      ev.preventDefault(); er.textContent = '';
+      var cod = codigoDe(ci.value);
+      if (!cod) { er.textContent = 'Confira: o código tem letras e números, sem espaços.'; return; }
+      if (!sb) { er.textContent = 'Sem conexão com o servidor. Confira a internet.'; return; }
+      var bt = f.querySelector('.pri'); bt.disabled = true;
+      var info;
+      try { info = await verConvite(cod); } catch (x) { er.textContent = 'Não deu para conferir agora. Confira a internet e tente de novo.'; bt.disabled = false; return; }
+      if (!info.valido) { esquecerConvite(); conviteRuim = info; telaRuim(); return; }
+      convite = cod; infoConvite = info; try { localStorage.setItem('cj-convite', cod); } catch (e) {}
+      modo = 'criar'; tela();
+    };
+    setTimeout(function () { ci.focus(); }, 60);
+  }
 
   function tela() {
-    if (!box) { box = document.createElement('div'); box.id = 'cjc'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'cjh'); document.body.appendChild(box); }
+    caixa();
+    if (conviteRuim) { telaRuim(); return; }
     var criar = modo === 'criar';
     box.innerHTML = '<form class="bx" novalidate><h2 id="cjh">' + (criar ? 'Criar conta grátis' : 'Entrar no Cuidar Junto') + '</h2>' +
       (infoConvite ? '<p style="background:#e3f1f7;color:#0f4f69;border-radius:12px;padding:10px 12px;font-weight:600">' + esc(infoConvite.convidou) + (infoConvite.papel === 'paciente' ? ' enviou este link para você marcar os seus remédios no Cuidar Junto. ' : ' convidou você para ' + (infoConvite.papel === 'cuidador' ? 'registrar' : 'acompanhar') + ' os cuidados de ' + esc(infoConvite.paciente) + '. ') + (criar ? 'Crie sua conta para entrar.' : 'Entre com sua conta.') + '</p>' : '') +
@@ -47,9 +105,11 @@
         '<label class="ck"><input type="checkbox" name="saude"> <span>Autorizo o tratamento dos dados de saúde que eu registrar, para organizar o cuidado, conforme a LGPD.</span></label>' : '') +
       '<p class="er" role="alert"></p><button class="pri" type="submit">' + (criar ? 'Criar conta' : 'Entrar') + '</button>' +
       '<button class="lk" type="button" data-t>' + (criar ? 'Já tenho conta' : 'Criar conta grátis') + '</button>' +
-      (criar ? '' : '<button class="lk" type="button" data-esq>Esqueci a senha</button>') + '</form>';
+      (criar ? '' : '<button class="lk" type="button" data-esq>Esqueci a senha</button>') +
+      (infoConvite ? '' : '<button class="lk" type="button" data-cod>Recebi um convite: tenho um código</button>') + '</form>';
     var f = box.querySelector('form'), er = box.querySelector('.er');
     box.querySelector('[data-t]').onclick = function () { modo = criar ? 'entrar' : 'criar'; tela(); };
+    var bcod = box.querySelector('[data-cod]'); if (bcod) bcod.onclick = telaCodigo;
     var esq = box.querySelector('[data-esq]');
     if (esq) esq.onclick = async function () {
       var em = String(f.email.value || '').trim().toLowerCase();
@@ -108,14 +168,14 @@
       if (a.efetivo === 'gratis') {
         var visto = 0; try { visto = Number(localStorage.getItem('cj-aviso-gratis') || 0); } catch (e) {}
         if (Date.now() - visto > 3 * 864e5) { try { localStorage.setItem('cj-aviso-gratis', Date.now()); } catch (e) {}
-          aviso((a.plano !== 'gratis' && a.status === 'teste' ? 'Seu teste terminou e a conta continua no plano Grátis: ' : 'Plano Grátis: ') + '1 paciente e 2 pessoas. <a href="' + SITE + '/#planos">Ver planos</a>', 9000); }
+          aviso((a.plano !== 'gratis' && a.status === 'teste' ? 'Seu teste terminou e a conta continua no plano Grátis: ' : 'Plano Grátis: ') + '1 paciente e 2 pessoas. <a href="' + SITE + '/?conta=1#planos">Ver planos</a>', 9000); }
         return;
       }
       // quem acabou de chegar ainda está cadastrando o paciente: o aviso do teste só aparece depois, para não cobrir os primeiros passos
       var novo = false; try { var st = JSON.parse(localStorage.getItem('cuidar-junto-v4')); novo = !st || !st.onb || !(st.patients || []).some(function (p) { return !p.demo; }); } catch (e) {}
-      if (a.status === 'teste' && !venceu) { if (!novo) aviso('Teste do plano ' + nomes[a.plano] + ' até ' + dt + '. <a href="' + SITE + '/#planos">Assinar</a>', 7000); }
-      else if (a.status === 'atrasada') aviso('Sua assinatura está com pagamento pendente. <a href="' + SITE + '/#planos">Regularizar</a>', 9000);
-      else if (a.status !== 'ativa' || venceu) aviso('Seu período de teste acabou. <a href="' + SITE + '/#planos">Escolher um plano</a>', 9000);
+      if (a.status === 'teste' && !venceu) { if (!novo) aviso('Teste do plano ' + nomes[a.plano] + ' até ' + dt + '. <a href="' + SITE + '/?conta=1#planos">Assinar</a>', 7000); }
+      else if (a.status === 'atrasada') aviso('Sua assinatura está com pagamento pendente. <a href="' + SITE + '/?conta=1#planos">Regularizar</a>', 9000);
+      else if (a.status !== 'ativa' || venceu) aviso('Seu período de teste acabou. <a href="' + SITE + '/?conta=1#planos">Escolher um plano</a>', 9000);
     } catch (e) {}
   }
 
@@ -150,7 +210,9 @@
     var offline = !navigator.onLine;
     var conhecido = false; try { conhecido = !!localStorage.getItem(CACHE); } catch (e) {}
     if (offline && conhecido) return; // sem internet, quem já entrou antes continua usando
-    if (convite) { try { var v = await sb.rpc('ver_convite', { p_codigo: convite }); if (v.data && v.data[0] && v.data[0].valido) infoConvite = v.data[0]; } catch (e) {} }
+    if (convite) {
+      try { var v = await verConvite(convite); if (v.valido) infoConvite = v; else { esquecerConvite(); conviteRuim = v; modo = 'entrar'; } } catch (e) {}
+    }
     tela();
   }
 
