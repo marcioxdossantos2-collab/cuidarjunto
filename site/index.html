@@ -372,6 +372,7 @@ nav.top .links .btn{min-height:44px;padding:0 18px;opacity:1}
 .plan li{display:flex;gap:9px}
 .plan li::before{content:"✓";color:var(--ok);font-weight:800;flex:none}
 .plan .btn{width:100%}
+.plan .buy2{background:none;border:0;padding:10px 0 0;font:inherit;font-size:14px;font-weight:700;color:var(--mut);text-decoration:underline;cursor:pointer}
 .note{font-size:13px;color:var(--mut);margin-top:18px}
 @media(max-width:1060px){.plans{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.plans{grid-template-columns:minmax(0,1fr)}}
@@ -382,7 +383,7 @@ nav.top .links .btn{min-height:44px;padding:0 18px;opacity:1}
       <div class="tog" role="group" aria-label="Forma de pagamento"><button type="button" data-b="m" aria-pressed="false">Mensal</button><button type="button" data-b="a" aria-pressed="true">Anual · economize 37%</button></div></div>
     <div class="plans" id="plans"><article class="plan "><h3>Grátis</h3><p class="for">Para começar com um paciente</p><div class="price">R$ 0,00</div><div class="per">para sempre</div><ul><li>1 paciente e 2 pessoas</li><li>Agenda, checagem e estoque</li><li>Ficha de emergência</li><li>Relatório em texto</li><li>Sem prazo para acabar</li></ul><a class="btn out" href="https://app.cuidarjuntoapp.com.br/#criar">Começar grátis</a></article><article class="plan star"><span class="tag">Mais escolhido</span><h3>Família</h3><p class="for">Para a família toda acompanhar junto</p><div class="price">R$ 12,49<small> /mês</small></div><div class="per">R$ 149,90 cobrados por ano</div><ul><li>Até 3 pacientes e 10 pessoas</li><li>Família em tempo real</li><li>Alarme na hora do remédio</li><li>Relatórios em PDF</li><li>Histórico completo e fotos</li><li>Passagem de plantão</li></ul><a class="btn pri" href="https://app.cuidarjuntoapp.com.br/#criar">Testar 14 dias grátis</a></article><article class="plan "><h3>Profissional</h3><p class="for">Para cuidadores com vários pacientes</p><div class="price">R$ 31,66<small> /mês</small></div><div class="per">R$ 379,90 cobrados por ano</div><ul><li>Até 10 pacientes e 20 pessoas</li><li>Tudo do plano Família</li><li>Visão de todos os pacientes</li><li>PDF com o nome do seu serviço</li></ul><a class="btn out" href="https://app.cuidarjuntoapp.com.br/#criar">Testar 14 dias grátis</a></article><article class="plan "><h3>Empresas</h3><p class="for">Home care e casas de repouso</p><div class="price">R$ 9,90<small> /paciente</small></div><div class="per">por mês, sob contrato</div><ul><li>A partir de 20 pacientes</li><li>Equipe com papéis e escalas</li><li>Painel do gestor</li><li>Contrato e nota fiscal</li></ul><a class="btn out" href="#lista">Falar com a equipe</a></article></div>
     <div class="pays" aria-label="Formas de pagamento"><span><i>⚡</i>Pix</span><span><i>▭</i>Cartão de crédito</span><span><i>▤</i>Boleto no plano anual</span><span><i>✓</i>Nota fiscal automática</span><span><i>↺</i>Cancele quando quiser</span></div>
-    <p class="note">Assine aqui pelo site, com Pix, cartão ou boleto, e entre no app com o mesmo e-mail. Preços de lançamento.</p>
+    <p class="note">Para testar, basta nome, e-mail e senha: sem cartão e sem CPF. Quando quiser assinar, é aqui pelo site ou dentro do app, com Pix, cartão ou boleto. Preços de lançamento.</p>
   </div>
 </section>
 
@@ -618,7 +619,7 @@ function draw(){el.innerHTML=P.map(p=>{let price,per;
   else if(!p.m){price=`${brl(0)}`;per='para sempre'}
   else if(bill==='a'){price=`${brl(p.a/12)}<small> /mês</small>`;per=`${brl(p.a)} cobrados por ano`}
   else{price=`${brl(p.m)}<small> /mês</small>`;per='cobrado todo mês'}
-  return `<article class="plan ${p.star?'star':''}">${p.star?'<span class="tag">Mais escolhido</span>':''}<h3>${p.n}</h3><p class="for">${p.f}</p><div class="price">${price}</div><div class="per">${per}</div><ul>${p.items.map(i=>`<li>${i}</li>`).join('')}</ul>${p.m?`<button type="button" class="btn ${p.star?'pri':'out'}" data-buy="${p.n}">${p.cta}</button>`:`<a class="btn ${p.star?'pri':'out'}" href="${p.biz?'#lista':'https://app.cuidarjuntoapp.com.br/#criar'}" ${p.biz?'data-biz':''}>${p.cta}</a>`}</article>`}).join('');
+  return `<article class="plan ${p.star?'star':''}">${p.star?'<span class="tag">Mais escolhido</span>':''}<h3>${p.n}</h3><p class="for">${p.f}</p><div class="price">${price}</div><div class="per">${per}</div><ul>${p.items.map(i=>`<li>${i}</li>`).join('')}</ul>${p.m?`<a class="btn ${p.star?'pri':'out'}" href="https://app.cuidarjuntoapp.com.br/#criar">${p.cta}</a><button type="button" class="buy2" data-buy="${p.n}">ou assine já com Pix, cartão ou boleto</button>`:`<a class="btn ${p.star?'pri':'out'}" href="${p.biz?'#lista':'https://app.cuidarjuntoapp.com.br/#criar'}" ${p.biz?'data-biz':''}>${p.cta}</a>`}</article>`}).join('');
   bindBiz();bindBuy()}
 document.querySelectorAll('[data-b]').forEach(b=>b.addEventListener('click',()=>{bill=b.dataset.b;document.querySelectorAll('[data-b]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()}));
 function bindBiz(){document.querySelectorAll('[data-biz]').forEach(a=>a.onclick=()=>{const s=document.querySelector('#wl select');if(s)s.selectedIndex=2})}
