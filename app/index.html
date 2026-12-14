@@ -123,6 +123,35 @@ h3{font-size:17px;margin:22px 0 8px;font-weight:800;letter-spacing:-.01em}
 .ib.vit{background:light-dark(#ffecef,#42202a);color:light-dark(#d93a5b,#ff8aa3)}
 .ib.al{background:light-dark(#fff0e0,#3d2a12);color:light-dark(#c06a00,#ffbf5e)}
 </style>
+<style>
+/* plano Empresas no computador: tela larga com a lista de pacientes ao lado da página de cada um */
+html.cj-wide .app{max-width:1280px}
+html.cj-wide nav.tabs{max-width:460px;width:calc(100% - 20px);margin-left:auto;margin-right:auto}
+html.cj-wide #sample{display:none!important}
+html.cj-wide main{padding:4px 28px 28px}
+.emp2{display:grid;grid-template-columns:minmax(320px,380px) minmax(0,1fr);gap:20px;align-items:start;margin-top:10px}
+.emp2l{position:sticky;top:12px}
+.emp2l .kpis{margin-top:0}
+.emp2 .srch{width:100%;min-height:44px;border:1px solid var(--line);border-radius:14px;padding:0 14px;background:var(--app);margin:12px 0 8px}
+.emp2lst{max-height:calc(100vh - 300px);overflow:auto;padding:6px}
+.emp2lst button{display:flex;gap:10px;width:100%;border:0;background:none;text-align:left;padding:12px;border-radius:14px;align-items:center;color:inherit}
+.emp2lst button+button{margin-top:2px}
+.emp2lst button:hover{background:var(--soft)}
+.emp2lst button[aria-pressed=true]{background:var(--soft);box-shadow:inset 4px 0 0 var(--g3)}
+.emp2d{background:var(--app);border-radius:22px;box-shadow:var(--sh);padding:22px 26px 26px}
+.emp2d h2{margin:0;font-size:26px}
+.emp2d h3{margin:24px 0 8px}
+.emp2k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0 4px}
+.emp2k div{background:var(--soft);border-radius:16px;padding:12px 14px}.emp2k b{display:block;font-size:22px;font-weight:800;letter-spacing:-.02em}.emp2k span{font-size:13px;color:var(--mut)}
+.emp2g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px}
+.tb{width:100%;border-collapse:collapse;font-size:14.5px}
+.tb th{text-align:left;font-size:12.5px;color:var(--mut);font-weight:700;padding:8px 10px;border-bottom:1px solid var(--line)}
+.tb td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tb tr:last-child td{border-bottom:0}
+.tb .pill{margin:0;white-space:nowrap}
+.emp2d .bars{height:96px}
+@media (max-width:1180px){.emp2g{grid-template-columns:minmax(0,1fr)}.emp2k{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
 <div class="app">
 <header class="wb" id="wb"></header>
 <div class="exb" id="sample"><b>EXEMPLO</b><span>Este paciente não é real. Serve para você conhecer o app.</span></div>
@@ -528,6 +557,7 @@ let th;
 function toast(m,act,fn){$('#tmsg').textContent=m;const b=$('#tact');b.style.display=act?'block':'none';b.textContent=act||'';b.onclick=()=>{$('#toast').style.display='none';fn&&fn()};$('#toast').style.display='flex';clearTimeout(th);th=setTimeout(()=>$('#toast').style.display='none',act?6000:2400)}
 
 function header(){
+  if(!ehPaciente()&&S.tab==='empresa'&&empMeu())return headerEmp();
   const p=P();
   $('#wb').innerHTML=`<div class="wbtop"><span class="brand"><i>${LOGO('lgh')}</i><span class="bt">Cuidar Junto</span></span><span class="row"><button class="ghost sos" type="button" id="sos">Emergência</button>${ehPaciente()?'':'<button class="ghost ic" type="button" id="hlp" aria-label="Manual interativo">?</button>'}<button class="ghost ic" type="button" id="swp" aria-label="Trocar paciente${S.patients.some(x=>x!==p&&!x.demo&&resumoPac(x).late)?' (outro paciente tem atraso)':''}" style="position:relative">${S.patients.some(x=>x!==p&&!x.demo&&resumoPac(x).late)?'<i style="position:absolute;top:4px;right:4px;width:10px;height:10px;border-radius:50%;background:#ffb020;border:2px solid #0a2342"></i>':''}<svg viewBox="0 0 24 24"><path d="M7 4L3 8l4 4M3 8h13M17 20l4-4-4-4M21 16H8"/></svg></button></span></div>
   <div class="who"><div class="av" aria-hidden="true">${p.photo?`<img src="${esc(p.photo)}" alt="">`:esc(ini(p.name))}</div><div><h1>${esc(p.name)}${p.demo?'<span class="extag">EXEMPLO</span>':''}</h1><div class="wbmeta">${[idade(p),p.weight?esc(p.weight)+' kg':'',p.sangue?esc(p.sangue):'',p.demo?'':({dono:'você é o responsável',cuidador:'registrando como '+esc(S.user),paciente:''}[papelDe(p)]??'acompanhando como '+esc(S.user))].filter(Boolean).join(' · ')}</div></div></div>
@@ -1280,7 +1310,7 @@ $('#ov').onclick=e=>{if(e.target.id==='ov')close()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 
 const V={hoje:[vHoje,bindHoje],cuidados:[vCuid,bindCuid],sinais:[vSinais,bindSinais],ocorr:[vOco,bindOco],rel:[vRel,bindRel],perfil:[vPerfil,bindPerfil],pessoas:[vPessoas,bindPessoas],mais:[vMais,bindMais],empresa:[vEmpresa,bindEmpresa]};
-function render(){header();const pc=ehPaciente()&&!T;if(pc)day=dkey();$('#tabs').style.display=pc?'none':'';const tab=pc?'hoje':(V[S.tab]?S.tab:'hoje');if(tab!=='sinais'){vro?.disconnect()}const[v,b]=pc?[vPaciente,bindHoje]:V[tab];{const mn=$('#main'),pp=P();mn.classList.toggle('so-ve',soVe(pp));mn.classList.toggle('nao-muda',!podeMudar(pp))}$('#main').innerHTML=(SUB[tab]&&!pc?'<button type="button" class="bkm" data-go="mais">‹ Mais</button>':'')+(soVe(P())&&!pc?'<div class="exb" id="sov" style="margin:14px 0 0;background:var(--soft);color:var(--ink);border-color:var(--line)"><span>'+esc(msgSoVe(P()))+'</span>'+(papelDe(P())==='dono'?'<button type="button" class="btn2" data-pw style="flex:none">Planos</button>':'')+'</div>':'')+v();b();
+function render(){{const pc0=ehPaciente()&&!T;document.documentElement.classList.toggle('cj-wide',!pc0&&S.tab==='empresa'&&largo())}header();const pc=ehPaciente()&&!T;if(pc)day=dkey();$('#tabs').style.display=pc?'none':'';const tab=pc?'hoje':(V[S.tab]?S.tab:'hoje');if(tab!=='sinais'){vro?.disconnect()}const[v,b]=pc?[vPaciente,bindHoje]:V[tab];{const mn=$('#main'),pp=P();mn.classList.toggle('so-ve',soVe(pp));mn.classList.toggle('nao-muda',!podeMudar(pp))}$('#main').innerHTML=(SUB[tab]&&!pc?'<button type="button" class="bkm" data-go="mais">‹ Mais</button>':'')+(soVe(P())&&!pc?'<div class="exb" id="sov" style="margin:14px 0 0;background:var(--soft);color:var(--ink);border-color:var(--line)"><span>'+esc(msgSoVe(P()))+'</span>'+(papelDe(P())==='dono'?'<button type="button" class="btn2" data-pw style="flex:none">Planos</button>':'')+'</div>':'')+v();b();
   const key=(pc?'pc':tab)+day+S.cur,ch=render.k!==key;render.k=key;
   if(ch&&!RM()){[...$('#main').children].forEach((e,i)=>{e.style.animationDelay=Math.min(i,8)*45+'ms';e.classList.add('fu')});
     $$('.tl .slot').forEach((e,i)=>{e.style.animationDelay=180+Math.min(i,10)*35+'ms';e.classList.add('fu')});
@@ -1548,14 +1578,13 @@ function empKpis(){const ps=empPacs(),now=hm();let late=0,comAtraso=0,due=0,feit
   for(const p of ps){const d=dkey(),its=agenda(p);const l=its.filter(i=>status(p,d,i)==='atrasado').length;late+=l;if(l)comAtraso++;
     for(const i of its)if(i.t<=now){due++;if(p.checks[d]?.[i.k]?.status==='feito')feito++}}
   return{n:ps.length,late,comAtraso,ad:due?Math.round(feito/due*100):null}}
-function vEmpPainel(){const ps=empPacs(),k=empKpis(),now=hm(),d=dkey();
+function vEmpPainel(){if(largo())return vEmpPainelLargo();const ps=empPacs(),k=empKpis(),now=hm(),d=dkey();
   const agora=[...new Set((EMP.esc||[]).filter(e=>new Date(e.inicio)<=new Date()&&new Date(e.fim)>new Date()).map(e=>nomeEq(e.usuario_id)))];
-  const linhas=ps.map(p=>{const its=agenda(p),vence=its.filter(i=>i.t<=now),f=vence.filter(i=>p.checks[d]?.[i.k]?.status==='feito').length,late=its.filter(i=>status(p,d,i)==='atrasado').length,pc=vence.length?Math.round(f/vence.length*100):null,w=week(p),lh=p.handovers.at(-1),pl=plantaoAgora(p.id).map(e=>nomeEq(e.usuario_id));return{p,late,pc,w:Math.round(w.ad*100),lh,pl,f,tot:its.length}})
-    .sort((a,b)=>b.late-a.late||(a.pc??101)-(b.pc??101)||a.p.name.localeCompare(b.p.name));
-  return `<div class="kpis" style="margin-top:4px"><div><b>${k.n}</b><span>paciente${k.n===1?'':'s'}</span></div><div><b style="color:${k.late?'var(--warn)':'inherit'}">${k.late}</b><span>atraso${k.late===1?'':'s'} agora${k.comAtraso?' em '+k.comAtraso+' paciente'+(k.comAtraso>1?'s':''):''}</span></div><div><b>${k.ad==null?'–':k.ad+'%'}</b><span>do que já passou da hora foi feito hoje</span></div></div>
+  const linhas=empLinhas(ps);
+  return `${empKpiHtml(k)}
   <p class="muted" style="margin:12px 0 6px">De plantão agora: <b style="color:var(--ink)">${agora.length?agora.map(esc).join(', '):'ninguém na escala'}</b></p>
-  ${ps.length?`<div class="list" id="empl">${linhas.map(x=>`<button type="button" class="it" data-ep="${x.p.id}" style="width:100%;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer"><div style="flex:1;min-width:0"><b>${esc(x.p.name)}</b><div class="muted">Hoje ${x.f} de ${x.tot} feitos · 7 dias: ${x.w}% dos remédios${x.lh?' · plantão passado '+(x.lh.at.slice(0,10)===d?'às '+x.lh.at.slice(11):'em '+brs(x.lh.at.slice(0,10))):''}</div><div class="muted">${x.pl.length?'Com '+x.pl.map(esc).join(', '):'Sem ninguém na escala agora'}</div></div><div style="text-align:right;flex:none">${x.late?`<span class="pill p-atrasado" style="margin:0">${x.late} atraso${x.late>1?'s':''}</span>`:x.tot&&x.pc===100?'<span class="pill p-feito" style="margin:0">Em dia</span>':''}<div style="font-weight:800;font-size:18px;margin-top:4px">${x.pc==null?'–':x.pc+'%'}</div></div></button>`).join('')}</div>`:EMPTY(empPapel()==='gestor'?'Cadastre os pacientes da empresa pelo botão de trocar paciente, lá no alto. Eles aparecem aqui com a adesão do dia.':'Os pacientes da empresa aparecem aqui assim que forem cadastrados.')}
-  <p class="muted" style="margin-top:10px">Toque num paciente para abrir a agenda dele. A porcentagem conta o que já passou da hora hoje.</p>
+  ${ps.length?`<div class="list" id="empl">${linhas.map(x=>`<button type="button" class="it" data-ep="${x.p.id}" style="width:100%;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer"><div style="flex:1;min-width:0"><b>${esc(x.p.name)}</b><div class="muted">Hoje: ${x.f} de ${x.tot} cuidados feitos</div><div class="muted">${x.pl.length?'De plantão: '+x.pl.map(esc).join(', '):'Ninguém de plantão agora'}</div></div><div style="text-align:right;flex:none">${x.late?`<span class="pill p-atrasado" style="margin:0">${x.late} atraso${x.late>1?'s':''}</span>`:x.tot&&x.pc===100?'<span class="pill p-feito" style="margin:0">Em dia</span>':''}<div style="font-weight:800;font-size:18px;margin-top:4px">${x.pc==null?'–':x.pc+'%'}</div></div></button>`).join('')}</div>`:EMPTY(empPapel()==='gestor'?'Cadastre os pacientes da empresa pelo botão de trocar paciente, lá no alto. Eles aparecem aqui com a adesão do dia.':'Os pacientes da empresa aparecem aqui assim que forem cadastrados.')}
+  <p class="muted" style="margin-top:10px">Toque num paciente para abrir a agenda dele. A porcentagem mostra quanto do que já era para ter sido feito hoje foi feito. No computador, esta tela mostra a página completa de cada paciente.</p>
   ${ps.length?`<h3 style="margin:18px 0 6px">Relatório do dia para as famílias</h3><p class="muted" style="margin:0 0 8px">Sai com o nome ${esc((empMeu()||{}).empresa||'da empresa')} no alto, por WhatsApp, e-mail ou PDF.</p><div class="list">${ps.map(p=>{const env=p.reports.some(r=>r.type==='dia'&&r.ref===br(d)),f=p.family.find(x=>x.phone)||p.family[0];return `<div class="it"><div style="flex:1;min-width:0"><b>${esc(p.name)}</b><div class="muted">${f?'Para '+esc(f.name)+(f.rel?' ('+esc(f.rel)+')':''):'Nenhum familiar cadastrado'}</div></div>${env?'<span class="pill p-feito" style="margin:0">Enviado hoje</span>':''}<button type="button" class="btn2" data-erel="${p.id}">${env?'Ver':'Enviar'}</button></div>`}).join('')}</div>`:''}`}
 function vEmpEscalas(){const ger=empGere(),lst=(EMP.esc||[]).filter(e=>ger||e.usuario_id===NV.me).filter(e=>new Date(e.fim)>new Date(Date.now()-12*3600e3)),pn=id=>{const p=S.patients.find(x=>x.id===id);return p?p.name:'Paciente'};
   const dias={};lst.forEach(e=>{(dias[diaIso(e.inicio)]??=[]).push(e)});
@@ -1577,15 +1606,63 @@ function vEmpresa(){
   if(!e)return `<h2>Empresa</h2>${EMPTY('O painel do gestor, a equipe e as escalas fazem parte do plano Empresas, para home care e casas de repouso.')}<a class="btn pr" style="width:100%;margin-top:12px;text-decoration:none" href="mailto:contato@cuidarjuntoapp.com.br?subject=Plano%20Empresas">Falar com a equipe do Cuidar Junto</a>`;
   const ger=empGere(),abas=ger?[['painel','Painel'],['escalas','Escalas'],['equipe','Equipe']]:[['escalas','Minha escala'],['equipe','Equipe']];
   if(!abas.some(a=>a[0]===EMP.aba))EMP.aba=abas[0][0];
-  return `<h2 style="margin-bottom:2px">${esc(e.empresa)}</h2><p class="muted" style="margin:0">Seu papel: ${PAPE[e.papel]||e.papel}${!e.ativa?' · o plano Empresas desta conta não está ativo':''}${(EMP.lista||[]).length>1?' · <button type="button" class="lk2" id="emptr" style="display:inline;padding:0">trocar de empresa</button>':''}</p>
-  <div class="filters" style="grid-template-columns:repeat(${abas.length},minmax(0,1fr))">${abas.map(([k,n])=>`<button type="button" data-ea="${k}" aria-pressed="${EMP.aba===k}">${n}</button>`).join('')}</div>
-  <div id="empc">${EMP.aba==='painel'?vEmpPainel():EMP.aba==='escalas'?vEmpEscalas():vEmpEquipe()}</div>`}
+  return `${!e.ativa||(EMP.lista||[]).length>1?`<p class="muted" style="margin:16px 0 0">${!e.ativa?'O plano Empresas desta conta não está ativo.':''}${(EMP.lista||[]).length>1?' <button type="button" class="lk2" id="emptr" style="display:inline;padding:0">Trocar de empresa</button>':''}</p>`:''}
+  <div class="filters" style="grid-template-columns:repeat(${abas.length},minmax(0,1fr))${largo()?';max-width:520px':''}">${abas.map(([k,n])=>`<button type="button" data-ea="${k}" aria-pressed="${EMP.aba===k}">${n}</button>`).join('')}</div>
+  <div id="empc"${largo()&&EMP.aba!=='painel'?' style="max-width:760px"':''}>${EMP.aba==='painel'?vEmpPainel():EMP.aba==='escalas'?vEmpEscalas():vEmpEquipe()}</div>`}
+// ---------- plano Empresas no computador ----------
+const largo=()=>matchMedia('(min-width:1000px)').matches;
+matchMedia('(min-width:1000px)').addEventListener?.('change',()=>{if(S.tab==='empresa'&&!sheetOpen())render()});
+const semAc=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+function headerEmp(){const e=empMeu(),k=empKpis();
+  $('#wb').innerHTML=`<div class="wbtop"><span class="brand"><i>${LOGO('lgh')}</i><span class="bt">Cuidar Junto</span></span></div>
+  <div class="who"><div class="av" aria-hidden="true">${esc(ini(e.empresa||'E'))}</div><div><h1>${esc(e.empresa)}</h1><div class="wbmeta">Painel da empresa · seu papel: ${esc((PAPE[e.papel]||e.papel).toLowerCase())}</div></div></div>
+  <div class="chips"><span class="chip"><span class="dot"></span>${k.n} paciente${k.n===1?'':'s'}</span>${k.late?`<span class="chip al">${k.late} atraso${k.late>1?'s':''} agora</span>`:'<span class="chip">Nenhum atraso agora</span>'}</div>`;
+  const sm=$('#sample');if(sm)sm.style.display='none'}
+function empKpiHtml(k){return `<div class="kpis" style="margin-top:4px"><div><b>${k.n}</b><span>paciente${k.n===1?'':'s'}</span></div><div><b style="color:${k.late?'var(--warn)':'inherit'}">${k.late}</b><span>atraso${k.late===1?'':'s'} agora</span></div><div><b>${k.ad==null?'–':k.ad+'%'}</b><span>dos cuidados de hoje em dia</span></div></div>`}
+function empLinhas(ps){const now=hm(),d=dkey();
+  return ps.map(p=>{const its=agenda(p),vence=its.filter(i=>i.t<=now),f=vence.filter(i=>p.checks[d]?.[i.k]?.status==='feito').length,late=its.filter(i=>status(p,d,i)==='atrasado').length,pc=vence.length?Math.round(f/vence.length*100):null,w=week(p),lh=p.handovers.at(-1),pl=plantaoAgora(p.id).map(e=>nomeEq(e.usuario_id));return{p,late,pc,w:Math.round(w.ad*100),lh,pl,f,tot:its.length}})
+    .sort((a,b)=>b.late-a.late||(a.pc??101)-(b.pc??101)||a.p.name.localeCompare(b.p.name))}
+function bindEmpDet(){
+  $$('[data-ep]').forEach(b=>b.onclick=()=>{S.cur=b.dataset.ep;rto='';day=dkey();go('hoje')});
+  $$('#emp2d [data-erel]').forEach(b=>b.onclick=()=>{const p=S.patients.find(x=>x.id===b.dataset.erel);if(!p)return;S.cur=p.id;day=dkey();rtype='dia';const f=p.family.find(x=>x.phone)||p.family[0];rto=f?f.id:'';go('rel')})}
+function vEmpPainelLargo(){const ps=empPacs(),k=empKpis(),linhas=empLinhas(ps);
+  const agora=[...new Set((EMP.esc||[]).filter(e=>new Date(e.inicio)<=new Date()&&new Date(e.fim)>new Date()).map(e=>nomeEq(e.usuario_id)))];
+  if(!ps.length)return empKpiHtml(k)+EMPTY(empPapel()==='gestor'?'Cadastre os pacientes da empresa pelo botão de trocar paciente, na aba Hoje. Eles aparecem aqui com a página completa de cada um.':'Os pacientes da empresa aparecem aqui assim que forem cadastrados.');
+  if(!ps.some(p=>p.id===EMP.sel))EMP.sel=linhas[0].p.id;
+  const sel=ps.find(p=>p.id===EMP.sel);
+  return `<div class="emp2"><section class="emp2l" aria-label="Pacientes">${empKpiHtml(k)}
+  <p class="muted" style="margin:12px 0 0">De plantão agora: <b style="color:var(--ink)">${agora.length?agora.map(esc).join(', '):'ninguém na escala'}</b></p>
+  <input type="search" class="srch" id="empq" placeholder="Buscar paciente pelo nome" aria-label="Buscar paciente">
+  <div class="list emp2lst">${linhas.map(x=>`<button type="button" data-es="${x.p.id}" data-n="${esc(x.p.name)}" aria-pressed="${x.p.id===EMP.sel}"><div style="flex:1;min-width:0"><b>${esc(x.p.name)}</b><div class="muted">Hoje: ${x.f} de ${x.tot} feitos${x.pl.length?' · com '+x.pl.map(esc).join(', '):''}</div></div><div style="text-align:right;flex:none">${x.late?`<span class="pill p-atrasado" style="margin:0">${x.late} atraso${x.late>1?'s':''}</span>`:x.tot&&x.pc===100?'<span class="pill p-feito" style="margin:0">Em dia</span>':`<b>${x.pc==null?'–':x.pc+'%'}</b>`}</div></button>`).join('')}</div>
+  <p class="muted" style="margin:10px 4px 0">A lista começa por quem tem atraso. Clique num paciente para ver a página dele ao lado.</p></section>
+  <section class="emp2d" id="emp2d" aria-live="polite">${vEmpPac(sel)}</section></div>`}
+const PILL={feito:'p-feito',atrasado:'p-atrasado',pendente:'p-pendente','nao-reg':'p-pendente',nao:'p-bad',recusado:'p-bad'};
+function vEmpPac(p){const d=dkey(),now=hm(),its=agendaDia(p,d),vence=its.filter(i=>i.t<=now),f=vence.filter(i=>p.checks[d]?.[i.k]?.status==='feito').length,late=its.filter(i=>status(p,d,i)==='atrasado').length,w=week(p),wd=['dom','seg','ter','qua','qui','sex','sáb'];
+  const pl=plantaoAgora(p.id).map(e=>nomeEq(e.usuario_id)),prox=(EMP.esc||[]).filter(e=>new Date(e.inicio)>new Date()&&(!e.paciente_id||e.paciente_id===p.id)).slice(0,1)[0];
+  const quem={};for(const c of Object.values(p.checks[d]||{}))if(c&&c.by)quem[c.by]=(quem[c.by]||0)+1;
+  const meds=p.meds.filter(m=>m.active),fam=p.family.find(x=>x.phone)||p.family[0];
+  const hist=[];for(let n=1;n<=3;n++){const dk=ago(n);for(const it of agendaDia(p,dk)){const c=p.checks[dk]?.[it.k],st=status(p,dk,it);if(st!=='feito')hist.push({dk,it,c,st})}}
+  return `<div class="row" style="justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap"><div style="min-width:0"><h2>${esc(p.name)}</h2><div class="muted">${[idade(p),p.mode==='hospital'?'Internado'+(p.hospital?' em '+esc(p.hospital):'')+(p.leito?', leito '+esc(p.leito):''):'Em casa',p.medico?'Médico: '+esc(p.medico):''].filter(Boolean).join(' · ')}</div></div>
+  <div class="row" style="gap:8px"><button type="button" class="btn pr" data-ep="${p.id}">Abrir agenda e registrar</button><button type="button" class="btn2" data-erel="${p.id}">Relatório do dia</button></div></div>
+  <div class="chips" style="margin-top:10px"><span class="pill p-bad" style="margin:0">Alergias: ${esc(p.allergies||'não informado')}</span>${p.conditions?`<span class="pill p-pendente" style="margin:0">${esc(p.conditions)}</span>`:''}</div>
+  <div class="emp2k"><div><b>${f} de ${vence.length}</b><span>feitos até agora hoje</span></div><div><b style="color:${late?'var(--warn)':'inherit'}">${late}</b><span>atraso${late===1?'':'s'} agora</span></div><div><b>${Math.round(w.ad*100)}%</b><span>dos remédios em 7 dias</span></div><div><b style="font-size:17px">${pl.length?pl.map(esc).join(', '):'Ninguém'}</b><span>de plantão agora${prox&&!pl.length?' · próximo: '+esc(nomeEq(prox.usuario_id))+' às '+hmIso(prox.inicio):''}</span></div></div>
+  <h3>Hoje, hora a hora</h3>
+  ${its.length?`<table class="tb"><thead><tr><th>Hora</th><th>Cuidado</th><th>Situação</th><th>Quem fez</th></tr></thead><tbody>${its.map(it=>{const st=status(p,d,it),c=p.checks[d]?.[it.k];return `<tr><td class="mono">${it.t}</td><td><b style="font-weight:700">${esc(it.title)}</b>${it.sub?`<div class="muted">${esc(it.sub)}</div>`:''}${c&&c.note?`<div class="muted">Obs.: ${esc(c.note)}</div>`:''}</td><td><span class="pill ${PILL[st]||'p-pendente'}">${LBL[st]||st}</span></td><td>${c&&c.by?esc(c.by)+(c.at?` <span class="muted">às ${esc(c.at)}</span>`:''):'<span class="muted">–</span>'}</td></tr>`}).join('')}</tbody></table>`:'<p class="muted">Nenhum remédio ou cuidado com horário cadastrado.</p>'}
+  <div class="emp2g"><div><h3>Remédios em uso</h3>${meds.length?`<table class="tb"><thead><tr><th>Remédio</th><th>Horários</th><th>Estoque</th></tr></thead><tbody>${meds.map(m=>{const dl=daysLeft(m);return `<tr><td><b style="font-weight:700">${esc(m.name)} ${esc(m.dose||'')}</b><div class="muted">${esc(m.via||'')}${m.ind?' · '+esc(m.ind):''}</div></td><td>${m.prn?'Se precisar'+(m.int?', a cada '+esc(m.int)+' h no mínimo':''):esc(m.times.join(', '))}</td><td>${m.stock===''||m.stock==null?'<span class="muted">–</span>':esc(m.stock)+' '+esc(m.unit||'')+(dl!=null?`<div class="muted" style="${dl<=5?'color:var(--warn);font-weight:700':''}">dá para ${dl} dia${dl===1?'':'s'}</div>`:'')}</td></tr>`}).join('')}</tbody></table>`:'<p class="muted">Nenhum remédio cadastrado.</p>'}</div>
+  <div><h3>Remédios dados nos últimos 7 dias</h3><div class="bars" role="img" aria-label="Remédios dados por dia">${w.days.map(x=>`<div><i class="${x.pc!==null&&x.pc<.85?'lo':''}" style="height:${x.pc===null?4:Math.max(6,Math.round(x.pc*100))}%"></i><small>${x.dk===dkey()?'hoje':wd[pd(x.dk).getDay()]}</small></div>`).join('')}</div>
+  <h3>Quem registrou hoje</h3>${Object.keys(quem).length?`<table class="tb"><tbody>${Object.entries(quem).sort((a,b)=>b[1]-a[1]).map(([n,q])=>`<tr><td>${esc(n)}</td><td style="text-align:right">${q} registro${q>1?'s':''}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">Ninguém registrou nada hoje ainda.</p>'}
+  <h3>Família</h3><p class="muted" style="margin:0">${fam?'O relatório do dia vai para '+esc(fam.name)+(fam.rel?' ('+esc(fam.rel)+')':'')+'.':'Nenhum familiar cadastrado.'}${p.reports.some(r=>r.type==='dia'&&r.ref===br(d))?' Já foi enviado hoje.':' Ainda não foi enviado hoje.'}</p></div></div>
+  <div class="emp2g"><div><h3>Passagens de plantão</h3>${p.handovers.length?`<table class="tb"><tbody>${p.handovers.slice(-4).reverse().map(h=>`<tr><td class="mono" style="white-space:nowrap">${brs(h.at.slice(0,10))} ${esc(h.at.slice(11))}</td><td><b style="font-weight:700">${esc(h.from||'')} → ${esc(h.to||'')}</b>${h.obs?`<div class="muted">${esc(h.obs)}</div>`:''}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">Nenhuma passagem de plantão registrada.</p>'}</div>
+  <div><h3>O que não foi feito nos últimos 3 dias</h3>${hist.length?`<table class="tb"><tbody>${hist.slice(0,8).map(h=>`<tr><td class="mono" style="white-space:nowrap">${brs(h.dk)} ${h.it.t}</td><td>${esc(h.it.title)}${h.c&&h.c.note?`<div class="muted">${esc(h.c.note)}</div>`:''}</td><td><span class="pill ${PILL[h.st]||'p-pendente'}">${LBL[h.st]||h.st}</span>${h.c&&h.c.by?`<div class="muted">${esc(h.c.by)}</div>`:''}</td></tr>`).join('')}</tbody></table>${hist.length>8?`<p class="muted">E mais ${hist.length-8}.</p>`:''}`:'<p class="muted">Tudo foi feito nos últimos 3 dias.</p>'}
+  ${p.events.length?`<h3>Ocorrências</h3><table class="tb"><tbody>${p.events.slice(-3).reverse().map(e=>`<tr><td class="mono" style="white-space:nowrap">${brs(e.date)} ${esc(e.time||'')}</td><td><b style="font-weight:700">${esc(e.tipo)}</b>${e.sev?' · '+esc(e.sev):''}<div class="muted">${esc(e.desc||'')}</div></td></tr>`).join('')}</tbody></table>`:''}</div></div>`}
 function bindEmpresa(){
   carregaEmp();
   $$('[data-ea]').forEach(b=>b.onclick=()=>{EMP.aba=b.dataset.ea;render()});
   const tr=$('#emptr');if(tr)tr.onclick=()=>{sheet(`<h2>Trocar de empresa</h2>${EMP.lista.map(e=>`<button type="button" class="rc" style="margin-bottom:8px" data-emc="${e.dono_id}"><span style="flex:1"><b>${esc(e.empresa)}</b><span class="muted" style="display:block">${PAPE[e.papel]||e.papel}</span></span></button>`).join('')}<button class="btn2" type="button" data-x>Fechar</button>`,()=>{});
     $$('[data-emc]').forEach(b=>b.onclick=()=>{EMP.cur=b.dataset.emc;EMP.esc=null;EMP.equipe=null;close();carregaEmp(true)})};
-  $$('[data-ep]').forEach(b=>b.onclick=()=>{S.cur=b.dataset.ep;rto='';day=dkey();go('hoje')});
+  bindEmpDet();
+  $$('[data-es]').forEach(b=>b.onclick=()=>{EMP.sel=b.dataset.es;$$('[data-es]').forEach(x=>x.setAttribute('aria-pressed',x===b));const p=empPacs().find(x=>x.id===EMP.sel),dd=$('#emp2d');if(p&&dd){dd.innerHTML=vEmpPac(p);bindEmpDet();dd.scrollIntoView({block:'nearest'})}});
+  const eq=$('#empq');if(eq)eq.oninput=()=>{const q=semAc(eq.value);$$('[data-es]').forEach(b=>b.hidden=!!q&&!semAc(b.dataset.n).includes(q))};
   $$('[data-erel]').forEach(b=>b.onclick=()=>{const p=S.patients.find(x=>x.id===b.dataset.erel);if(!p)return;S.cur=p.id;day=dkey();rtype='dia';const f=p.family.find(x=>x.phone)||p.family[0];rto=f?f.id:'';go('rel')});
   const en=$('#escn');if(en)en.onclick=escalaSheet;
   $$('[data-escx]').forEach(b=>b.onclick=async()=>{b.disabled=true;let r;try{r=await NV.sb.from('escalas').delete().eq('id',b.dataset.escx)}catch(e){r={error:e}}
