@@ -378,27 +378,29 @@ function verCliente(c){const u=D.uso[c.usuario_id]||{};
   <div class="bt"><button type="button" class="btn" data-x>Fechar</button><button type="button" class="btn" id="vcd">+ Dias</button><button type="button" class="btn" id="vcb">Cobrar como empresa</button><button type="button" class="btn p" id="vce">Escrever e-mail</button></div>`);
   $('#vce').onclick=()=>{$('#dl').close();compor(c)};$('#vcd').onclick=()=>acao('dias',c);$('#vcb').onclick=()=>cobrarEmpresa(c);
 }
+const totEmp=(n,b,p)=>Math.round((b+Math.max(0,n-20)*p)*100)/100;
 // Cria no Asaas a assinatura mensal da empresa, ligada a esta conta. O pagamento renova o plano Empresas sozinho.
 function cobrarEmpresa(c){const u=D.uso[c.usuario_id]||{},pe=D.pl.find(p=>p.codigo==='empresas')||{};
-  const preco=Number(pe.preco_por_paciente)||9.9,amanha=iso(Date.now()+864e5);
+  const preco=Number(pe.preco_por_paciente)||7.9,amanha=iso(Date.now()+864e5);
   dlg(`<h3>Cobrar como empresa</h3><p class="sub">${esc(nomeDe(c))} · ${esc(c.email)}</p>
   <p>Cria no Asaas uma cobrança mensal do plano Empresas ligada a esta conta. Quando a empresa paga, o plano renova sozinho. Se não pagar, a conta volta ao Grátis 7 dias depois do vencimento. O Asaas manda o boleto ou Pix para o e-mail de cobrança.</p>
   <label class="f">Nome da empresa<input type="text" id="ceN" maxlength="100" value="${esc(c.nome||'')}"></label>
   <label class="f">CNPJ (ou CPF)<input type="text" id="ceD" inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00"></label>
   <label class="f">E-mail de cobrança<input type="email" id="ceE" value="${esc(c.email||'')}"></label>
-  <div class="two"><label class="f">Pacientes<input type="number" id="ceP" min="1" max="5000" value="${Math.max(20,u.pacientes_dono||0)}"></label>
-  <label class="f">Preço por paciente (R$)<input type="number" id="ceR" step="0.01" min="0.01" value="${preco.toFixed(2)}"></label></div>
+  <label class="f">Pacientes<input type="number" id="ceP" min="1" max="5000" value="${Math.max(20,u.pacientes_dono||0)}"></label>
+  <div class="two"><label class="f">Valor fixo por mês, até 20 pacientes (R$)<input type="number" id="ceB" step="0.01" min="0" value="199.00"></label>
+  <label class="f">Por paciente acima de 20 (R$)<input type="number" id="ceR" step="0.01" min="0" value="${preco.toFixed(2)}"></label></div>
   <div class="two"><label class="f">Forma de pagamento<select id="ceF"><option value="qualquer">A empresa escolhe (boleto ou Pix)</option><option value="boleto">Boleto</option><option value="pix">Pix</option></select></label>
   <label class="f">Primeiro vencimento<input type="date" id="ceV" min="${iso()}" value="${amanha}"></label></div>
   <p><b>Total por mês: <span id="ceT"></span></b></p>
   <p class="msg er" id="cer"></p><div class="bt"><button type="button" class="btn" data-x>Cancelar</button><button type="button" class="btn p" id="ceOk">Conferir</button></div>`);
-  const dados=()=>({alvo:c.usuario_id,empresa:$('#ceN').value.trim(),cpfCnpj:$('#ceD').value,email:$('#ceE').value.trim(),pacientes:+$('#ceP').value,preco:+$('#ceR').value,forma:$('#ceF').value,vencimento:$('#ceV').value});
-  const tot=()=>{$('#ceT').textContent=brl((+$('#ceP').value||0)*(+$('#ceR').value||0))};tot();$('#ceP').oninput=tot;$('#ceR').oninput=tot;
+  const dados=()=>({alvo:c.usuario_id,empresa:$('#ceN').value.trim(),cpfCnpj:$('#ceD').value,email:$('#ceE').value.trim(),pacientes:+$('#ceP').value,base:+$('#ceB').value,preco:+$('#ceR').value,forma:$('#ceF').value,vencimento:$('#ceV').value});
+  const tot=()=>{$('#ceT').textContent=brl(totEmp(+$('#ceP').value||0,+$('#ceB').value||0,+$('#ceR').value||0))};tot();$('#ceP').oninput=tot;$('#ceB').oninput=tot;$('#ceR').oninput=tot;
   $('#ceOk').onclick=async()=>{const d=dados(),er=$('#cer');er.textContent='';
     try{await fn('empresa_cobranca',Object.assign({simular:true},d))}catch(e){er.textContent=e.message;return}
     const FMx={qualquer:'boleto ou Pix',boleto:'boleto',pix:'Pix'};
     dlg(`<h3>Criar a cobrança no Asaas?</h3><dl class="det two"><div><dt>Empresa</dt><dd>${esc(d.empresa)}</dd></div><div><dt>CNPJ/CPF</dt><dd>${esc(d.cpfCnpj)}</dd></div>
-    <div><dt>Cobrança para</dt><dd>${esc(d.email)}</dd></div><div><dt>Valor por mês</dt><dd>${brl(d.pacientes*d.preco)} (${d.pacientes} × ${brl(d.preco)})</dd></div>
+    <div><dt>Cobrança para</dt><dd>${esc(d.email)}</dd></div><div><dt>Valor por mês</dt><dd>${brl(totEmp(d.pacientes,d.base,d.preco))} (${brl(d.base)} até 20 pacientes${d.pacientes>20?` + ${d.pacientes-20} × ${brl(d.preco)}`:''})</dd></div>
     <div><dt>Forma</dt><dd>${esc(FMx[d.forma])}</dd></div><div><dt>Primeiro vencimento</dt><dd>${dt(d.vencimento+'T12:00')}</dd></div></dl>
     <p>A conta passa para o plano Empresas e o Asaas envia a primeira cobrança para ${esc(d.email)}. O acesso Empresas começa quando o pagamento entrar (ou use + Dias para liberar antes).</p>
     <p class="msg er" id="cer2"></p><div class="bt"><button type="button" class="btn" id="ceVolta">Voltar</button><button type="button" class="btn p" id="ceCria">Criar no Asaas</button></div>`);
@@ -453,7 +455,7 @@ function desPlanos(){
     const mrr=pag.reduce((s,x)=>s+(x.ciclo==='anual'?Number(p.preco_anual||0)/12:Number(p.preco_mensal||0)),0);
     return `<form class="card pl" data-pl="${esc(p.codigo)}"><div class="hd2"><h2 style="margin:0">${esc(p.nome)}</h2><label style="display:flex;gap:8px;align-items:center;font-size:13.5px;font-weight:600">Ativo <span class="sw"><input type="checkbox" name="ativo" ${p.ativo?'checked':''}><i></i></span></label></div>
     <p class="sub" style="margin:0">${cl.length} cliente(s) · ${pag.length} pagante(s) · ${brl(mrr)}/mês</p>
-    ${p.codigo==='empresas'?`<label class="f">Preço por paciente (R$/mês)<input type="number" step="0.01" min="0" name="preco_por_paciente" value="${p.preco_por_paciente??''}"></label>`:
+    ${p.codigo==='empresas'?`<label class="f">Preço por paciente acima de 20 (R$/mês; os 20 primeiros estão nos R$ 199)<input type="number" step="0.01" min="0" name="preco_por_paciente" value="${p.preco_por_paciente??''}"></label>`:
     `<div class="two"><label class="f">Mensal (R$)<input type="number" step="0.01" min="0" name="preco_mensal" value="${p.preco_mensal??''}"></label><label class="f">Anual (R$)<input type="number" step="0.01" min="0" name="preco_anual" value="${p.preco_anual??''}"></label></div>`}
     <div class="two"><label class="f">Máx. pacientes<input type="number" min="1" name="max_pacientes" value="${p.max_pacientes??''}"></label><label class="f">Máx. pessoas<input type="number" min="1" name="max_cuidadores" value="${p.max_cuidadores??''}"></label></div>
     ${p.preco_mensal&&p.preco_anual?`<p class="sub" style="margin:8px 0 0">Anual sai a ${brl(p.preco_anual/12)}/mês (${Math.round((1-p.preco_anual/(p.preco_mensal*12))*100)}% de desconto).</p>`:''}

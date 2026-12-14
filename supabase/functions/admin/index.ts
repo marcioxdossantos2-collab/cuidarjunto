@@ -189,9 +189,12 @@ async function empresaCobranca(b: Record<string, unknown>, simular: boolean) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('E-mail de cobrança inválido');
   const pacientes = Math.floor(Number(b.pacientes));
   if (!(pacientes >= 1 && pacientes <= 5000)) throw new Error('Informe quantos pacientes');
+  // Preço do plano Empresas: valor fixo com até 20 pacientes + preço por paciente acima de 20
+  const base = Math.round(Number(b.base ?? 199) * 100) / 100;
+  if (!(base >= 0 && base <= 100000)) throw new Error('Informe o valor fixo por mês');
   const preco = Math.round(Number(b.preco) * 100) / 100;
-  if (!(preco > 0 && preco <= 1000)) throw new Error('Informe o preço por paciente');
-  const valor = Math.round(pacientes * preco * 100) / 100;
+  if (!(preco >= 0 && preco <= 1000)) throw new Error('Informe o preço por paciente acima de 20');
+  const valor = Math.round((base + Math.max(0, pacientes - 20) * preco) * 100) / 100;
   if (valor < 5) throw new Error('O Asaas só aceita cobranças a partir de R$ 5,00');
   const forma = ({ boleto: 'BOLETO', pix: 'PIX', qualquer: 'UNDEFINED' } as Record<string, string>)[String(b.forma || 'qualquer')];
   if (!forma) throw new Error('Forma de pagamento inválida');
@@ -201,7 +204,7 @@ async function empresaCobranca(b: Record<string, unknown>, simular: boolean) {
   if (!a) throw new Error('Este cliente não tem assinatura no sistema');
   if (a.asaas_subscription_id && (a.status === 'ativa' || a.status === 'atrasada'))
     throw new Error('Este cliente já tem uma assinatura no Asaas. Cancele a antiga no Asaas antes de criar outra.');
-  const descricao = 'Cuidar Junto - plano Empresas (' + pacientes + ' pacientes x R$ ' + preco.toFixed(2).replace('.', ',') + ')';
+  const descricao = 'Cuidar Junto - plano Empresas (' + pacientes + ' pacientes)';
   const cliente = { name: nome, email, cpfCnpj: doc, externalReference: alvo, notificationDisabled: false };
   const assinatura = { billingType: forma, value: valor, nextDueDate: venc, cycle: 'MONTHLY', description: descricao, externalReference: alvo };
   if (simular) return { simulado: true, valor, cliente, assinatura, antiga: a.asaas_subscription_id || null };
