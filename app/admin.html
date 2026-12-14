@@ -354,7 +354,7 @@ function desClientes(){
     <td>${esc(PL[x.plano]||x.plano||'–')}<small>${esc(x.ciclo||'')}</small></td>
     <td><span class="pill s-${esc(x.status)}">${esc(ST[x.status]||x.status||'–')}</span>${gratisAgora(x)?'<small>usando o Grátis</small>':''}</td>
     <td>${dt(x.vence_em)}<small>${dd==null?'':dd>=0?'em '+dd+' dia'+(dd===1?'':'s'):'há '+(-dd)+' dia'+(dd===-1?'':'s')}</small></td>
-    <td>${u.pacientes_dono||0} paciente(s)<small>${u.membros||0} convidado(s)${u.convidado_em?' · convidado em '+u.convidado_em:''}</small></td>
+    <td>${u.pacientes_ativos??u.pacientes_dono??0} paciente(s)${u.pacientes_arquivados?' ativo(s)':''}<small>${u.pacientes_arquivados?u.pacientes_arquivados+' no arquivo · ':''}${u.membros||0} convidado(s)${u.convidado_em?' · convidado em '+u.convidado_em:''}</small></td>
     <td>${dth(u.ultima_atividade||x.ultimo_acesso)}</td><td class="r">${brl(x.total_pago)}</td>
     <td class="ac"><button type="button" class="btn s" data-a="email" data-u="${x.usuario_id}">E-mail</button><button type="button" class="btn s" data-a="dias" data-u="${x.usuario_id}">+ Dias</button><button type="button" class="btn s" data-a="plano" data-u="${x.usuario_id}">Plano</button><button type="button" class="btn s ${bl?'okb':'bad'}" data-a="${bl?'reativar':'bloquear'}" data-u="${x.usuario_id}">${bl?'Reativar':'Bloquear'}</button></td></tr>`}).join('');
   $$('#tb [data-a]').forEach(b=>b.onclick=()=>acao(b.dataset.a,cliPorId(b.dataset.u)));
@@ -363,7 +363,7 @@ function desClientes(){
 function listaFiltrada(){const q=$('#q').value.trim().toLowerCase(),fp=$('#fpl').value;
   return D.cl.filter(x=>(filtro==='todos'||x.status===filtro)&&(!fp||x.plano===fp)&&(!q||(String(x.nome||'')+' '+x.email+' '+(x.telefone||'')).toLowerCase().includes(q)))}
 $('#q').oninput=desClientes;$('#fpl').onchange=desClientes;
-$('#csv').onclick=()=>baixarCSV('clientes-cuidar-junto.csv',[['Nome','E-mail','Telefone','Plano','Ciclo','Situação','Vence em','Cadastro','Pacientes','Convidados','Total pago']].concat(listaFiltrada().map(x=>{const u=D.uso[x.usuario_id]||{};return [x.nome,x.email,x.telefone,PL[x.plano]||x.plano,x.ciclo,ST[x.status]||x.status,dt(x.vence_em),dt(x.cadastrado_em),u.pacientes_dono||0,u.membros||0,String(Number(x.total_pago||0).toFixed(2)).replace('.',',')]})));
+$('#csv').onclick=()=>baixarCSV('clientes-cuidar-junto.csv',[['Nome','E-mail','Telefone','Plano','Ciclo','Situação','Vence em','Cadastro','Pacientes','Convidados','Total pago']].concat(listaFiltrada().map(x=>{const u=D.uso[x.usuario_id]||{};return [x.nome,x.email,x.telefone,PL[x.plano]||x.plano,x.ciclo,ST[x.status]||x.status,dt(x.vence_em),dt(x.cadastrado_em),u.pacientes_ativos??u.pacientes_dono??0,u.membros||0,String(Number(x.total_pago||0).toFixed(2)).replace('.',',')]})));
 
 function dlg(html,lg){const d=$('#dl');d.className=lg?'lg':'';$('#dli').innerHTML=html;d.showModal();$$('#dli [data-x]').forEach(b=>b.onclick=()=>d.close());return d}
 function verCliente(c){const u=D.uso[c.usuario_id]||{};
@@ -371,7 +371,7 @@ function verCliente(c){const u=D.uso[c.usuario_id]||{};
   dlg(`<h3>${esc(c.nome||'(sem nome)')}</h3><p class="sub" style="margin:0">${esc(c.email)}${c.telefone?' · '+esc(c.telefone):''}</p>
   <dl class="det two"><div><dt>Plano</dt><dd>${esc(PL[c.plano]||c.plano)} ${esc(c.ciclo||'')}</dd></div><div><dt>Situação</dt><dd><span class="pill s-${esc(c.status)}">${esc(ST[c.status]||c.status)}</span></dd></div>
   <div><dt>Vence em</dt><dd>${dt(c.vence_em)}</dd></div><div><dt>Cliente desde</dt><dd>${dt(c.cadastrado_em)}</dd></div>
-  <div><dt>Pacientes cadastrados</dt><dd>${u.pacientes_dono||0}</dd></div><div><dt>Família convidada</dt><dd>${u.membros||0} pessoa(s)</dd></div>
+  <div><dt>Pacientes ativos</dt><dd>${u.pacientes_ativos??u.pacientes_dono??0}${u.pacientes_arquivados?' (e '+u.pacientes_arquivados+' no arquivo, que não contam)':''}</dd></div><div><dt>Família convidada</dt><dd>${u.membros||0} pessoa(s)</dd></div>
   <div><dt>Último uso</dt><dd>${dth(u.ultima_atividade||c.ultimo_acesso)}</dd></div><div><dt>Total pago</dt><dd>${brl(c.total_pago)}</dd></div></dl>
   <h3>Pagamentos</h3>${pg.length?pg.slice(0,8).map(x=>`<div class="li"><div><b>${brl(x.valor)}</b><small>${esc(FM[x.forma]||x.forma||'')} · vence ${dt(x.vencimento)}</small></div><span class="pill s-${esc(x.status)}">${esc(PG[x.status]||x.status)}</span></div>`).join(''):'<p class="empty">Nenhum pagamento.</p>'}
   <h3>E-mails enviados</h3>${em.length?em.slice(0,8).map(x=>`<div class="li"><div><b>${esc(x.assunto)}</b><small>${dth(x.criado_em)} · ${esc(tipoNome(x.tipo))}</small></div><span class="pill s-${esc(x.status)}">${x.status==='erro'?'Erro':'Enviado'}</span></div>`).join(''):'<p class="empty">Nenhum e-mail enviado pelo painel.</p>'}
@@ -387,7 +387,7 @@ function cobrarEmpresa(c){const u=D.uso[c.usuario_id]||{},pe=D.pl.find(p=>p.codi
   <label class="f">Nome da empresa<input type="text" id="ceN" maxlength="100" value="${esc(c.nome||'')}"></label>
   <label class="f">CNPJ (ou CPF)<input type="text" id="ceD" inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00"></label>
   <label class="f">E-mail de cobrança<input type="email" id="ceE" value="${esc(c.email||'')}"></label>
-  <label class="f">Pacientes<input type="number" id="ceP" min="1" max="5000" value="${Math.max(20,u.pacientes_dono||0)}"></label>
+  <label class="f">Pacientes<input type="number" id="ceP" min="1" max="5000" value="${Math.max(20,u.pacientes_ativos??u.pacientes_dono??0)}"></label>
   <div class="two"><label class="f">Valor fixo por mês, até 20 pacientes (R$)<input type="number" id="ceB" step="0.01" min="0" value="199.00"></label>
   <label class="f">Por paciente acima de 20 (R$)<input type="number" id="ceR" step="0.01" min="0" value="${preco.toFixed(2)}"></label></div>
   <div class="two"><label class="f">Forma de pagamento<select id="ceF"><option value="qualquer">A empresa escolhe (boleto ou Pix)</option><option value="boleto">Boleto</option><option value="pix">Pix</option></select></label>

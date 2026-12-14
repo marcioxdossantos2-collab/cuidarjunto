@@ -530,7 +530,7 @@ function agenda(p){
   return a.sort((x,y)=>x.t.localeCompare(y.t));
 }
 // agenda de um dia: tira o que ainda não existia naquele dia e traz de volta o que foi marcado e depois mudou de horário ou saiu da lista
-function agendaDia(p,d){const fim=dt(d,'23:59').getTime()+60e3,base=agenda(p).filter(i=>!i.c||i.c<fim),ks=new Set(base.map(i=>i.k)),extra=[];
+function agendaDia(p,d){if(p.alta&&d>p.alta.date)return [];const fim=dt(d,'23:59').getTime()+60e3,base=agenda(p).filter(i=>!i.c||i.c<fim),ks=new Set(base.map(i=>i.k)),extra=[];
   for(const k of Object.keys(p.checks[d]||{})){if(ks.has(k))continue;const a=k.split(':'),t=a.slice(-2).join(':'),id=a[1],med=a[0]==='m';if(!/^\d\d:\d\d$/.test(t))continue;
     const o=(med?p.meds:p.procs).find(x=>x.id===id),g=(p.gone||{})[id];extra.push({k,kind:med?'med':'proc',t,title:o?(med?o.name+' '+o.dose:o.name):g?g:(med?'Remédio que saiu da lista':'Cuidado que saiu da lista'),sub:o&&med?o.via:'',obs:'',fora:true})}
   return extra.length?base.concat(extra).sort((x,y)=>x.t.localeCompare(y.t)):base}
@@ -915,7 +915,7 @@ function emgSheet(){
 function vPerfil(){
   const p=P();
   const dono=papelDe(p)==='dono',conv=S.patients.some(x=>!x.demo&&BASE[x.id])&&!S.patients.some(x=>!x.demo&&papelDe(x)==='dono');
-  return `<h2 style="margin-top:14px">Paciente</h2>
+  return `<h2 style="margin-top:14px">Paciente</h2>${p.alta?`<div class="alert" style="margin:8px 0 12px"><b>${esc(altaTxt(p.alta))}</b>${p.alta.obs?'<br>'+esc(p.alta.obs):''}<br><span class="muted">Registrado por ${esc(p.alta.by||'')}. O histórico fica guardado só para consulta.</span></div>`:''}
   <div class="row" style="gap:14px;margin-bottom:6px"><span class="avp">${p.photo?`<img src="${esc(p.photo)}" alt="Foto do paciente">`:esc(ini(p.name))}</span><label class="btn2" id="pphl" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer">${IC.cam}Foto do paciente<input type="file" accept="image/*" id="pph" hidden></label>${p.photo?'<button type="button" class="btn2" id="pphx">Remover</button>':''}</div>
   <form id="pf">
   <label class="f">Nome completo<input name="name" required value="${esc(p.name)}"></label>
@@ -933,6 +933,7 @@ function vPerfil(){
   <div class="list">${p.family.map(f=>`<div class="it"><div><b>${esc(f.name)}</b> <span class="muted">· ${esc(f.rel)}</span><div class="muted">${esc(f.phone||'')}${f.phone&&f.email?' · ':''}${esc(f.email||'')}</div></div><button type="button" class="btn2" data-ef="${f.id}">Editar</button></div>`).join('')}</div>
   <div class="row" style="margin-top:10px"><button type="button" class="btn pr" id="addF">+ Pessoa</button></div>
   <label class="f" style="margin-top:18px">Quem está usando o app agora<select id="usr">${p.family.map(f=>`<option ${f.name===S.user?'selected':''}>${esc(f.name)}</option>`).join('')}${p.family.some(f=>f.name===S.user)?'':`<option selected>${esc(S.user)}</option>`}</select></label>
+  ${podeAlta(p)?`<h2>Alta ou saída</h2>${p.alta?`<p class="muted">Se ${esc(p.name.split(' ')[0])} voltar para a casa, readmita: a agenda volta e o histórico anterior continua junto.</p><div class="row"><button type="button" class="btn pr" id="readm">Readmitir ${esc(p.name.split(' ')[0])}</button></div>`:`<p class="muted">Quando o paciente sai (alta, transferência ou óbito), registre aqui. Tudo o que foi feito fica guardado no Arquivo, só para consulta, e ele deixa de contar como paciente ativo.</p><div class="row"><button type="button" class="btn2" id="altaB">Registrar alta ou saída</button></div>`}`:''}
   <h2>Outros pacientes</h2><div class="row"><button type="button" class="btn2" id="swp2">Trocar paciente</button><button type="button" class="btn2" id="newP">+ Novo paciente</button>${dono&&!p.demo?'<button type="button" class="btn2" id="xpc" style="color:var(--acc)">Excluir este paciente</button>':''}</div>
   <h2>Preferências</h2><div class="list"><div class="it"><div><b>Letra grande</b><div class="muted">Aumenta textos e botões para quem enxerga pior</div></div><label class="cb" style="margin:0"><input type="checkbox" id="big" ${S.big?'checked':''} aria-label="Letra grande"></label></div><div class="it"><div><b>Alarme na hora do remédio</b><div class="muted">Toca e mostra o aviso com o app aberto</div></div><label class="cb" style="margin:0"><input type="checkbox" id="alm" ${S.alarme!==false?'checked':''} aria-label="Alarme na hora do remédio"></label></div><div class="it"><div><b>Notificações do celular</b><div class="muted" id="ntx">${notTxt()}</div></div><button type="button" class="btn2" id="ntb">${S.notif&&window.Notification&&Notification.permission==='granted'?'Desligar':'Ativar'}</button></div><div class="it"><div><b>Nome no cabeçalho do PDF</b><div class="muted">Sua marca ou serviço (opcional)</div></div><input id="mrc" value="${esc(S.marca||'')}" maxlength="60" aria-label="Nome no cabeçalho do PDF" style="max-width:150px;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 10px;background:var(--app);color:var(--ink)"></div><div class="it"><div><b>Modo simples</b><div class="muted">Mostra só o próximo cuidado, com um botão grande</div></div><label class="cb" style="margin:0"><input type="checkbox" id="smp" ${S.simple?'checked':''} aria-label="Modo simples"></label></div><div class="it" style="display:block"><b>Tema</b><div class="seg" style="margin-top:8px">${[['auto','Automático'],['light','Claro'],['dark','Escuro']].map(([v,l])=>`<label><input type="radio" name="thm" value="${v}" ${(S.theme||'auto')===v?'checked':''}><span>${l}</span></label>`).join('')}</div><b style="display:block;margin-top:14px">Cor de destaque</b><div class="sw">${Object.entries(ACC).map(([k,c])=>`<button type="button" data-acc="${k}" aria-pressed="${(S.acc||'oceano')===k}" aria-label="${c[3]}" title="${c[3]}" style="background:linear-gradient(135deg,${c[0]},${c[2]})"></button>`).join('')}</div></div><div class="it"><div><b>Instalar o app</b><div class="muted">${window.CJ_INSTALADO&&CJ_INSTALADO()?'Já está instalado neste aparelho':'Coloca o Cuidar Junto na tela inicial'}</div></div><button type="button" class="btn2" id="inst">Instalar</button></div><div class="it"><div><b>Cópia de segurança</b><div class="muted">Copiar os dados para guardar</div></div><button type="button" class="btn2" id="bk">Abrir</button></div><div class="it"><div><b>Manual interativo</b><div class="muted">Lições guiadas dentro do próprio app</div></div><button type="button" class="btn2" id="man">Abrir</button></div><div class="it"><div><b>Boas-vindas</b><div class="muted">Ver de novo a tela inicial com os 3 passos</div></div><button type="button" class="btn2" id="reob">Ver</button></div></div>
   <h2>Conta</h2><div class="list">${conv?'':`<div class="it"><div><b>Minha assinatura</b><div class="muted">${window.CJ_TXT?esc(CJ_TXT()):'Sem conexão com a conta'}</div></div><button type="button" class="btn2" data-pw>Ver planos</button></div>`}${NV.me?'<div class="it"><div><b>Senha</b><div class="muted">Trocar a senha de entrada</div></div><button type="button" class="btn2" id="tsn">Trocar</button></div>':''}<div class="it"><div><b>Sair da conta</b><div class="muted">Os registros ficam salvos na sua conta</div></div><button type="button" class="btn2" onclick="window.CJ_SAIR&&CJ_SAIR()">Sair</button></div>${NV.me?`<div class="it"><div><b>Excluir minha conta</b><div class="muted">Apaga a conta e os dados em até 30 dias, a seu pedido</div></div><a class="btn2" id="xct" href="mailto:contato@cuidarjuntoapp.com.br?subject=${encodeURIComponent('Excluir minha conta')}&body=${encodeURIComponent('Peço a exclusão da minha conta do Cuidar Junto e dos dados ligados a ela.\n\nE-mail da conta: '+(NV.email||''))}">Pedir</a></div>`:''}</div>
@@ -957,6 +958,8 @@ function bindPerfil(){
     if(r==='granted'){S.notif=true;save();render();notifica('Notificações ligadas','Você recebe o aviso enquanto o app estiver aberto ou em segundo plano.','teste')}else toast('As notificações estão bloqueadas neste aparelho. Libere nas configurações do navegador.')};
   const tsn=$('#tsn');if(tsn)tsn.onclick=()=>window.CJ_SENHA&&CJ_SENHA();
   const xpc=$('#xpc');if(xpc)xpc.onclick=()=>excluirSheet(p);
+  const alB=$('#altaB');if(alB)alB.onclick=()=>altaSheet(p);
+  const rdm=$('#readm');if(rdm)rdm.onclick=()=>readmSheet(p);
   $('#bk').onclick=bkSheet;$('#inst').onclick=()=>{const r=window.CJ_INSTALAR?CJ_INSTALAR():'';if(r==='instalado')toast('O app já está instalado neste aparelho')};
   $('#pph').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{p.photo=await imgFile(f,256,.8);save();render();toast('Foto atualizada')}catch(er){toast('Não foi possível ler a foto')}};
   const px=$('#pphx');if(px)px.onclick=()=>{p.photo='';save();render()};
@@ -973,11 +976,27 @@ function famSheet(x){
     Object.assign(x,{name:fd.get('name').trim(),rel:fd.get('rel').trim(),phone:fd.get('phone').trim(),email:fd.get('email').trim()});if(n){x.id=uid();p.family.push(x)}});
   const d=$('#del');if(d)d.onclick=()=>{p.family=p.family.filter(y=>y!==x);close();save();render()};
 }
-const resumoPac=p=>{const d=dkey(),its=agenda(p),late=its.filter(i=>status(p,d,i)==='atrasado').length,done=its.filter(i=>status(p,d,i)==='feito').length;return{late,done,tot:its.length}};
+const resumoPac=p=>{if(p.alta)return{late:0,done:0,tot:0};const d=dkey(),its=agenda(p),late=its.filter(i=>status(p,d,i)==='atrasado').length,done=its.filter(i=>status(p,d,i)==='feito').length;return{late,done,tot:its.length}};
 function switcher(){
-  sheet(`<h2>Pacientes</h2>${S.patients.map(p=>{const r=resumoPac(p);return `<button type="button" class="rc" style="margin-bottom:8px;align-items:center" data-p="${p.id}" aria-pressed="${p.id===S.cur}"><span style="flex:1;text-align:left"><b>${esc(p.name)}</b><span class="muted" style="display:block">${p.mode==='hospital'?'Internado · '+esc(p.hospital):'Em casa'} · hoje ${r.done} de ${r.tot} feitos</span></span>${r.late?`<span class="pill p-atrasado" style="margin:0">${r.late} atraso${r.late>1?'s':''}</span>`:r.tot&&r.done===r.tot?'<span class="pill p-feito" style="margin:0">Em dia</span>':''}</button>`}).join('')}<button class="btn2" type="button" data-x>Fechar</button>`,()=>{});
+  const atv=S.patients.filter(p=>!p.alta),arq=S.patients.filter(p=>p.alta&&(podeAlta(p)||p.id===S.cur));
+  sheet(`<h2>Pacientes</h2>${atv.map(p=>{const r=resumoPac(p);return `<button type="button" class="rc" style="margin-bottom:8px;align-items:center" data-p="${p.id}" aria-pressed="${p.id===S.cur}"><span style="flex:1;text-align:left"><b>${esc(p.name)}</b><span class="muted" style="display:block">${p.mode==='hospital'?'Internado · '+esc(p.hospital):'Em casa'} · hoje ${r.done} de ${r.tot} feitos</span></span>${r.late?`<span class="pill p-atrasado" style="margin:0">${r.late} atraso${r.late>1?'s':''}</span>`:r.tot&&r.done===r.tot?'<span class="pill p-feito" style="margin:0">Em dia</span>':''}</button>`}).join('')}${arq.length?`<h3 style="margin:14px 0 6px">Arquivo: já saíram</h3>${arq.map(p=>`<button type="button" class="rc" style="margin-bottom:8px;align-items:center" data-p="${p.id}" aria-pressed="${p.id===S.cur}"><span style="flex:1;text-align:left"><b>${esc(p.name)}</b><span class="muted" style="display:block">${esc(altaTxt(p.alta))}</span></span></button>`).join('')}`:''}<button class="btn2" type="button" data-x>Fechar</button>`,()=>{});
   $$('[data-p]').forEach(b=>b.onclick=()=>{S.cur=b.dataset.p;rto='';close();save();render()});
 }
+function altaSheet(p){const first=p.name.split(' ')[0];
+  sheet(`<h2>Alta ou saída de ${esc(first)}</h2><p class="muted" style="margin-top:0">O histórico de ${esc(first)} fica guardado no Arquivo, só para consulta. A agenda e os avisos param, e ${esc(first)} deixa de contar como paciente ativo.</p>
+  <label class="f">Data da saída<input type="date" name="date" required value="${dkey()}" max="${dkey()}"></label>
+  <label class="f">Motivo<select name="motivo" required><option value="">Escolha</option>${Object.entries(MOTA).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
+  <label class="f">Para onde foi (opcional)<input name="destino" maxlength="80" placeholder="Ex.: casa da filha, Hospital São Lucas"></label>
+  <label class="f">Observações (opcional)<textarea name="obs" maxlength="400" rows="3" placeholder="Ex.: saiu com receita e remédios para 7 dias"></textarea></label>
+  <div class="row"><button class="btn pr" type="submit">Registrar saída</button><button class="btn2" type="button" data-x>Cancelar</button></div>`,fd=>{
+    const date=fd.get('date')||dkey(),motivo=fd.get('motivo');if(!MOTA[motivo]){toast('Escolha o motivo da saída.');return false}if(date>dkey()){toast('A data da saída não pode ser depois de hoje.');return false}
+    p.alta={date,motivo,destino:(fd.get('destino')||'').trim().slice(0,80),obs:(fd.get('obs')||'').trim().slice(0,400),by:S.user,em:new Date().toISOString()};
+    registra(p,'Registrou a saída: '+MOTA[motivo]+' em '+br(date));
+    setTimeout(()=>{const o=S.patients.find(x=>!x.alta);if(o&&S.cur===p.id&&S.tab!=='perfil')S.cur=o.id;toast(first+' foi para o Arquivo. O histórico continua guardado.')},0)})}
+function readmSheet(p){const first=p.name.split(' ')[0];
+  sheet(`<h2>Readmitir ${esc(first)}</h2><p class="muted" style="margin-top:0">A agenda, os avisos e os registros voltam a partir de hoje. A saída de ${esc(br(p.alta.date))} fica anotada no histórico.</p>
+  <div class="row"><button class="btn pr" type="button" id="rdmok">Readmitir</button><button class="btn2" type="button" data-x>Cancelar</button></div>`,()=>{});
+  $('#rdmok').onclick=()=>{(p.altas??=[]).push(Object.assign({},p.alta,{volta:dkey()}));p.alta=null;registra(p,'Readmitiu');close();save();render();toast(first+' voltou para a lista de pacientes ativos.')}}
 function excluirSheet(p){const first=p.name.split(' ')[0];
   sheet(`<h2 style="color:var(--acc)">Excluir ${esc(p.name)}</h2><div class="alert"><b>Não dá para desfazer.</b> Apaga os remédios, os registros, o diário e as fotos de ${esc(first)}, para você e para todos que participam.</div>
   <label class="f">Para confirmar, escreva o primeiro nome do paciente<input name="conf" autocomplete="off" placeholder="${esc(first)}"></label>
@@ -1310,7 +1329,7 @@ $('#ov').onclick=e=>{if(e.target.id==='ov')close()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 
 const V={hoje:[vHoje,bindHoje],cuidados:[vCuid,bindCuid],sinais:[vSinais,bindSinais],ocorr:[vOco,bindOco],rel:[vRel,bindRel],perfil:[vPerfil,bindPerfil],pessoas:[vPessoas,bindPessoas],mais:[vMais,bindMais],empresa:[vEmpresa,bindEmpresa]};
-function render(){{const pc0=ehPaciente()&&!T;document.documentElement.classList.toggle('cj-wide',!pc0&&S.tab==='empresa'&&largo())}header();const pc=ehPaciente()&&!T;if(pc)day=dkey();$('#tabs').style.display=pc?'none':'';const tab=pc?'hoje':(V[S.tab]?S.tab:'hoje');if(tab!=='sinais'){vro?.disconnect()}const[v,b]=pc?[vPaciente,bindHoje]:V[tab];{const mn=$('#main'),pp=P();mn.classList.toggle('so-ve',soVe(pp));mn.classList.toggle('nao-muda',!podeMudar(pp))}$('#main').innerHTML=(SUB[tab]&&!pc?'<button type="button" class="bkm" data-go="mais">‹ Mais</button>':'')+(soVe(P())&&!pc?'<div class="exb" id="sov" style="margin:14px 0 0;background:var(--soft);color:var(--ink);border-color:var(--line)"><span>'+esc(msgSoVe(P()))+'</span>'+(papelDe(P())==='dono'?'<button type="button" class="btn2" data-pw style="flex:none">Planos</button>':'')+'</div>':'')+v();b();
+function render(){{const pc0=ehPaciente()&&!T;document.documentElement.classList.toggle('cj-wide',!pc0&&S.tab==='empresa'&&largo())}header();const pc=ehPaciente()&&!T;if(pc)day=dkey();$('#tabs').style.display=pc?'none':'';const tab=pc?'hoje':(V[S.tab]?S.tab:'hoje');if(tab!=='sinais'){vro?.disconnect()}const[v,b]=pc?[vPaciente,bindHoje]:V[tab];{const mn=$('#main'),pp=P();mn.classList.toggle('so-ve',soVe(pp));mn.classList.toggle('nao-muda',!podeMudar(pp))}$('#main').innerHTML=(SUB[tab]&&!pc?'<button type="button" class="bkm" data-go="mais">‹ Mais</button>':'')+(soVe(P())&&!pc?'<div class="exb" id="sov" style="margin:14px 0 0;background:var(--soft);color:var(--ink);border-color:var(--line)"><span>'+esc(msgSoVe(P()))+'</span>'+(P().alta?(podeAlta(P())?'<button type="button" class="btn2" data-go="perfil" style="flex:none">Readmitir</button>':''):papelDe(P())==='dono'?'<button type="button" class="btn2" data-pw style="flex:none">Planos</button>':'')+'</div>':'')+v();b();
   const key=(pc?'pc':tab)+day+S.cur,ch=render.k!==key;render.k=key;
   if(ch&&!RM()){[...$('#main').children].forEach((e,i)=>{e.style.animationDelay=Math.min(i,8)*45+'ms';e.classList.add('fu')});
     $$('.tl .slot').forEach((e,i)=>{e.style.animationDelay=180+Math.min(i,10)*35+'ms';e.classList.add('fu')});
@@ -1526,8 +1545,12 @@ setInterval(()=>{if(document.visibilityState==='visible')nvSync()},60000);
 const PAP={dono:'Responsável',cuidador:'Cuidador',leitura:'Familiar (só acompanha)',paciente:'Paciente'};
 const papelDe=p=>!p||p.demo||!BASE[p.id]?'dono':(NV.papel[p.id]||(PAPU?'leitura':'dono'));
 const ehPaciente=()=>papelDe(P())==='paciente';
-const soVe=p=>!!p&&!p.demo&&!!BASE[p.id]&&soLe(p.id);
-const msgSoVe=p=>{const r=papelDe(p),n=p.name.split(' ')[0];return r==='leitura'?'Você só acompanha: vê tudo, mas não registra nem altera.':r==='dono'?'No seu plano atual, '+n+' está só para leitura. Assine para voltar a registrar.':'O plano de quem cadastrou '+n+' não permite registrar agora.'};
+const soVe=p=>!!p&&(!!p.alta||(!p.demo&&!!BASE[p.id]&&soLe(p.id)));
+// ---------- alta e saída: o histórico fica no Arquivo, só para consulta, e o paciente deixa de contar como ativo ----------
+const MOTA={casa:'Alta para casa',hosp:'Transferido para hospital',inst:'Mudou para outra casa ou clínica',obito:'Óbito',outro:'Outro motivo'};
+const podeAlta=p=>!!p&&!p.demo&&(papelDe(p)==='dono'||(typeof empGere==='function'&&empGere()&&NV.dono[p.id]===EMP.cur));
+const altaTxt=a=>'Saiu em '+br(a.date)+' · '+(MOTA[a.motivo]||'Saída')+(a.destino?' · '+a.destino:'');
+const msgSoVe=p=>{const r=papelDe(p),n=p.name.split(' ')[0];if(p.alta)return n+' saiu em '+br(p.alta.date)+' ('+(MOTA[p.alta.motivo]||'saída').toLowerCase()+'). O histórico fica guardado só para consulta.';return r==='leitura'?'Você só acompanha: vê tudo, mas não registra nem altera.':r==='dono'?'No seu plano atual, '+n+' está só para leitura. Assine para voltar a registrar.':'O plano de quem cadastrou '+n+' não permite registrar agora.'};
 // o cuidador registra; mudar a lista de remédios e os dados do paciente é do responsável, a não ser que ele libere em Pessoas
 const podeMudar=p=>{const r=papelDe(p);return r==='dono'||(r==='cuidador'&&!!(p.perm&&p.perm.cuid))};
 const SUB={sinais:1,ocorr:1,rel:1,perfil:1,empresa:1};
@@ -1542,7 +1565,9 @@ const empPapel=()=>{const e=empMeu();return e?e.papel:''};
 const empGere=()=>['gestor','supervisor'].includes(empPapel());
 function marcaEmp(p){const d=p&&!p.demo&&NV.dono[p.id],e=d&&(EMP.lista||[]).find(x=>x.dono_id===d&&x.ativa);return e?e.empresa:''}
 const empMostra=()=>!!((EMP.lista&&EMP.lista.length)||(window.CJ_CONTA&&CJ_CONTA.efetivo==='empresas'));
-const empPacs=()=>S.patients.filter(p=>!p.demo&&BASE[p.id]&&(NV.dono[p.id]?NV.dono[p.id]===EMP.cur:(EMP.cur===NV.me&&papelDe(p)==='dono')));
+const empTodos=()=>S.patients.filter(p=>!p.demo&&BASE[p.id]&&(NV.dono[p.id]?NV.dono[p.id]===EMP.cur:(EMP.cur===NV.me&&papelDe(p)==='dono')));
+const empPacs=()=>empTodos().filter(p=>!p.alta);
+const empArq=()=>empTodos().filter(p=>p.alta).sort((a,b)=>b.alta.date.localeCompare(a.alta.date));
 const hmIso=s=>{const d=new Date(s);return pad(d.getHours())+':'+pad(d.getMinutes())};
 const diaIso=s=>dkey(new Date(s));
 const nomeEq=u=>{const x=(EMP.equipe||[]).find(e=>e.usuario_id===u);return x?(x.nome||(x.email||'').split('@')[0]||'Sem nome'):'Alguém da equipe'};
@@ -1591,6 +1616,9 @@ function vEmpEscalas(){const ger=empGere(),lst=(EMP.esc||[]).filter(e=>ger||e.us
   const rot=k=>k===dkey()?'Hoje':k===dkey(new Date(Date.now()+864e5))?'Amanhã':['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'][pd(k).getDay()]+', '+brs(k);
   return `${ger?'<button type="button" class="btn pr" id="escn" style="width:100%;margin:4px 0 12px">Nova escala</button>':''}
   ${Object.keys(dias).length?Object.entries(dias).sort().map(([k,es])=>`<h3 style="margin:14px 0 6px">${rot(k)}</h3><div class="list">${es.map(e=>{const ag=new Date(e.inicio)<=new Date()&&new Date(e.fim)>new Date();return `<div class="it"><div style="flex:1"><b>${hmIso(e.inicio)} às ${hmIso(e.fim)}${diaIso(e.fim)!==diaIso(e.inicio)?' do dia seguinte':''}</b>${ag?' <span class="pill p-feito" style="margin:0 0 0 6px">agora</span>':''}<div class="muted">${ger?esc(nomeEq(e.usuario_id))+' · ':''}${e.paciente_id?esc(pn(e.paciente_id)):'Todos os pacientes'}${e.obs?' · '+esc(e.obs):''}</div></div>${ger?`<button type="button" class="btn2" data-escx="${e.id}" aria-label="Apagar esta escala">Apagar</button>`:''}</div>`}).join('')}</div>`).join(''):EMPTY(ger?'Nenhuma escala nos próximos dias. Toque em Nova escala para montar os plantões.':'Você ainda não tem plantão marcado nos próximos dias.')}`}
+function vEmpArquivo(){const ps=empArq();
+  return `<p class="muted" style="margin:8px 2px 12px">Pacientes que tiveram alta ou saíram da casa. O histórico completo continua guardado e pode ser consultado e impresso, mas não aceita novos registros. Quem está aqui não conta como paciente ativo.</p>
+  ${ps.length?`<div class="list">${ps.map(p=>`<div class="it"><div style="flex:1;min-width:0"><b>${esc(p.name)}</b><div class="muted">${esc(altaTxt(p.alta))}</div>${p.alta.obs?`<div class="muted">${esc(p.alta.obs)}</div>`:''}</div><div class="row" style="gap:6px;flex:none"><button type="button" class="btn2" data-arq="${p.id}">Ver histórico</button><button type="button" class="btn2" data-arqr="${p.id}">Relatório</button></div></div>`).join('')}</div>`:EMPTY('Ninguém saiu ainda. Quando um paciente tiver alta, abra a ficha dele em Mais, Paciente, e toque em Registrar alta ou saída.')}`}
 function vEmpEquipe(){const g=empPapel()==='gestor',e=empMeu(),eq=EMP.equipe||[];
   return `${g?`<label class="f">Nome da empresa (aparece no convite)<span class="row" style="margin-top:6px"><input id="empnm" value="${esc(e&&e.empresa||'')}" maxlength="80" style="flex:1"><button type="button" class="btn2" id="empns">Salvar</button></span></label>`:''}
   <div class="list ppl">${eq.map(x=>`<div class="it"><div><b>${esc(x.nome||(x.email||'').split('@')[0]||'Sem nome')}${x.usuario_id===NV.me?' (você)':''}</b><div class="muted">${x.email?esc(x.email):''}</div></div>${g&&x.papel!=='gestor'?`<select data-eqp="${x.usuario_id}" aria-label="Papel de ${esc(x.nome||'')}"><option value="supervisor" ${x.papel==='supervisor'?'selected':''}>Supervisor</option><option value="cuidador" ${x.papel==='cuidador'?'selected':''}>Cuidador</option></select><button type="button" class="btn2" data-eqr="${x.usuario_id}" data-n="${esc(x.nome||'')}">Tirar</button>`:`<span class="pill p-pendente" style="margin:0">${PAPE[x.papel]||x.papel}</span>`}</div>`).join('')||'<div class="it"><div class="muted">Ninguém na equipe ainda.</div></div>'}</div>
@@ -1604,11 +1632,11 @@ function vEmpresa(){
   if(!EMP.lista){carregaEmp(true);return `<h2>Empresa</h2><p class="muted">Carregando…</p>`}
   const e=empMeu();
   if(!e)return `<h2>Empresa</h2>${EMPTY('O painel do gestor, a equipe e as escalas fazem parte do plano Empresas, para home care e casas de repouso.')}<a class="btn pr" style="width:100%;margin-top:12px;text-decoration:none" href="mailto:contato@cuidarjuntoapp.com.br?subject=Plano%20Empresas">Falar com a equipe do Cuidar Junto</a>`;
-  const ger=empGere(),abas=ger?[['painel','Painel'],['escalas','Escalas'],['equipe','Equipe']]:[['escalas','Minha escala'],['equipe','Equipe']];
+  const ger=empGere(),na=empArq().length,abas=ger?[['painel','Painel'],['escalas','Escalas'],['equipe','Equipe'],['arquivo','Arquivo'+(na?' ('+na+')':'')]]:[['escalas','Minha escala'],['equipe','Equipe']];
   if(!abas.some(a=>a[0]===EMP.aba))EMP.aba=abas[0][0];
   return `${!e.ativa||(EMP.lista||[]).length>1?`<p class="muted" style="margin:16px 0 0">${!e.ativa?'O plano Empresas desta conta não está ativo.':''}${(EMP.lista||[]).length>1?' <button type="button" class="lk2" id="emptr" style="display:inline;padding:0">Trocar de empresa</button>':''}</p>`:''}
   <div class="filters" style="grid-template-columns:repeat(${abas.length},minmax(0,1fr))${largo()?';max-width:520px':''}">${abas.map(([k,n])=>`<button type="button" data-ea="${k}" aria-pressed="${EMP.aba===k}">${n}</button>`).join('')}</div>
-  <div id="empc"${largo()&&EMP.aba!=='painel'?' style="max-width:760px"':''}>${EMP.aba==='painel'?vEmpPainel():EMP.aba==='escalas'?vEmpEscalas():vEmpEquipe()}</div>`}
+  <div id="empc"${largo()&&EMP.aba!=='painel'?' style="max-width:760px"':''}>${EMP.aba==='painel'?vEmpPainel():EMP.aba==='escalas'?vEmpEscalas():EMP.aba==='arquivo'?vEmpArquivo():vEmpEquipe()}</div>`}
 // ---------- plano Empresas no computador ----------
 const largo=()=>matchMedia('(min-width:1000px)').matches;
 matchMedia('(min-width:1000px)').addEventListener?.('change',()=>{if(S.tab==='empresa'&&!sheetOpen())render()});
@@ -1658,6 +1686,8 @@ function vEmpPac(p){const d=dkey(),now=hm(),its=agendaDia(p,d),vence=its.filter(
 function bindEmpresa(){
   carregaEmp();
   $$('[data-ea]').forEach(b=>b.onclick=()=>{EMP.aba=b.dataset.ea;render()});
+  $$('[data-arq]').forEach(b=>b.onclick=()=>{const p=S.patients.find(x=>x.id===b.dataset.arq);if(!p)return;S.cur=p.id;rto='';day=p.alta?p.alta.date:dkey();go('hoje')});
+  $$('[data-arqr]').forEach(b=>b.onclick=()=>{const p=S.patients.find(x=>x.id===b.dataset.arqr);if(!p)return;S.cur=p.id;day=p.alta?p.alta.date:dkey();rto='';go('rel')});
   const tr=$('#emptr');if(tr)tr.onclick=()=>{sheet(`<h2>Trocar de empresa</h2>${EMP.lista.map(e=>`<button type="button" class="rc" style="margin-bottom:8px" data-emc="${e.dono_id}"><span style="flex:1"><b>${esc(e.empresa)}</b><span class="muted" style="display:block">${PAPE[e.papel]||e.papel}</span></span></button>`).join('')}<button class="btn2" type="button" data-x>Fechar</button>`,()=>{});
     $$('[data-emc]').forEach(b=>b.onclick=()=>{EMP.cur=b.dataset.emc;EMP.esc=null;EMP.equipe=null;close();carregaEmp(true)})};
   bindEmpDet();
@@ -1713,7 +1743,7 @@ function bip(n){try{somOk();if(!AC||AC.state!=='running')return;const t0=AC.curr
 const notTxt=()=>!('Notification' in window)?'Este navegador não mostra notificações':Notification.permission==='denied'?'Bloqueadas neste aparelho':S.notif&&Notification.permission==='granted'?'Ligadas: avisam com o app aberto ou em segundo plano':'Avisam com o app aberto ou em segundo plano';
 function notifica(tit,corpo,tag){if(!S.notif||!('Notification' in window)||Notification.permission!=='granted'||!navigator.serviceWorker)return;try{navigator.serviceWorker.ready.then(r=>r.showNotification(tit,{body:corpo,tag,renotify:true,icon:'/icon-192.png',badge:'/icon-192.png'})).catch(()=>{})}catch(e){}}
 const avis={};
-function alarmeTick(){const p=P();if(!p||p.demo||T||sheetOpen()||document.getElementById('cjc')||!$('#onb').classList.contains('hide')||!$('#splash').classList.contains('hide'))return;
+function alarmeTick(){const p=P();if(!p||p.demo||p.alta||T||sheetOpen()||document.getElementById('cjc')||!$('#onb').classList.contains('hide')||!$('#splash').classList.contains('hide'))return;
   const d=dkey(),now=Date.now(),papel=papelDe(p),its=agenda(p).filter(i=>papel!=='paciente'||i.kind==='med');
   if(S.alarme!==false&&papel!=='leitura'&&!soVe(p)){const due=its.filter(i=>{const h=dt(d,i.t).getTime();return !p.checks[d]?.[i.k]&&(!i.c||h>=i.c)&&now>=h&&now-h<30*60e3&&!(avis[d+i.k]&&now-avis[d+i.k]<10*60e3)});
     if(due.length){due.forEach(i=>avis[d+i.k]=now);return mostraAlarme(p,due)}}
