@@ -12,7 +12,7 @@ conta(){ printf "%s\n" "select 'regra_md5 '||md5(pg_get_functiondef('public.pode
 echo "######## ANTES"; conta
 mkdir -p $B
 F=$B/antes-empresas-$(date +%Y%m%d%H%M).sql.gz
-if docker exec supabase-db sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" pg_dumpall -h 127.0.0.1 -U supabase_admin' | gzip > "$F.tmp" && [ "$(wc -c < "$F.tmp")" -gt 100000 ]; then
+if docker exec supabase-db sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" pg_dumpall -h 127.0.0.1 -U supabase_admin' | gzip > "$F.tmp" && zcat "$F.tmp" | tail -5 | grep -q "dump complete"; then
   mv "$F.tmp" "$F"; echo "copia ok $F $(wc -c < "$F") bytes"
 else
   rm -f "$F.tmp"; echo "COPIA FALHOU: nada foi aplicado"; exit 1
