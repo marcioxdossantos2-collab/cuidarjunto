@@ -971,8 +971,8 @@ function insights(p){const w=week(p),wd=['dom','seg','ter','qua','qui','sex','s�
   <div class="bars" role="img" aria-label="Remédios dados por dia">${w.days.map(d=>`<div><i class="${d.pc!==null&&d.pc<.85?'lo':''}" style="height:${d.pc===null?4:Math.max(6,Math.round(d.pc*100))}%"></i><small>${d.dk===dkey()?'hoje':wd[pd(d.dk).getDay()]}</small></div>`).join('')}</div>
   <div class="kpis"><div><b>${Math.round(w.ot*100)}%</b><span>dados no horário</span></div><div><b>${w.vo}</b><span>medições fora da faixa</span></div><div><b>${w.cf}</b><span>relatórios confirmados</span></div></div></div>`}
 // planos de verdade: os mesmos do site, onde a assinatura é feita
-const PLANOS=[['Grátis','R$ 0','para sempre','1 paciente e 2 pessoas'],['Família','R$ 19,90 por mês','ou R$ 149,90 por ano','Até 3 pacientes e 10 pessoas'],['Profissional','R$ 49,90 por mês','ou R$ 379,90 por ano','Até 10 pacientes e 20 pessoas']];
-function pwSheet(){const c=window.CJ_CONTA||{},atual={gratis:'Grátis',familia:'Família',profissional:'Profissional'}[c.efetivo]||'';
+const PLANOS=[['Grátis','R$ 0','para sempre','1 paciente e 2 pessoas'],['Família','R$ 19,90 por mês','ou R$ 149,90 por ano','Até 3 pacientes e 10 pessoas'],['Profissional','R$ 49,90 por mês','ou R$ 379,90 por ano','Até 10 pacientes e 20 pessoas'],['Empresas','Sob contrato','fale com a gente','A partir de 20 pacientes, com painel do gestor, equipe e escalas']];
+function pwSheet(){const c=window.CJ_CONTA||{},atual={gratis:'Grátis',familia:'Família',profissional:'Profissional',empresas:'Empresas'}[c.efetivo]||'';
   sheet(`<h2>Planos</h2><p class="muted" style="margin-top:-6px">${window.CJ_TXT?esc(CJ_TXT()):''}</p>
   <div class="list" id="pls">${PLANOS.map(([n,pr,pr2,lim])=>`<div class="it"><div><b>${n}</b>${n===atual?' <span class="pill p-feito" style="margin:0 0 0 6px">Seu plano</span>':''}<div class="muted">${lim}</div></div><div style="text-align:right;flex:none"><b>${pr}</b><div class="muted">${pr2}</div></div></div>`).join('')}</div>
   <p class="muted" style="margin:12px 0 0">A assinatura é feita no site, por Pix, cartão ou boleto, com 14 dias grátis. Lá está a lista do que cada plano inclui.</p>
@@ -1278,7 +1278,7 @@ $('#sheet').onsubmit=e=>{e.preventDefault();if(soVe(P())&&e.target.querySelector
 $('#ov').onclick=e=>{if(e.target.id==='ov')close()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 
-const V={hoje:[vHoje,bindHoje],cuidados:[vCuid,bindCuid],sinais:[vSinais,bindSinais],ocorr:[vOco,bindOco],rel:[vRel,bindRel],perfil:[vPerfil,bindPerfil],pessoas:[vPessoas,bindPessoas],mais:[vMais,bindMais]};
+const V={hoje:[vHoje,bindHoje],cuidados:[vCuid,bindCuid],sinais:[vSinais,bindSinais],ocorr:[vOco,bindOco],rel:[vRel,bindRel],perfil:[vPerfil,bindPerfil],pessoas:[vPessoas,bindPessoas],mais:[vMais,bindMais],empresa:[vEmpresa,bindEmpresa]};
 function render(){header();const pc=ehPaciente()&&!T;if(pc)day=dkey();$('#tabs').style.display=pc?'none':'';const tab=pc?'hoje':(V[S.tab]?S.tab:'hoje');if(tab!=='sinais'){vro?.disconnect()}const[v,b]=pc?[vPaciente,bindHoje]:V[tab];{const mn=$('#main'),pp=P();mn.classList.toggle('so-ve',soVe(pp));mn.classList.toggle('nao-muda',!podeMudar(pp))}$('#main').innerHTML=(SUB[tab]&&!pc?'<button type="button" class="bkm" data-go="mais">‹ Mais</button>':'')+(soVe(P())&&!pc?'<div class="exb" id="sov" style="margin:14px 0 0;background:var(--soft);color:var(--ink);border-color:var(--line)"><span>'+esc(msgSoVe(P()))+'</span>'+(papelDe(P())==='dono'?'<button type="button" class="btn2" data-pw style="flex:none">Planos</button>':'')+'</div>':'')+v();b();
   const key=(pc?'pc':tab)+day+S.cur,ch=render.k!==key;render.k=key;
   if(ch&&!RM()){[...$('#main').children].forEach((e,i)=>{e.style.animationDelay=Math.min(i,8)*45+'ms';e.classList.add('fu')});
@@ -1320,7 +1320,7 @@ try{const rq=indexedDB.open('cj-fotos',1);rq.onupgradeneeded=()=>rq.result.creat
       FT.ok=true;for(const [r,d,u] of FT.fila)ftPut(r,d,u);FT.fila=[];const n=ftHid(S);saveLocal();if(n&&!$('#ov').classList.contains('on'))render();if(NV.me)nvFotos()}}}catch(e){}
 
 // ---------- nuvem: família conectada ----------
-var NV={sb:null,me:null,nome:'',email:'',papel:{},edit:null,bloq:{},busy:false,again:false,pend:false,t:null,ok:0,erro:'',ch:null};
+var NV={dono:{},sb:null,me:null,nome:'',email:'',papel:{},edit:null,bloq:{},busy:false,again:false,pend:false,t:null,ok:0,erro:'',ch:null};
 let BASE={};try{BASE=JSON.parse(localStorage.getItem('cj-base'))||{}}catch(e){}
 // o papel de cada paciente fica guardado para a tela certa abrir já na primeira vez (o paciente não vê o painel do responsável nem por um instante)
 let PAPU='';try{const c=JSON.parse(localStorage.getItem('cj-papel'))||{};PAPU=c.u||'';NV.papel=c.p||{}}catch(e){}
@@ -1412,7 +1412,7 @@ async function nvSync(){
     if(r.error)throw r.error;
     const pap={};(m.data||[]).forEach(x=>pap[x.paciente_id]=x.papel);
     const rows=r.data||[];
-    {const antes=JS(NV.papel),np={};rows.forEach(x=>np[x.id]=x.dono_id===NV.me?'dono':(pap[x.id]||'leitura'));NV.papel=np;if(JS(np)!==antes){mudou=true;savePapel()}}
+    {const antes=JS(NV.papel),np={};rows.forEach(x=>{np[x.id]=x.dono_id===NV.me?'dono':(pap[x.id]||'leitura');NV.dono[x.id]=x.dono_id});NV.papel=np;if(JS(np)!==antes){mudou=true;savePapel()}}
     NV.edit=!ed.error&&Array.isArray(ed.data)?new Set(ed.data.map(x=>typeof x==='string'?x:(x&&(x.meus_pacientes_editaveis||x.id)))):null;
     if(NV.edit)for(const k of Object.keys(NV.bloq))if(NV.edit.has(k))delete NV.bloq[k];
     const busca=rows.filter(x=>{const loc=S.patients.find(p=>p.id===x.id),b=BASE[x.id];return !loc||!b||b.v!==x.versao||DJ(loc)!==b.d}).map(x=>x.id);
@@ -1482,7 +1482,7 @@ async function nvIniciar(sess){
   NV.nome=(sess.user.user_metadata&&sess.user.user_metadata.nome)||NV.email.split('@')[0];
   if(S.userConta!==NV.me){S.user=NV.nome;S.userConta=NV.me;saveLocal()}
   if(S.tab==='perfil'&&!sheetOpen())render();
-  nvOuvir();await nvSync();await nvConvite();
+  nvOuvir();await nvSync();await nvConvite();await nvEquipe();carregaEmp(true);
 }
 window.addEventListener('cj-sessao',e=>nvIniciar(e.detail));
 if(window.CJ_SESSAO)nvIniciar(window.CJ_SESSAO);
@@ -1499,8 +1499,131 @@ const soVe=p=>!!p&&!p.demo&&!!BASE[p.id]&&soLe(p.id);
 const msgSoVe=p=>{const r=papelDe(p),n=p.name.split(' ')[0];return r==='leitura'?'Você só acompanha: vê tudo, mas não registra nem altera.':r==='dono'?'No seu plano atual, '+n+' está só para leitura. Assine para voltar a registrar.':'O plano de quem cadastrou '+n+' não permite registrar agora.'};
 // o cuidador registra; mudar a lista de remédios e os dados do paciente é do responsável, a não ser que ele libere em Pessoas
 const podeMudar=p=>{const r=papelDe(p);return r==='dono'||(r==='cuidador'&&!!(p.perm&&p.perm.cuid))};
-const SUB={sinais:1,ocorr:1,rel:1,perfil:1};
+const SUB={sinais:1,ocorr:1,rel:1,perfil:1,empresa:1};
 const PPL='<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4 1.500 4 4"/></svg>'.replace('1.500','1.5');
+
+// ---------- plano Empresas: painel do gestor, equipe com papéis e escalas ----------
+// gestor = conta do plano Empresas (dona dos pacientes); supervisor vê o painel e monta escalas; cuidador registra e vê a própria escala
+let EMP={lista:null,cur:'',equipe:null,conv:null,esc:null,t:0,aba:'painel',carregando:false};
+const PAPE={gestor:'Gestor',supervisor:'Supervisor',cuidador:'Cuidador'};
+const empMeu=()=>(EMP.lista||[]).find(e=>e.dono_id===EMP.cur)||null;
+const empPapel=()=>{const e=empMeu();return e?e.papel:''};
+const empGere=()=>['gestor','supervisor'].includes(empPapel());
+const empMostra=()=>!!((EMP.lista&&EMP.lista.length)||(window.CJ_CONTA&&CJ_CONTA.efetivo==='empresas'));
+const empPacs=()=>S.patients.filter(p=>!p.demo&&BASE[p.id]&&(NV.dono[p.id]?NV.dono[p.id]===EMP.cur:(EMP.cur===NV.me&&papelDe(p)==='dono')));
+const hmIso=s=>{const d=new Date(s);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const diaIso=s=>dkey(new Date(s));
+const nomeEq=u=>{const x=(EMP.equipe||[]).find(e=>e.usuario_id===u);return x?(x.nome||(x.email||'').split('@')[0]||'Sem nome'):'Alguém da equipe'};
+const plantaoAgora=pid=>{const n=Date.now();return (EMP.esc||[]).filter(e=>new Date(e.inicio).getTime()<=n&&new Date(e.fim).getTime()>n&&(!e.paciente_id||e.paciente_id===pid))};
+async function carregaEmp(forca){
+  if(!NV.me||!NV.sb||EMP.carregando)return;if(!forca&&EMP.t&&Date.now()-EMP.t<60000)return;
+  EMP.carregando=true;
+  try{
+    const r=await NV.sb.rpc('minhas_empresas');if(r.error)throw r.error;
+    EMP.lista=(r.data||[]).filter(e=>e.ativa||e.papel==='gestor');
+    if(!EMP.lista.some(e=>e.dono_id===EMP.cur))EMP.cur=(EMP.lista.find(e=>e.papel==='gestor')||EMP.lista[0]||{}).dono_id||'';
+    if(EMP.cur){
+      const de=new Date();de.setHours(0,0,0,0);de.setDate(de.getDate()-1);const ate=new Date(de);ate.setDate(ate.getDate()+16);
+      let q=NV.sb.from('escalas').select('id,usuario_id,paciente_id,inicio,fim,obs').eq('dono_id',EMP.cur).gte('fim',de.toISOString()).lt('inicio',ate.toISOString()).order('inicio');
+      if(!empGere())q=q.eq('usuario_id',NV.me);
+      const [eq,es,cv]=await Promise.all([NV.sb.rpc('equipe_lista',{p_dono:EMP.cur}),q,empPapel()==='gestor'?NV.sb.rpc('equipe_convites_pendentes'):Promise.resolve({data:[]})]);
+      EMP.equipe=eq.error?[]:eq.data||[];EMP.esc=es.error?[]:es.data||[];EMP.conv=cv.error?[]:cv.data||[];
+    }
+  }catch(e){if(!EMP.lista)EMP.lista=[]}
+  finally{EMP.carregando=false;EMP.t=Date.now()}
+  if(S.tab==='empresa'&&!sheetOpen())render();else if(S.tab==='mais'&&!sheetOpen())render();
+}
+async function nvEquipe(){
+  let c='';try{c=localStorage.getItem('cj-equipe')||''}catch(e){}
+  if(!c||!NV.me)return;
+  let r;try{r=await NV.sb.rpc('equipe_aceitar',{p_codigo:c})}catch(e){return}
+  try{localStorage.removeItem('cj-equipe')}catch(e){}
+  if(r.error){const m=String(r.error.message);toast(/expirado/.test(m)?'Este convite da equipe expirou. Peça um novo link ao gestor.':/ja_usado/.test(m)?'Este convite da equipe já foi usado. Peça um novo link ao gestor.':/inativa/.test(m)?'O plano Empresas de quem convidou não está ativo.':'Não deu para entrar na equipe agora.');return}
+  S.onb=1;$('#onb').classList.add('hide');EMP.cur=r.data;
+  await nvSync();await carregaEmp(true);
+  const e=empMeu();saveLocal();go('empresa');toast('Pronto! Você entrou na equipe'+(e?' de '+e.empresa:'')+'.')}
+function empKpis(){const ps=empPacs(),now=hm();let late=0,comAtraso=0,due=0,feito=0;
+  for(const p of ps){const d=dkey(),its=agenda(p);const l=its.filter(i=>status(p,d,i)==='atrasado').length;late+=l;if(l)comAtraso++;
+    for(const i of its)if(i.t<=now){due++;if(p.checks[d]?.[i.k]?.status==='feito')feito++}}
+  return{n:ps.length,late,comAtraso,ad:due?Math.round(feito/due*100):null}}
+function vEmpPainel(){const ps=empPacs(),k=empKpis(),now=hm(),d=dkey();
+  const agora=[...new Set((EMP.esc||[]).filter(e=>new Date(e.inicio)<=new Date()&&new Date(e.fim)>new Date()).map(e=>nomeEq(e.usuario_id)))];
+  const linhas=ps.map(p=>{const its=agenda(p),vence=its.filter(i=>i.t<=now),f=vence.filter(i=>p.checks[d]?.[i.k]?.status==='feito').length,late=its.filter(i=>status(p,d,i)==='atrasado').length,pc=vence.length?Math.round(f/vence.length*100):null,w=week(p),lh=p.handovers.at(-1),pl=plantaoAgora(p.id).map(e=>nomeEq(e.usuario_id));return{p,late,pc,w:Math.round(w.ad*100),lh,pl,f,tot:its.length}})
+    .sort((a,b)=>b.late-a.late||(a.pc??101)-(b.pc??101)||a.p.name.localeCompare(b.p.name));
+  return `<div class="kpis" style="margin-top:4px"><div><b>${k.n}</b><span>paciente${k.n===1?'':'s'}</span></div><div><b style="color:${k.late?'var(--warn)':'inherit'}">${k.late}</b><span>atraso${k.late===1?'':'s'} agora${k.comAtraso?' em '+k.comAtraso+' paciente'+(k.comAtraso>1?'s':''):''}</span></div><div><b>${k.ad==null?'–':k.ad+'%'}</b><span>do que já passou da hora foi feito hoje</span></div></div>
+  <p class="muted" style="margin:12px 0 6px">De plantão agora: <b style="color:var(--ink)">${agora.length?agora.map(esc).join(', '):'ninguém na escala'}</b></p>
+  ${ps.length?`<div class="list" id="empl">${linhas.map(x=>`<button type="button" class="it" data-ep="${x.p.id}" style="width:100%;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer"><div style="flex:1;min-width:0"><b>${esc(x.p.name)}</b><div class="muted">Hoje ${x.f} de ${x.tot} feitos · 7 dias: ${x.w}% dos remédios${x.lh?' · plantão passado '+(x.lh.at.slice(0,10)===d?'às '+x.lh.at.slice(11):'em '+brs(x.lh.at.slice(0,10))):''}</div><div class="muted">${x.pl.length?'Com '+x.pl.map(esc).join(', '):'Sem ninguém na escala agora'}</div></div><div style="text-align:right;flex:none">${x.late?`<span class="pill p-atrasado" style="margin:0">${x.late} atraso${x.late>1?'s':''}</span>`:x.tot&&x.pc===100?'<span class="pill p-feito" style="margin:0">Em dia</span>':''}<div style="font-weight:800;font-size:18px;margin-top:4px">${x.pc==null?'–':x.pc+'%'}</div></div></button>`).join('')}</div>`:EMPTY(empPapel()==='gestor'?'Cadastre os pacientes da empresa pelo botão de trocar paciente, lá no alto. Eles aparecem aqui com a adesão do dia.':'Os pacientes da empresa aparecem aqui assim que forem cadastrados.')}
+  <p class="muted" style="margin-top:10px">Toque num paciente para abrir a agenda dele. A porcentagem conta o que já passou da hora hoje.</p>`}
+function vEmpEscalas(){const ger=empGere(),lst=(EMP.esc||[]).filter(e=>ger||e.usuario_id===NV.me).filter(e=>new Date(e.fim)>new Date(Date.now()-12*3600e3)),pn=id=>{const p=S.patients.find(x=>x.id===id);return p?p.name:'Paciente'};
+  const dias={};lst.forEach(e=>{(dias[diaIso(e.inicio)]??=[]).push(e)});
+  const rot=k=>k===dkey()?'Hoje':k===dkey(new Date(Date.now()+864e5))?'Amanhã':['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'][pd(k).getDay()]+', '+brs(k);
+  return `${ger?'<button type="button" class="btn pr" id="escn" style="width:100%;margin:4px 0 12px">Nova escala</button>':''}
+  ${Object.keys(dias).length?Object.entries(dias).sort().map(([k,es])=>`<h3 style="margin:14px 0 6px">${rot(k)}</h3><div class="list">${es.map(e=>{const ag=new Date(e.inicio)<=new Date()&&new Date(e.fim)>new Date();return `<div class="it"><div style="flex:1"><b>${hmIso(e.inicio)} às ${hmIso(e.fim)}${diaIso(e.fim)!==diaIso(e.inicio)?' do dia seguinte':''}</b>${ag?' <span class="pill p-feito" style="margin:0 0 0 6px">agora</span>':''}<div class="muted">${ger?esc(nomeEq(e.usuario_id))+' · ':''}${e.paciente_id?esc(pn(e.paciente_id)):'Todos os pacientes'}${e.obs?' · '+esc(e.obs):''}</div></div>${ger?`<button type="button" class="btn2" data-escx="${e.id}" aria-label="Apagar esta escala">Apagar</button>`:''}</div>`}).join('')}</div>`).join(''):EMPTY(ger?'Nenhuma escala nos próximos dias. Toque em Nova escala para montar os plantões.':'Você ainda não tem plantão marcado nos próximos dias.')}`}
+function vEmpEquipe(){const g=empPapel()==='gestor',e=empMeu(),eq=EMP.equipe||[];
+  return `${g?`<label class="f">Nome da empresa (aparece no convite)<span class="row" style="margin-top:6px"><input id="empnm" value="${esc(e&&e.empresa||'')}" maxlength="80" style="flex:1"><button type="button" class="btn2" id="empns">Salvar</button></span></label>`:''}
+  <div class="list ppl">${eq.map(x=>`<div class="it"><div><b>${esc(x.nome||(x.email||'').split('@')[0]||'Sem nome')}${x.usuario_id===NV.me?' (você)':''}</b><div class="muted">${x.email?esc(x.email):''}</div></div>${g&&x.papel!=='gestor'?`<select data-eqp="${x.usuario_id}" aria-label="Papel de ${esc(x.nome||'')}"><option value="supervisor" ${x.papel==='supervisor'?'selected':''}>Supervisor</option><option value="cuidador" ${x.papel==='cuidador'?'selected':''}>Cuidador</option></select><button type="button" class="btn2" data-eqr="${x.usuario_id}" data-n="${esc(x.nome||'')}">Tirar</button>`:`<span class="pill p-pendente" style="margin:0">${PAPE[x.papel]||x.papel}</span>`}</div>`).join('')||'<div class="it"><div class="muted">Ninguém na equipe ainda.</div></div>'}</div>
+  <p class="muted" style="margin:10px 0">Gestor vê tudo, convida e monta escalas. Supervisor vê o painel e monta escalas. Cuidador registra nos pacientes da empresa e vê a própria escala.</p>
+  ${g?`<h3 style="margin:18px 0 6px">Convidar para a equipe</h3><form id="eqf" class="list" style="padding:4px 16px 14px"><label class="f">Nome<input name="nome" maxlength="60" placeholder="Ex.: Carla"></label><label class="f">WhatsApp (opcional)<input name="fone" inputmode="tel" placeholder="(11) 99999-9999"></label><label class="f">Papel<div class="seg"><label><input type="radio" name="pap" value="cuidador" checked><span>Cuidador</span></label><label><input type="radio" name="pap" value="supervisor"><span>Supervisor</span></label></div></label><button class="btn pr" type="submit" id="eqg" style="width:100%">Criar link de convite</button><div id="eqr"></div></form>
+  ${(EMP.conv||[]).length?`<h3 style="margin:18px 0 6px">Links esperando resposta</h3><div class="list">${EMP.conv.map(c=>`<div class="it"><div><b>${esc(c.nome||PAPE[c.papel])}</b><div class="muted">${PAPE[c.papel]} · vale até ${brs(diaIso(c.expira_em))}</div></div><button type="button" class="btn2" data-eqc="${c.codigo}">Cancelar</button></div>`).join('')}</div>`:''}
+  <p class="muted" style="margin-top:12px">Quem entra pela equipe passa a participar de todos os pacientes da empresa, inclusive os que forem cadastrados depois. Quem você tirar da equipe deixa de ver os pacientes.</p>`
+  :`<button type="button" class="btn2" id="eqsai" style="width:100%;margin-top:6px">Sair da equipe</button>`}`}
+function vEmpresa(){
+  if(!NV.me)return `<h2>Empresa</h2>${EMPTY('Entre na sua conta para ver o painel da empresa.')}`;
+  if(!EMP.lista){carregaEmp(true);return `<h2>Empresa</h2><p class="muted">Carregando…</p>`}
+  const e=empMeu();
+  if(!e)return `<h2>Empresa</h2>${EMPTY('O painel do gestor, a equipe e as escalas fazem parte do plano Empresas, para home care e casas de repouso.')}<a class="btn pr" style="width:100%;margin-top:12px;text-decoration:none" href="mailto:contato@cuidarjuntoapp.com.br?subject=Plano%20Empresas">Falar com a equipe do Cuidar Junto</a>`;
+  const ger=empGere(),abas=ger?[['painel','Painel'],['escalas','Escalas'],['equipe','Equipe']]:[['escalas','Minha escala'],['equipe','Equipe']];
+  if(!abas.some(a=>a[0]===EMP.aba))EMP.aba=abas[0][0];
+  return `<h2 style="margin-bottom:2px">${esc(e.empresa)}</h2><p class="muted" style="margin:0">Seu papel: ${PAPE[e.papel]||e.papel}${!e.ativa?' · o plano Empresas desta conta não está ativo':''}${(EMP.lista||[]).length>1?' · <button type="button" class="lk2" id="emptr" style="display:inline;padding:0">trocar de empresa</button>':''}</p>
+  <div class="filters" style="grid-template-columns:repeat(${abas.length},minmax(0,1fr))">${abas.map(([k,n])=>`<button type="button" data-ea="${k}" aria-pressed="${EMP.aba===k}">${n}</button>`).join('')}</div>
+  <div id="empc">${EMP.aba==='painel'?vEmpPainel():EMP.aba==='escalas'?vEmpEscalas():vEmpEquipe()}</div>`}
+function bindEmpresa(){
+  carregaEmp();
+  $$('[data-ea]').forEach(b=>b.onclick=()=>{EMP.aba=b.dataset.ea;render()});
+  const tr=$('#emptr');if(tr)tr.onclick=()=>{sheet(`<h2>Trocar de empresa</h2>${EMP.lista.map(e=>`<button type="button" class="rc" style="margin-bottom:8px" data-emc="${e.dono_id}"><span style="flex:1"><b>${esc(e.empresa)}</b><span class="muted" style="display:block">${PAPE[e.papel]||e.papel}</span></span></button>`).join('')}<button class="btn2" type="button" data-x>Fechar</button>`,()=>{});
+    $$('[data-emc]').forEach(b=>b.onclick=()=>{EMP.cur=b.dataset.emc;EMP.esc=null;EMP.equipe=null;close();carregaEmp(true)})};
+  $$('[data-ep]').forEach(b=>b.onclick=()=>{S.cur=b.dataset.ep;rto='';day=dkey();go('hoje')});
+  const en=$('#escn');if(en)en.onclick=escalaSheet;
+  $$('[data-escx]').forEach(b=>b.onclick=async()=>{b.disabled=true;let r;try{r=await NV.sb.from('escalas').delete().eq('id',b.dataset.escx)}catch(e){r={error:e}}
+    if(r.error){b.disabled=false;toast('Não deu para apagar agora. Confira a internet.');return}EMP.esc=(EMP.esc||[]).filter(e=>e.id!==b.dataset.escx);toast('Escala apagada');render()});
+  const ns=$('#empns');if(ns)ns.onclick=async()=>{const v=$('#empnm').value.trim();if(v.length<2){toast('Escreva o nome da empresa');return}let r;try{r=await NV.sb.rpc('empresa_salvar',{p_nome:v})}catch(e){r={error:e}}toast(r.error?'Não deu para salvar agora':'Nome da empresa salvo');if(!r.error)carregaEmp(true)};
+  $$('[data-eqp]').forEach(x=>x.onchange=async()=>{let r;try{r=await NV.sb.rpc('equipe_mudar_papel',{p_usuario:x.dataset.eqp,p_papel:x.value})}catch(e){r={error:e}}toast(r.error?'Não deu para mudar o papel agora':'Papel alterado para '+PAPE[x.value].toLowerCase());carregaEmp(true)});
+  $$('[data-eqr]').forEach(x=>x.onclick=()=>{const n=x.dataset.n||'esta pessoa';sheet(`<h2>Tirar ${esc(n)} da equipe?</h2><p class="muted">${esc(n)} deixa de ver os pacientes da empresa e sai das escalas que ainda não aconteceram. O que já foi registrado continua no histórico.</p><div class="row"><button class="btn pr" type="button" id="eqrok" style="flex:1;background:var(--acc)">Tirar da equipe</button><button class="btn2" type="button" data-x>Cancelar</button></div>`,()=>{});
+    $('#eqrok').onclick=async()=>{let r;try{r=await NV.sb.rpc('equipe_remover',{p_usuario:x.dataset.eqr})}catch(e){r={error:e}}close();toast(r.error?'Não deu para tirar agora':n+' saiu da equipe');carregaEmp(true)}});
+  $$('[data-eqc]').forEach(x=>x.onclick=async()=>{let r;try{r=await NV.sb.rpc('equipe_cancelar_convite',{p_codigo:x.dataset.eqc})}catch(e){r={error:e}}toast(r.error?'Não deu para cancelar agora':'Link cancelado');carregaEmp(true)});
+  const sai=$('#eqsai');if(sai)sai.onclick=()=>{const e=empMeu();sheet(`<h2>Sair da equipe?</h2><p class="muted">Você deixa de ver os pacientes de ${esc(e?e.empresa:'a empresa')}. Para voltar, peça um novo convite ao gestor.</p><div class="row"><button class="btn pr" type="button" id="eqsok" style="flex:1;background:var(--acc)">Sair da equipe</button><button class="btn2" type="button" data-x>Cancelar</button></div>`,()=>{});
+    $('#eqsok').onclick=async()=>{let r;try{r=await NV.sb.rpc('equipe_remover',{p_usuario:NV.me,p_dono:EMP.cur})}catch(er){r={error:er}}close();if(r.error){toast('Não deu para sair agora');return}toast('Você saiu da equipe');EMP.cur='';await nvSync();await carregaEmp(true);go('mais')}};
+  const f=$('#eqf');if(f)f.onsubmit=async ev=>{ev.preventDefault();const g=$('#eqg'),fd=new FormData(f),papel=fd.get('pap')||'cuidador',nome=String(fd.get('nome')||'').trim(),fone=String(fd.get('fone')||'').trim(),fd2=fone.replace(/\D/g,'');
+    if(fone&&(fd2.length<10||fd2.length>13)){$('#eqr').innerHTML='<div class="alert">Confira o WhatsApp: escreva com o DDD.</div>';return}
+    g.disabled=true;g.textContent='Criando…';let r;try{r=await NV.sb.rpc('equipe_criar_convite',{p_papel:papel,p_nome:nome||null})}catch(er){r={error:er}}g.disabled=false;g.textContent='Criar outro link';
+    if(r.error){$('#eqr').innerHTML=`<div class="alert">${/muitos/.test(String(r.error.message))?'Há muitos links esperando resposta. Cancele algum abaixo.':/so_plano/.test(String(r.error.message))?'O convite da equipe é do plano Empresas, e ele não está ativo nesta conta.':'Não deu para criar o link agora. Confira a internet e tente de novo.'}</div>`;return}
+    const e=empMeu(),link=location.origin+'/?equipe='+r.data,txt=(nome?'Oi, '+nome.split(' ')[0]+'! ':'Oi! ')+'Este é o seu convite para a equipe de '+(e?e.empresa:'nossa empresa')+' no Cuidar Junto, onde registramos os cuidados dos pacientes. Abra o link e crie a sua conta: '+link;
+    $('#eqr').innerHTML=`<label class="f">Link para ${esc(nome||PAPE[papel].toLowerCase())} (vale 7 dias, para 1 pessoa)<input readonly id="eql" value="${esc(link)}"></label><div class="row" style="margin-top:8px"><a class="btn wa" style="flex:1" target="_blank" rel="noopener" href="${esc(waL(fone?{phone:fone}:null,txt))}">Enviar pelo WhatsApp</a><button type="button" class="btn2" id="eqcp">Copiar</button></div>`;
+    $('#eqcp').onclick=async()=>{try{await navigator.clipboard.writeText(link);toast('Link copiado')}catch(er){$('#eql').select();toast('Link selecionado: copie')}};
+    const cv=await NV.sb.rpc('equipe_convites_pendentes').then(x=>x,()=>({data:null}));if(cv&&cv.data)EMP.conv=cv.data}}
+function escalaSheet(){const eq=(EMP.equipe||[]).filter(x=>x.papel!=='gestor'),ps=empPacs();
+  if(!eq.length){toast('Convide a equipe primeiro, na aba Equipe.');EMP.aba='equipe';render();return}
+  sheet(`<h2>Nova escala</h2>
+  <label class="f">Quem<select name="quem">${eq.map(x=>`<option value="${x.usuario_id}">${esc(x.nome||(x.email||'').split('@')[0])} · ${PAPE[x.papel]}</option>`).join('')}</select></label>
+  <label class="f">Paciente<select name="pac"><option value="">Todos os pacientes</option>${ps.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></label>
+  <label class="f">Primeiro dia<input type="date" name="dia" value="${dkey()}" required></label>
+  <div class="row"><label class="f" style="flex:1">Entra às<input type="time" name="ini" value="07:00" required></label><label class="f" style="flex:1">Sai às<input type="time" name="fim" value="19:00" required></label></div>
+  <label class="f">Repetir por quantos dias<select name="rep">${[[1,'Só este dia'],[7,'7 dias seguidos'],[15,'15 dias seguidos'],[30,'30 dias seguidos']].map(([v,n])=>`<option value="${v}">${n}</option>`).join('')}</select></label>
+  <label class="f">Dias da semana<div class="seg">${['dom','seg','ter','qua','qui','sex','sáb'].map((d,i)=>`<label><input type="checkbox" name="dsem" value="${i}" checked><span>${d}</span></label>`).join('')}</div></label>
+  <label class="f">Observação (opcional)<input name="obs" maxlength="200" placeholder="Ex.: plantão 12x36"></label>
+  <p class="muted" style="margin:0">Se a hora de saída for antes da de entrada, o plantão termina no dia seguinte.</p><div id="escer"></div>
+  <div class="row"><button class="btn pr" type="button" id="escok" style="flex:1">Salvar escala</button><button class="btn2" type="button" data-x>Cancelar</button></div>`,()=>false);
+  $('#escok').onclick=()=>{const fd=new FormData($('#sheet'));
+    const quem=fd.get('quem'),pac=fd.get('pac')||null,dia=fd.get('dia'),ini=fd.get('ini'),fim=fd.get('fim'),rep=+fd.get('rep')||1,ds=new Set(fd.getAll('dsem').map(Number)),obs=String(fd.get('obs')||'').trim()||null;
+    if(!dia||!ini||!fim||ini===fim){$('#escer').innerHTML='<div class="alert">Confira o dia e os horários de entrada e saída.</div>';return}
+    const rows=[];for(let k=0;k<rep;k++){const d0=pd(dia);d0.setDate(d0.getDate()+k);if(!ds.has(d0.getDay()))continue;const dk=dkey(d0),a=dt(dk,ini),b=dt(dk,fim);if(b<=a)b.setDate(b.getDate()+1);
+      rows.push({dono_id:EMP.cur,usuario_id:quem,paciente_id:pac,inicio:a.toISOString(),fim:b.toISOString(),obs,criado_por:NV.me})}
+    if(!rows.length){$('#escer').innerHTML='<div class="alert">Nenhum dia escolhido cai dentro desse período.</div>';return}
+    const bt=$('#escok');bt.disabled=true;bt.textContent='Salvando…';
+    (async()=>{let r;try{r=await NV.sb.from('escalas').insert(rows)}catch(e){r={error:e}}
+      if(r.error){bt.disabled=false;bt.textContent='Salvar escala';$('#escer').innerHTML='<div class="alert">Não deu para salvar a escala agora. Confira a internet e tente de novo.</div>';return}
+      close();toast(rows.length>1?rows.length+' plantões salvos':'Plantão salvo');await carregaEmp(true)})()}}
+
 
 // ---------- alarme na hora do remédio (toca com o app aberto) ----------
 let AC=null;const somOk=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}};
@@ -1606,7 +1729,9 @@ const cvCodHtml=()=>NV.me?`<div class="list" style="margin-top:18px"><div class=
 function codigoSheet(){sheet(`<h2>Entrar com um convite</h2><p class="muted" style="margin-top:-6px">Cole o link que chegou pelo WhatsApp, ou digite só o código que vem depois de <b>convite=</b>.</p>
   <label class="f">Link ou código do convite<input id="cvcod" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ex.: 3f9a1c2b7d4e60"></label><div id="cvcer"></div>
   <div class="row"><button class="btn pr" type="button" id="cvcok" style="flex:1">Entrar no paciente</button><button class="btn2" type="button" data-x>Cancelar</button></div>`);
-  $('#cvcok').onclick=async()=>{const c=window.CJ_CODIGO_DE?CJ_CODIGO_DE($('#cvcod').value):'';
+  $('#cvcok').onclick=async()=>{const eq=window.CJ_EQUIPE_DE?CJ_EQUIPE_DE($('#cvcod').value):'';
+    if(eq){try{localStorage.setItem('cj-equipe',eq)}catch(e){}close();if(NV.me&&NV.sb)await nvEquipe();else toast('Entre na sua conta para usar o convite.');return}
+    const c=window.CJ_CODIGO_DE?CJ_CODIGO_DE($('#cvcod').value):'';
     if(!c){$('#cvcer').innerHTML='<div class="alert">Confira: o código tem letras e números, sem espaços.</div>';return}
     try{localStorage.setItem('cj-convite',c)}catch(e){}
     close();if(NV.me&&NV.sb)await nvConvite();else toast('Entre na sua conta para usar o convite.')}}
@@ -1660,9 +1785,10 @@ async function carregaPessoas(p){const box=$('#mbr');if(!box||!NV.me||p.demo)ret
 
 // ---------- Mais: o que saiu do menu de baixo ----------
 function vMais(){const I2={sinais:IC.vit,ocorr:IC.doc,rel:IC.doc,perfil:IC.heart};
-  return `<h2>Mais</h2>${[['sinais','Sinais vitais','Pressão, glicemia, temperatura e gráficos'],['ocorr','Diário','Recados da família e intercorrências'],['rel','Relatórios','Para a família, o médico e a internação'],['perfil','Paciente, plano e ajustes','Dados do paciente, assinatura, letra grande e tema']].map(([t,n,d])=>`<button type="button" class="rc" style="margin-bottom:8px" data-go="${t}"><span class="ib proc">${I2[t]}</span><span style="flex:1"><b>${n}</b><span class="muted" style="display:block">${d}</span></span><span class="chev" aria-hidden="true">›</span></button>`).join('')}
+  const em=empMostra()?(EMP.lista&&EMP.lista.length&&!empGere()?['Minha escala','Seus plantões e a equipe de '+esc((empMeu()||{}).empresa||'')]:['Empresa','Painel do gestor, equipe e escalas']):null;
+  return `<h2>Mais</h2>${em?`<button type="button" class="rc" style="margin-bottom:8px" data-go="empresa"><span class="ib proc">${PPL}</span><span style="flex:1"><b>${em[0]}</b><span class="muted" style="display:block">${em[1]}</span></span><span class="chev" aria-hidden="true">›</span></button>`:''}${[['sinais','Sinais vitais','Pressão, glicemia, temperatura e gráficos'],['ocorr','Diário','Recados da família e intercorrências'],['rel','Relatórios','Para a família, o médico e a internação'],['perfil','Paciente, plano e ajustes','Dados do paciente, assinatura, letra grande e tema']].map(([t,n,d])=>`<button type="button" class="rc" style="margin-bottom:8px" data-go="${t}"><span class="ib proc">${I2[t]}</span><span style="flex:1"><b>${n}</b><span class="muted" style="display:block">${d}</span></span><span class="chev" aria-hidden="true">›</span></button>`).join('')}
   <button type="button" class="rc" style="margin-bottom:8px" id="mman"><span class="ib med"><b style="font-size:16px">?</b></span><span style="flex:1"><b>Manual interativo</b><span class="muted" style="display:block">Lições guiadas dentro do próprio app</span></span><span class="chev" aria-hidden="true">›</span></button>`}
-function bindMais(){$('#mman').onclick=helpSheet}
+function bindMais(){$('#mman').onclick=helpSheet;carregaEmp()}
 
 // ---------- ler a receita por foto (no aparelho) ----------
 function freqHoras(t){t=' '+String(t||'').toLowerCase()+' ';let m,n=0;if(/se (tiver |houver |sentir )?(dor|febre|necess|precisar|crise|enjoo)|\bsos\b|em caso de/.test(t))return[];
@@ -1689,7 +1815,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 </script>
 <script src="/config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/conta.js?v=12"></script>
+<script src="/conta.js?v=13"></script>
 <script src="/instalar.js"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 </body>

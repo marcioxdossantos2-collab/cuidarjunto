@@ -23,6 +23,20 @@
     if (cv && /^[a-z0-9]{6,40}$/i.test(cv)) { localStorage.setItem('cj-convite', cv); history.replaceState(null, '', location.pathname + location.hash); }
   } catch (e) {}
   var convite = ''; try { convite = localStorage.getItem('cj-convite') || ''; } catch (e) {}
+  // convite para a equipe de uma empresa (plano Empresas): ?equipe=código
+  try {
+    var eqv = new URLSearchParams(location.search).get('equipe');
+    if (eqv && /^[a-z0-9]{6,40}$/i.test(eqv)) { localStorage.setItem('cj-equipe', eqv.toLowerCase()); history.replaceState(null, '', location.pathname + location.hash); }
+  } catch (e) {}
+  var equipe = ''; try { equipe = localStorage.getItem('cj-equipe') || ''; } catch (e) {}
+  function equipeDe(t) { var m = String(t || '').match(/[?&]equipe=([a-z0-9]{6,40})/i); return m ? m[1].toLowerCase() : ''; }
+  window.CJ_EQUIPE_DE = equipeDe;
+  async function verEquipe(cod) {
+    var v = await sb.rpc('equipe_ver_convite', { p_codigo: cod });
+    if (v.error) throw v.error;
+    var d = v.data && v.data[0];
+    return d ? { valido: d.valido, convidou: d.convidou, papel: 'equipe', empresa: d.empresa, papelEq: d.papel } : { valido: false };
+  }
   function avisarSessao(s) { window.CJ_SESSAO = s; try { window.dispatchEvent(new CustomEvent('cj-sessao', { detail: s })); } catch (e) {} }
 
   var css = '#cjc{position:fixed;inset:0;z-index:60;background:linear-gradient(160deg,#0a2342 0%,#124a6e 58%,#1b7a95 100%);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;font-family:inherit}' +
@@ -40,12 +54,12 @@
   var esc = function (v) { return String(v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   // quem nunca entrou neste aparelho chega no cadastro; quem já entrou (ou abriu #entrar) chega no login
   var jaEntrou = false; try { jaEntrou = !!localStorage.getItem('cj-ja-entrou'); } catch (e) {}
-  var modo = location.hash === '#criar' || convite || (!jaEntrou && location.hash !== '#entrar') ? 'criar' : 'entrar';
+  var modo = location.hash === '#criar' || convite || equipe || (!jaEntrou && location.hash !== '#entrar') ? 'criar' : 'entrar';
   var infoConvite = null;
   var conviteRuim = null; // link já usado, vencido ou cancelado: avisa antes de qualquer cadastro
   var box;
   function caixa() { if (!box) { box = document.createElement('div'); box.id = 'cjc'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'cjh'); document.body.appendChild(box); } return box; }
-  function esquecerConvite() { convite = ''; infoConvite = null; try { localStorage.removeItem('cj-convite'); } catch (e) {} }
+  function esquecerConvite() { convite = ''; equipe = ''; infoConvite = null; try { localStorage.removeItem('cj-convite'); localStorage.removeItem('cj-equipe'); } catch (e) {} }
   async function verConvite(cod) {
     var v = await sb.rpc('ver_convite', { p_codigo: cod });
     if (v.error) throw v.error;
@@ -80,6 +94,14 @@
     box.querySelector('[data-v]').onclick = function () { tela(); };
     f.onsubmit = async function (ev) {
       ev.preventDefault(); er.textContent = '';
+      var eqc = equipeDe(ci.value);
+      if (eqc && sb) {
+        var bq = f.querySelector('.pri'); bq.disabled = true; var ie;
+        try { ie = await verEquipe(eqc); } catch (x) { er.textContent = 'Não deu para conferir agora. Confira a internet e tente de novo.'; bq.disabled = false; return; }
+        if (!ie.valido) { esquecerConvite(); conviteRuim = ie; telaRuim(); return; }
+        equipe = eqc; infoConvite = ie; try { localStorage.setItem('cj-equipe', eqc); } catch (e) {}
+        modo = 'criar'; tela(); return;
+      }
       var cod = codigoDe(ci.value);
       if (!cod) { er.textContent = 'Confira: o código tem letras e números, sem espaços.'; return; }
       if (!sb) { er.textContent = 'Sem conexão com o servidor. Confira a internet.'; return; }
@@ -98,7 +120,7 @@
     if (conviteRuim) { telaRuim(); return; }
     var criar = modo === 'criar';
     box.innerHTML = '<form class="bx" novalidate><h2 id="cjh">' + (criar ? 'Criar conta grátis' : 'Entrar no Cuidar Junto') + '</h2>' +
-      (infoConvite ? '<p style="background:#e3f1f7;color:#0f4f69;border-radius:12px;padding:10px 12px;font-weight:600">' + esc(infoConvite.convidou) + (infoConvite.papel === 'paciente' ? ' enviou este link para você marcar os seus remédios no Cuidar Junto. ' : ' convidou você para ' + (infoConvite.papel === 'cuidador' ? 'registrar' : 'acompanhar') + ' os cuidados de ' + esc(infoConvite.paciente) + '. ') + (criar ? 'Crie sua conta para entrar.' : 'Entre com sua conta.') + '</p>' : '') +
+      (infoConvite ? '<p style="background:#e3f1f7;color:#0f4f69;border-radius:12px;padding:10px 12px;font-weight:600">' + esc(infoConvite.convidou) + (infoConvite.papel === 'equipe' ? ' convidou você para a equipe de ' + esc(infoConvite.empresa) + ' no Cuidar Junto, como ' + (infoConvite.papelEq === 'supervisor' ? 'supervisor(a)' : 'cuidador(a)') + '. ' : infoConvite.papel === 'paciente' ? ' enviou este link para você marcar os seus remédios no Cuidar Junto. ' : ' convidou você para ' + (infoConvite.papel === 'cuidador' ? 'registrar' : 'acompanhar') + ' os cuidados de ' + esc(infoConvite.paciente) + '. ') + (criar ? 'Crie sua conta para entrar.' : 'Entre com sua conta.') + '</p>' : '') +
       '<p>' + (infoConvite ? (criar ? 'Quem é convidado não paga nada.' : 'Use o e-mail e a senha da sua conta.') : criar ? '14 dias do plano Família grátis (até 3 pacientes), sem cartão. Depois, continue no plano Grátis ou assine.' : 'Use o e-mail e a senha da sua conta.') + '</p>' +
       (criar ? '<label>Seu nome<input type="text" name="nome" autocomplete="name" required></label>' : '') +
       '<label>E-mail<input type="email" name="email" autocomplete="email" required></label>' +
@@ -165,7 +187,7 @@
       var venceu = new Date(a.vence_em) < new Date();
       // quem entrou por um link (paciente, cuidador ou familiar) não recebe aviso de plano: quem cuida da assinatura é o responsável
       var soConv = false; try { var pp = (JSON.parse(localStorage.getItem('cj-papel')) || {}).p || {}, vs = Object.keys(pp).map(function (k) { return pp[k]; }); soConv = vs.length > 0 && vs.indexOf('dono') < 0; } catch (e) {}
-      if (a.convidado || convite || soConv) return;
+      if (a.convidado || convite || equipe || soConv) return;
       if (a.efetivo === null) { aviso('Sua conta está bloqueada. Fale com a gente: contato@cuidarjuntoapp.com.br', 9000); return; }
       if (a.efetivo === 'gratis') {
         var visto = 0; try { visto = Number(localStorage.getItem('cj-aviso-gratis') || 0); } catch (e) {}
@@ -212,6 +234,9 @@
     var offline = !navigator.onLine;
     var conhecido = false; try { conhecido = !!localStorage.getItem(CACHE); } catch (e) {}
     if (offline && conhecido) return; // sem internet, quem já entrou antes continua usando
+    if (equipe && !convite) {
+      try { var ve = await verEquipe(equipe); if (ve.valido) infoConvite = ve; else { esquecerConvite(); conviteRuim = ve; modo = 'entrar'; } } catch (e) {}
+    }
     if (convite) {
       try { var v = await verConvite(convite); if (v.valido) infoConvite = v; else { esquecerConvite(); conviteRuim = v; modo = 'entrar'; } } catch (e) {}
     }
@@ -236,7 +261,7 @@
     try { if (window.CJ_SYNC_FLUSH) await window.CJ_SYNC_FLUSH(); } catch (e) {}
     window.CJ_SAINDO = true;
     try { await sb.auth.signOut(); } catch (e) {}
-    try { ['cj-conta', 'cj-base', 'cj-papel', 'cuidar-junto-v4'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
+    try { ['cj-conta', 'cj-base', 'cj-papel', 'cj-equipe', 'cuidar-junto-v4'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
     try { await new Promise(function (ok) { var d = indexedDB.deleteDatabase('cj-fotos'); d.onsuccess = d.onerror = d.onblocked = ok; setTimeout(ok, 1500); }); } catch (e) {}
     location.reload();
   };
