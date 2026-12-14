@@ -375,8 +375,42 @@ function verCliente(c){const u=D.uso[c.usuario_id]||{};
   <div><dt>Último uso</dt><dd>${dth(u.ultima_atividade||c.ultimo_acesso)}</dd></div><div><dt>Total pago</dt><dd>${brl(c.total_pago)}</dd></div></dl>
   <h3>Pagamentos</h3>${pg.length?pg.slice(0,8).map(x=>`<div class="li"><div><b>${brl(x.valor)}</b><small>${esc(FM[x.forma]||x.forma||'')} · vence ${dt(x.vencimento)}</small></div><span class="pill s-${esc(x.status)}">${esc(PG[x.status]||x.status)}</span></div>`).join(''):'<p class="empty">Nenhum pagamento.</p>'}
   <h3>E-mails enviados</h3>${em.length?em.slice(0,8).map(x=>`<div class="li"><div><b>${esc(x.assunto)}</b><small>${dth(x.criado_em)} · ${esc(tipoNome(x.tipo))}</small></div><span class="pill s-${esc(x.status)}">${x.status==='erro'?'Erro':'Enviado'}</span></div>`).join(''):'<p class="empty">Nenhum e-mail enviado pelo painel.</p>'}
-  <div class="bt"><button type="button" class="btn" data-x>Fechar</button><button type="button" class="btn" id="vcd">+ Dias</button><button type="button" class="btn p" id="vce">Escrever e-mail</button></div>`);
-  $('#vce').onclick=()=>{$('#dl').close();compor(c)};$('#vcd').onclick=()=>acao('dias',c);
+  <div class="bt"><button type="button" class="btn" data-x>Fechar</button><button type="button" class="btn" id="vcd">+ Dias</button><button type="button" class="btn" id="vcb">Cobrar como empresa</button><button type="button" class="btn p" id="vce">Escrever e-mail</button></div>`);
+  $('#vce').onclick=()=>{$('#dl').close();compor(c)};$('#vcd').onclick=()=>acao('dias',c);$('#vcb').onclick=()=>cobrarEmpresa(c);
+}
+// Cria no Asaas a assinatura mensal da empresa, ligada a esta conta. O pagamento renova o plano Empresas sozinho.
+function cobrarEmpresa(c){const u=D.uso[c.usuario_id]||{},pe=D.pl.find(p=>p.codigo==='empresas')||{};
+  const preco=Number(pe.preco_por_paciente)||9.9,amanha=iso(Date.now()+864e5);
+  dlg(`<h3>Cobrar como empresa</h3><p class="sub">${esc(nomeDe(c))} · ${esc(c.email)}</p>
+  <p>Cria no Asaas uma cobrança mensal do plano Empresas ligada a esta conta. Quando a empresa paga, o plano renova sozinho. Se não pagar, a conta volta ao Grátis 7 dias depois do vencimento. O Asaas manda o boleto ou Pix para o e-mail de cobrança.</p>
+  <label class="f">Nome da empresa<input type="text" id="ceN" maxlength="100" value="${esc(c.nome||'')}"></label>
+  <label class="f">CNPJ (ou CPF)<input type="text" id="ceD" inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00"></label>
+  <label class="f">E-mail de cobrança<input type="email" id="ceE" value="${esc(c.email||'')}"></label>
+  <div class="two"><label class="f">Pacientes<input type="number" id="ceP" min="1" max="5000" value="${Math.max(20,u.pacientes_dono||0)}"></label>
+  <label class="f">Preço por paciente (R$)<input type="number" id="ceR" step="0.01" min="0.01" value="${preco.toFixed(2)}"></label></div>
+  <div class="two"><label class="f">Forma de pagamento<select id="ceF"><option value="qualquer">A empresa escolhe (boleto ou Pix)</option><option value="boleto">Boleto</option><option value="pix">Pix</option></select></label>
+  <label class="f">Primeiro vencimento<input type="date" id="ceV" min="${iso()}" value="${amanha}"></label></div>
+  <p><b>Total por mês: <span id="ceT"></span></b></p>
+  <p class="msg er" id="cer"></p><div class="bt"><button type="button" class="btn" data-x>Cancelar</button><button type="button" class="btn p" id="ceOk">Conferir</button></div>`);
+  const dados=()=>({alvo:c.usuario_id,empresa:$('#ceN').value.trim(),cpfCnpj:$('#ceD').value,email:$('#ceE').value.trim(),pacientes:+$('#ceP').value,preco:+$('#ceR').value,forma:$('#ceF').value,vencimento:$('#ceV').value});
+  const tot=()=>{$('#ceT').textContent=brl((+$('#ceP').value||0)*(+$('#ceR').value||0))};tot();$('#ceP').oninput=tot;$('#ceR').oninput=tot;
+  $('#ceOk').onclick=async()=>{const d=dados(),er=$('#cer');er.textContent='';
+    try{await fn('empresa_cobranca',Object.assign({simular:true},d))}catch(e){er.textContent=e.message;return}
+    const FMx={qualquer:'boleto ou Pix',boleto:'boleto',pix:'Pix'};
+    dlg(`<h3>Criar a cobrança no Asaas?</h3><dl class="det two"><div><dt>Empresa</dt><dd>${esc(d.empresa)}</dd></div><div><dt>CNPJ/CPF</dt><dd>${esc(d.cpfCnpj)}</dd></div>
+    <div><dt>Cobrança para</dt><dd>${esc(d.email)}</dd></div><div><dt>Valor por mês</dt><dd>${brl(d.pacientes*d.preco)} (${d.pacientes} × ${brl(d.preco)})</dd></div>
+    <div><dt>Forma</dt><dd>${esc(FMx[d.forma])}</dd></div><div><dt>Primeiro vencimento</dt><dd>${dt(d.vencimento+'T12:00')}</dd></div></dl>
+    <p>A conta passa para o plano Empresas e o Asaas envia a primeira cobrança para ${esc(d.email)}. O acesso Empresas começa quando o pagamento entrar (ou use + Dias para liberar antes).</p>
+    <p class="msg er" id="cer2"></p><div class="bt"><button type="button" class="btn" id="ceVolta">Voltar</button><button type="button" class="btn p" id="ceCria">Criar no Asaas</button></div>`);
+    $('#ceVolta').onclick=()=>cobrarEmpresa(c);
+    $('#ceCria').onclick=async()=>{const b=$('#ceCria');b.disabled=true;b.textContent='Criando…';let r;
+      try{r=await fn('empresa_cobranca',d)}catch(e){$('#cer2').textContent='Não deu certo: '+e.message;b.disabled=false;b.textContent='Criar no Asaas';return}
+      dlg(`<h3>Cobrança criada</h3><p>${esc(d.empresa)} vai receber a cobrança de ${brl(r.valor)} por mês no e-mail ${esc(d.email)}. Quando pagar, o plano Empresas renova sozinho.</p>
+      ${r.link?`<label class="f">Link da primeira cobrança<input type="text" id="ceL" readonly value="${esc(r.link)}"></label>`:'<p>O link da primeira cobrança aparece no Asaas.</p>'}
+      <div class="bt"><button type="button" class="btn" data-x>Fechar</button>${r.link?'<button type="button" class="btn p" id="ceC">Copiar link</button>':''}</div>`);
+      const cc=$('#ceC');if(cc)cc.onclick=()=>{navigator.clipboard.writeText(r.link).then(()=>toast('Link copiado'),()=>{$('#ceL').select()})};
+      toast('Cobrança criada no Asaas');carregar()};
+  };
 }
 function acao(a,c){
   if(a==='email'){compor(c);return}

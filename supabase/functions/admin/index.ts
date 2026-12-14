@@ -150,7 +150,8 @@ async function rotina(simular: boolean) {
       if (cfg.teste_fim && venc <= hoje && venc >= somaDias(hoje, -3) && !ja(a.usuario_id, 'teste_fim', venc))
         fila.push({ u: a.usuario_id, tipo: 'teste_fim', ref: venc, dados: { vencimento: venc, ...precos } });
     }
-    if (cfg.atraso && a.status === 'atrasada' && venc && !ja(a.usuario_id, 'atraso', venc))
+    // Empresas: o próprio Asaas avisa a empresa com o link do boleto/Pix, então o painel não manda este e-mail
+    if (cfg.atraso && a.status === 'atrasada' && a.plano !== 'empresas' && venc && !ja(a.usuario_id, 'atraso', venc))
       fila.push({ u: a.usuario_id, tipo: 'atraso', ref: venc, dados: { vencimento: venc, plano: a.plano === 'profissional' ? 'Profissional' : 'Família', link: 'https://cuidarjuntoapp.com.br/#planos', valor: a.plano === 'profissional' ? 49.9 : precos.precoMensal } });
   }
   const res: unknown[] = [];
@@ -163,6 +164,59 @@ async function rotina(simular: boolean) {
   }
   if (!simular) await db('eventos_sistema', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ tipo: 'rotina_emails', detalhe: res.length + ' e-mail(s)' }) });
   return { hora, total: res.length, itens: res };
+}
+
+// ---------- cobrança do plano Empresas no Asaas ----------
+// Cria o cliente e a assinatura mensal no Asaas ligados à conta. O aviso de pagamento (asaas-webhook)
+// acha a assinatura pelo id e renova o acesso; sem pagamento, a conta volta ao Grátis sozinha.
+const ASAAS_KEY = Deno.env.get('ASAAS_API_KEY') || '';
+const ASAAS_URL = Deno.env.get('ASAAS_BASE_URL') || 'https://api.asaas.com/v3';
+async function asaas(path: string, opt: RequestInit = {}) {
+  if (!ASAAS_KEY) throw new Error('Chave do Asaas não configurada no servidor');
+  const r = await fetch(ASAAS_URL + path, { ...opt, headers: { access_token: ASAAS_KEY, 'Content-Type': 'application/json', 'User-Agent': 'CuidarJunto', ...(opt.headers || {}) } });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error('Asaas: ' + (j?.errors?.[0]?.description || ('erro ' + r.status)));
+  return j;
+}
+const hojeBR = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
+export async function empresaCobranca(b: Record<string, unknown>, simular: boolean) {
+  const alvo = String(b.alvo || '');
+  if (!/^[0-9a-f-]{36}$/.test(alvo)) throw new Error('Cliente inválido');
+  const nome = String(b.empresa || '').trim().slice(0, 100);
+  if (nome.length < 2) throw new Error('Informe o nome da empresa');
+  const doc = String(b.cpfCnpj || '').replace(/\D/g, '');
+  if (doc.length !== 14 && doc.length !== 11) throw new Error('Informe o CNPJ (14 números) ou CPF (11 números)');
+  const email = String(b.email || '').trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('E-mail de cobrança inválido');
+  const pacientes = Math.floor(Number(b.pacientes));
+  if (!(pacientes >= 1 && pacientes <= 5000)) throw new Error('Informe quantos pacientes');
+  const preco = Math.round(Number(b.preco) * 100) / 100;
+  if (!(preco > 0 && preco <= 1000)) throw new Error('Informe o preço por paciente');
+  const valor = Math.round(pacientes * preco * 100) / 100;
+  if (valor < 5) throw new Error('O Asaas só aceita cobranças a partir de R$ 5,00');
+  const forma = ({ boleto: 'BOLETO', pix: 'PIX', qualquer: 'UNDEFINED' } as Record<string, string>)[String(b.forma || 'qualquer')];
+  if (!forma) throw new Error('Forma de pagamento inválida');
+  const venc = String(b.vencimento || '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(venc) || venc < hojeBR()) throw new Error('O primeiro vencimento precisa ser hoje ou depois');
+  const a = (await dbj('assinaturas?usuario_id=eq.' + alvo + '&select=id,plano,status,asaas_subscription_id'))?.[0];
+  if (!a) throw new Error('Este cliente não tem assinatura no sistema');
+  if (a.asaas_subscription_id && (a.status === 'ativa' || a.status === 'atrasada'))
+    throw new Error('Este cliente já tem uma assinatura no Asaas. Cancele a antiga no Asaas antes de criar outra.');
+  const descricao = 'Cuidar Junto - plano Empresas (' + pacientes + ' pacientes x R$ ' + preco.toFixed(2).replace('.', ',') + ')';
+  const cliente = { name: nome, email, cpfCnpj: doc, externalReference: alvo, notificationDisabled: false };
+  const assinatura = { billingType: forma, value: valor, nextDueDate: venc, cycle: 'MONTHLY', description: descricao, externalReference: alvo };
+  if (simular) return { simulado: true, valor, cliente, assinatura, antiga: a.asaas_subscription_id || null };
+  if (a.asaas_subscription_id) {
+    const v = await asaas('/subscriptions/' + a.asaas_subscription_id).catch(() => null);
+    if (v && !v.deleted && v.status === 'ACTIVE') throw new Error('A assinatura antiga deste cliente ainda está ativa no Asaas. Cancele-a lá antes de criar a da empresa.');
+  }
+  const c = await asaas('/customers', { method: 'POST', body: JSON.stringify(cliente) });
+  const s = await asaas('/subscriptions', { method: 'POST', body: JSON.stringify({ ...assinatura, customer: c.id }) });
+  await dbj('assinaturas?id=eq.' + a.id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ asaas_customer_id: c.id, asaas_subscription_id: s.id, plano: 'empresas', ciclo: 'mensal' }) });
+  let link = '';
+  try { const p = await asaas('/subscriptions/' + s.id + '/payments?limit=1'); link = p?.data?.[0]?.invoiceUrl || ''; } catch { /* o link aparece no Asaas */ }
+  await db('eventos_sistema', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ tipo: 'empresa_cobranca', detalhe: nome + ': ' + pacientes + ' pacientes, R$ ' + valor.toFixed(2) + '/mês' }) }).catch(() => null);
+  return { ok: true, valor, link, assinatura_asaas: s.id };
 }
 
 // ---------- entrada ----------
@@ -205,6 +259,7 @@ Deno.serve(async (req) => {
       }
       case 'rotina': return resp(await rotina(!!b.simular));
       case 'diagnostico': return resp(await diagnostico());
+      case 'empresa_cobranca': return resp(await empresaCobranca(b, !!b.simular));
       default: return resp({ erro: 'Ação desconhecida' }, 400);
     }
   } catch (e) {
