@@ -372,7 +372,7 @@ nav.top .links .btn{min-height:44px;padding:0 18px;opacity:1}
 .plan li{display:flex;gap:9px}
 .plan li::before{content:"✓";color:var(--ok);font-weight:800;flex:none}
 .plan .btn{width:100%}
-.plan .buy2{background:none;border:0;padding:10px 0 0;font:inherit;font-size:14px;font-weight:700;color:var(--mut);text-decoration:underline;cursor:pointer}
+.plan .pnota{margin:10px 0 0;font-size:13px;line-height:1.45;color:var(--mut)}.plan .buy2{background:none;border:0;padding:10px 0 0;font:inherit;font-size:14px;font-weight:700;color:var(--mut);text-decoration:underline;cursor:pointer}
 .note{font-size:13px;color:var(--mut);margin-top:18px}
 @media(max-width:1060px){.plans{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.plans{grid-template-columns:minmax(0,1fr)}}
@@ -409,7 +409,7 @@ nav.top .links .btn{min-height:44px;padding:0 18px;opacity:1}
         <li><span>2</span><div>Equipe com papéis e passagem de plantão registrada.</div></li>
         <li><span>3</span><div>Relatório diário para cada família, com a sua marca.</div></li>
       </ul>
-      <a class="btn pri" href="#lista" data-biz>Agendar uma demonstração</a>
+      <a class="btn pri" href="mailto:contato@cuidarjuntoapp.com.br?subject=Demonstra%C3%A7%C3%A3o%20do%20plano%20Empresas">Agendar uma demonstração</a>
     </div>
     <div class="dash" aria-label="Exemplo de painel do plano Empresas">
       <div style="font-weight:800;margin-bottom:6px">Hoje · 4 pacientes <span style="opacity:.7;font-weight:600;font-size:13px">(exemplo)</span></div>
@@ -572,7 +572,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
   <div class="costeps" aria-hidden="true"><span></span><span></span><span></span></div><p id="costep"></p>
   <div class="cobd" id="cobd"></div>
 </div></div>
-<footer><div class="wrap"><span>© 2026 Cuidar Junto · O app organiza o cuidado e não substitui a orientação da equipe de saúde.</span><span><a href="/privacidade.html" style="color:inherit">Política de privacidade</a> · <a href="/termos.html" style="color:inherit">Termos de uso</a> · <a href="https://app.cuidarjuntoapp.com.br" style="color:inherit">Entrar no app</a> · <a href="mailto:contato@cuidarjuntoapp.com.br" style="color:inherit">contato@cuidarjuntoapp.com.br</a></span></div></footer>
+<footer><div class="wrap"><span>© 2026 Cuidar Junto · O app organiza o cuidado e não substitui a orientação da equipe de saúde.</span><span><a href="/privacidade.html" style="color:inherit">Política de privacidade</a> · <a href="/termos.html" style="color:inherit">Termos de uso</a> · <a href="https://app.cuidarjuntoapp.com.br/#entrar" style="color:inherit">Entrar no app</a> · <a href="mailto:contato@cuidarjuntoapp.com.br" style="color:inherit">contato@cuidarjuntoapp.com.br</a></span></div></footer>
 <div class="fix" id="fix"><div class="wrap"><a class="logo" href="#" aria-label="Cuidar Junto, voltar ao topo"><span id="fixlg"></span>Cuidar Junto</a><a class="btn pri" href="#planos">Testar 14 dias grátis</a></div></div>
 <script>
 (function(){
@@ -608,8 +608,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 {
 const P=[
  {n:'Grátis',f:'Para começar com um paciente',m:0,a:0,items:['1 paciente e 2 pessoas','Agenda, checagem e estoque','Ficha de emergência','Relatório em texto','Sem prazo para acabar'],cta:'Começar grátis'},
- {n:'Família',f:'Para a família toda acompanhar junto',m:19.90,a:149.90,star:1,items:['Até 3 pacientes e 10 pessoas','Família em tempo real','Alarme na hora do remédio','Relatórios em PDF','Histórico completo e fotos','Passagem de plantão'],cta:'Testar 14 dias grátis'},
- {n:'Profissional',f:'Para cuidadores com vários pacientes',m:49.90,a:379.90,items:['Até 10 pacientes e 20 pessoas','Tudo do plano Família','Visão de todos os pacientes','PDF com o nome do seu serviço'],cta:'Testar 14 dias grátis'},
+ {n:'Família',f:'Para a família toda acompanhar junto',m:19.90,a:149.90,star:1,items:['Até 3 pacientes e 10 pessoas','Família em tempo real','Alarme na hora do remédio','Relatórios em PDF','Histórico completo e fotos','Passagem de plantão'],cta:'Testar 14 dias grátis',buy:'ou assine já com preço de lançamento (1ª cobrança só depois de 14 dias)'},
+ {n:'Profissional',f:'Para cuidadores com vários pacientes',m:49.90,a:379.90,items:['Até 10 pacientes e 20 pessoas','Tudo do plano Família','Visão de todos os pacientes','PDF com o nome do seu serviço'],cta:'Testar grátis com até 3 pacientes',buy:'ou assine já o Profissional, com 10 pacientes (1ª cobrança só depois de 14 dias)',nota:'O teste grátis é no plano Família, com até 3 pacientes. Para usar 10 pacientes desde o início, assine o Profissional: você só paga depois de 14 dias.'},
  {n:'Empresas',f:'Home care e casas de repouso',pp:9.90,items:['A partir de 20 pacientes','Equipe com papéis e escalas','Painel do gestor','Contrato e nota fiscal'],cta:'Falar com a equipe',biz:1}];
 const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 let bill='a';
@@ -617,9 +617,9 @@ const el=document.getElementById('plans');
 function draw(){el.innerHTML=P.map(p=>{let price,per;
   if(p.pp){price=`${brl(p.pp)}<small> /paciente</small>`;per='por mês, sob contrato'}
   else if(!p.m){price=`${brl(0)}`;per='para sempre'}
-  else if(bill==='a'){price=`${brl(p.a/12)}<small> /mês</small>`;per=`${brl(p.a)} cobrados por ano`}
+  else if(bill==='a'){price=`${brl(p.a)}<small> /ano</small>`;per=`equivale a ${brl(p.a/12)} por mês`}
   else{price=`${brl(p.m)}<small> /mês</small>`;per='cobrado todo mês'}
-  return `<article class="plan ${p.star?'star':''}">${p.star?'<span class="tag">Mais escolhido</span>':''}<h3>${p.n}</h3><p class="for">${p.f}</p><div class="price">${price}</div><div class="per">${per}</div><ul>${p.items.map(i=>`<li>${i}</li>`).join('')}</ul>${p.m?`<a class="btn ${p.star?'pri':'out'}" href="https://app.cuidarjuntoapp.com.br/#criar">${p.cta}</a><button type="button" class="buy2" data-buy="${p.n}">ou assine já com Pix, cartão ou boleto</button>`:`<a class="btn ${p.star?'pri':'out'}" href="${p.biz?'#lista':'https://app.cuidarjuntoapp.com.br/#criar'}" ${p.biz?'data-biz':''}>${p.cta}</a>`}</article>`}).join('');
+  return `<article class="plan ${p.star?'star':''}">${p.star?'<span class="tag">Mais escolhido</span>':''}<h3>${p.n}</h3><p class="for">${p.f}</p><div class="price">${price}</div><div class="per">${per}</div><ul>${p.items.map(i=>`<li>${i}</li>`).join('')}</ul>${p.m?`<a class="btn ${p.star?'pri':'out'}" href="https://app.cuidarjuntoapp.com.br/#criar">${p.cta}</a><button type="button" class="buy2" data-buy="${p.n}">${p.buy}</button>${p.nota?`<p class="pnota">${p.nota}</p>`:''}`:`<a class="btn ${p.star?'pri':'out'}" href="${p.biz?'mailto:contato@cuidarjuntoapp.com.br?subject=Demonstra%C3%A7%C3%A3o%20do%20plano%20Empresas':'https://app.cuidarjuntoapp.com.br/#criar'}">${p.cta}</a>`}</article>`}).join('');
   bindBiz();bindBuy()}
 document.querySelectorAll('[data-b]').forEach(b=>b.addEventListener('click',()=>{bill=b.dataset.b;document.querySelectorAll('[data-b]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()}));
 function bindBiz(){document.querySelectorAll('[data-biz]').forEach(a=>a.onclick=()=>{const s=document.querySelector('#wl select');if(s)s.selectedIndex=2})}

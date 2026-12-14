@@ -38,7 +38,9 @@
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   var esc = function (v) { return String(v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var modo = location.hash === '#criar' || convite ? 'criar' : 'entrar';
+  // quem nunca entrou neste aparelho chega no cadastro; quem já entrou (ou abriu #entrar) chega no login
+  var jaEntrou = false; try { jaEntrou = !!localStorage.getItem('cj-ja-entrou'); } catch (e) {}
+  var modo = location.hash === '#criar' || convite || (!jaEntrou && location.hash !== '#entrar') ? 'criar' : 'entrar';
   var infoConvite = null;
   var conviteRuim = null; // link já usado, vencido ou cancelado: avisa antes de qualquer cadastro
   var box;
@@ -97,7 +99,7 @@
     var criar = modo === 'criar';
     box.innerHTML = '<form class="bx" novalidate><h2 id="cjh">' + (criar ? 'Criar conta grátis' : 'Entrar no Cuidar Junto') + '</h2>' +
       (infoConvite ? '<p style="background:#e3f1f7;color:#0f4f69;border-radius:12px;padding:10px 12px;font-weight:600">' + esc(infoConvite.convidou) + (infoConvite.papel === 'paciente' ? ' enviou este link para você marcar os seus remédios no Cuidar Junto. ' : ' convidou você para ' + (infoConvite.papel === 'cuidador' ? 'registrar' : 'acompanhar') + ' os cuidados de ' + esc(infoConvite.paciente) + '. ') + (criar ? 'Crie sua conta para entrar.' : 'Entre com sua conta.') + '</p>' : '') +
-      '<p>' + (infoConvite ? (criar ? 'Quem é convidado não paga nada.' : 'Use o e-mail e a senha da sua conta.') : criar ? '14 dias do plano Família grátis, sem cartão. Depois, continue no plano Grátis ou assine.' : 'Use o e-mail e a senha da sua conta.') + '</p>' +
+      '<p>' + (infoConvite ? (criar ? 'Quem é convidado não paga nada.' : 'Use o e-mail e a senha da sua conta.') : criar ? '14 dias do plano Família grátis (até 3 pacientes), sem cartão. Depois, continue no plano Grátis ou assine.' : 'Use o e-mail e a senha da sua conta.') + '</p>' +
       (criar ? '<label>Seu nome<input type="text" name="nome" autocomplete="name" required></label>' : '') +
       '<label>E-mail<input type="email" name="email" autocomplete="email" required></label>' +
       '<label>Senha<input type="password" name="senha" autocomplete="' + (criar ? 'new-password' : 'current-password') + '" required' + (criar ? ' placeholder="Mínimo de 8 caracteres"' : '') + '></label>' +
@@ -135,7 +137,7 @@
         if (r.error) throw r.error;
         if (!r.data.session) { er.style.color = '#0f8a5f'; er.textContent = 'Enviamos um link para o seu e-mail. Confirme e depois entre.'; bt.disabled = false; return; }
         if (criar) await sb.from('consentimentos').insert(['termos', 'privacidade', 'dados_saude'].map(function (t) { return { usuario_id: r.data.session.user.id, tipo: t, versao: TERMOS }; }));
-        if (location.hash === '#criar') history.replaceState(null, '', location.pathname);
+        if (location.hash === '#criar' || location.hash === '#entrar') history.replaceState(null, '', location.pathname);
         box.remove(); box = null; situacao(r.data.session); avisarSessao(r.data.session);
       } catch (x) {
         var m = String((x && x.message) || x);
@@ -156,7 +158,7 @@
     try {
       var r = await sb.rpc('minha_situacao');
       var a = r.data && r.data[0]; if (!a) return;
-      try { localStorage.setItem(CACHE, JSON.stringify(a)); } catch (e) {}
+      try { localStorage.setItem(CACHE, JSON.stringify(a)); localStorage.setItem('cj-ja-entrou', '1'); } catch (e) {}
       window.CJ_CONTA = a;
       var nomes = { gratis: 'Grátis', familia: 'Família', profissional: 'Profissional', empresas: 'Empresas' };
       var dt = new Date(a.vence_em).toLocaleDateString('pt-BR');

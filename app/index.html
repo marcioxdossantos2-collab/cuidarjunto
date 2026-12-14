@@ -485,6 +485,10 @@ function mig(p){if(p.demo===undefined)p.demo=!/^[0-9a-f-]{36}$/i.test(p.id)&&['M
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.patients)S=seed();
 S.patients.forEach(mig);S.help??={};S.trial??=dkey();
+// exemplo sempre em dia: o que já passou da hora fica marcado (fica só 1 atraso, para mostrar como aparece)
+function demoEmDia(){try{const today=dkey(),now=hm();let deixou=false;for(const p of S.patients){if(!p.demo)continue;const c=p.checks[today]??={};const by=p.family[0]?.name||'Ana';for(const it of agenda(p)){if(it.t>=now||c[it.k])continue;if(!deixou){deixou=true;continue}c[it.k]={status:'feito',at:it.t,by,src:p.mode==='hospital'?'equipe':'vi',note:''}}}}catch(e){}}
+demoEmDia();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.patients.some(p=>p.demo)){demoEmDia();try{saveLocal()}catch(e){}}});
 let semEspaco=0;const saveLocal=()=>{if(window.CJ_SAINDO)return;try{localStorage.setItem(KEY,FT.ok?DJ(S):JSON.stringify(S))}catch(e){if(Date.now()-semEspaco>6e5){semEspaco=Date.now();setTimeout(()=>toast(NV&&NV.me?'Este aparelho está sem espaço para guardar os registros. Eles continuam indo para a sua conta enquanto houver internet.':'Este aparelho está sem espaço para guardar os registros.'),100)}}};
 const save=()=>{saveLocal();nvAgendar()};
 const P=()=>S.patients.find(p=>p.id===S.cur)||S.patients[0];
