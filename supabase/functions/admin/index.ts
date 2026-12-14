@@ -178,8 +178,7 @@ async function asaas(path: string, opt: RequestInit = {}) {
   if (!r.ok) throw new Error('Asaas: ' + (j?.errors?.[0]?.description || ('erro ' + r.status)));
   return j;
 }
-const hojeBR = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
-export async function empresaCobranca(b: Record<string, unknown>, simular: boolean) {
+async function empresaCobranca(b: Record<string, unknown>, simular: boolean) {
   const alvo = String(b.alvo || '');
   if (!/^[0-9a-f-]{36}$/.test(alvo)) throw new Error('Cliente inválido');
   const nome = String(b.empresa || '').trim().slice(0, 100);
