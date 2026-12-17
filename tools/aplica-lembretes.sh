@@ -38,7 +38,12 @@ fs.writeFileSync(f,"VAPID_PUBLICA="+pub+"\nVAPID_PRIVADA="+pri+"\nPGPASSWORD="+p
 PUB=$(docker run --rm -v $O:/o:ro $IMG sh -c 'sed -n "s/^VAPID_PUBLICA=//p" /o/push.env')
 case "$PUB" in B*) echo "chave publica ok (${#PUB} caracteres)";; *) echo "CHAVE PUBLICA INVALIDA"; exit 1;; esac
 # senha do cj_lembretes: vai do arquivo direto para o banco, sem aparecer no log
-docker run --rm -v $O:/o:ro $IMG sh -c 'sed -n "s/^PGPASSWORD=//p" /o/push.env' | { read -r PW; printf "alter role cj_lembretes password '%s';\n" "$PW"; } | q > /dev/null && echo "senha do cj_lembretes posta"
+# so o resumo SCRAM da senha vai ao banco (nem a senha aparece em log do Postgres)
+docker run --rm -v $O:/o:ro $IMG node -e '
+const fs=require("fs"),c=require("crypto"),pw=/^PGPASSWORD=(.*)$/m.exec(fs.readFileSync("/o/push.env","utf8"))[1];
+const salt=c.randomBytes(16),it=4096,sp=c.pbkdf2Sync(pw,salt,it,32,"sha256"),h=(k,m)=>c.createHmac("sha256",k).update(m).digest();
+const sk=c.createHash("sha256").update(h(sp,"Client Key")).digest(),sv=h(sp,"Server Key");
+console.log("alter role cj_lembretes password \x27SCRAM-SHA-256$"+it+":"+salt.toString("base64")+"$"+sk.toString("base64")+":"+sv.toString("base64")+"\x27;")' | q > /dev/null && echo "senha do cj_lembretes posta"
 printf "insert into public.push_config (k, v) values ('vapid_publica', '%s') on conflict (k) do update set v = excluded.v;\n" "$PUB" | q > /dev/null && echo "chave publica no banco"
 
 echo "######## SERVICO"
