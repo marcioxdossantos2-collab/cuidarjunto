@@ -1,5 +1,5 @@
 // Cuidar Junto: guarda o app no aparelho para abrir mesmo sem internet.
-const V = 'cj-v14';
+const V = 'cj-v15';
 const BASE = ['/', '/index.html', '/conta.js', '/conta.js?v=13', '/instalar.js', '/manifest.json', '/icon.svg', '/icon-192.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(BASE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== V).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -16,3 +16,9 @@ self.addEventListener('fetch', (e) => {
 });
 // tocar na notificação abre (ou traz para a frente) o app
 self.addEventListener('notificationclick', (e) => { e.notification.close(); e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cs) => { for (const c of cs) if ('focus' in c) return c.focus(); return self.clients.openWindow('/'); })); });
+// aviso que chega do servidor mesmo com o app fechado (lembrete do remédio, dose sem marcar)
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Cuidar Junto', { body: d.body || '', tag: d.tag || 'cj', renotify: true, requireInteraction: !!d.fixo, icon: '/icon-192.png', badge: '/icon-192.png', data: { url: '/' } }));
+});

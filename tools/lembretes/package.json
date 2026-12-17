@@ -1,0 +1,10 @@
+{
+  "name": "cuidarjunto-lembretes",
+  "private": true,
+  "type": "module",
+  "description": "Manda os lembretes do remédio do Cuidar Junto com o app fechado (Web Push).",
+  "dependencies": {
+    "pg": "8.23.1",
+    "web-push": "4.0.0"
+  }
+}
