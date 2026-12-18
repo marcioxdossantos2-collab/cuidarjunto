@@ -1,13 +1,18 @@
 // Cuidar Junto: manda os lembretes do remédio para o celular, mesmo com o app fechado.
 // Roda no servidor (container cuidarjunto-lembretes), olha a cada minuto:
-//   paciente  -> "Hora do remédio" nos primeiros 15 minutos de cada dose ainda não marcada;
+//   paciente  -> aviso 15 minutos antes de cada dose, "Hora do remédio" na hora e, se a dose
+//                não for marcada, repete a cada 10 minutos (por até 3 horas) até marcar;
 //   família   -> aviso quando a dose passa 30 minutos sem ser marcada (até 45 minutos).
+// O som é o som de notificação do próprio celular.
 // Lê só pelas funções push_envio_* do banco (tools/lembretes.sql), com o usuário cj_lembretes.
 // Variáveis: PGHOST PGPORT PGUSER PGPASSWORD PGDATABASE VAPID_PUBLICA VAPID_PRIVADA [VAPID_CONTATO] [FUSO]
 import { pathToFileURL } from 'node:url';
 
 export const FUSO = process.env.FUSO || 'America/Sao_Paulo';
-const JANELA = { lembrete: [0, 15], atraso: [30, 45] };
+// ANTES: minutos de antecedência; INTERVALO: entre as repetições; REPETE_ATE: as repetições param 3 horas depois do horário
+export const ANTES = 15, INTERVALO = 10, REPETE_ATE = 180;
+// minutos depois do horário da dose (negativo = antes) em que cada tipo pode ser mandado
+const JANELA = { lembrete: [-ANTES, REPETE_ATE], atraso: [30, 45] };
 
 // data (AAAA-MM-DD), minutos do dia e diferença para UTC no fuso do Brasil
 export function relogio(agora = new Date(), fuso = FUSO) {
@@ -23,8 +28,10 @@ const primeiro = (n) => String(n || '').trim().split(/\s+/)[0] || 'O paciente';
 // Quais avisos estão na hora. alvos = linhas de push_envio_alvos(). Não acessa rede nem banco.
 export function devidos(alvos, agora = new Date(), fuso = FUSO) {
   const { dk: hoje, min, off } = relogio(agora, fuso), out = [];
-  // perto da meia-noite, a dose das 23:50 ainda é do dia anterior
-  const dias = [[hoje, 0]].concat(min < 60 ? [[relogio(new Date(agora.getTime() - 864e5), fuso).dk, 1440]] : []);
+  // perto da meia-noite, a dose das 23:50 ainda é do dia anterior; e às 23:50 já avisa a dose das 00:05 de amanhã
+  const dias = [[hoje, 0]]
+    .concat(min < REPETE_ATE ? [[relogio(new Date(agora.getTime() - 864e5), fuso).dk, 1440]] : [])
+    .concat(min >= 1440 - ANTES ? [[relogio(new Date(agora.getTime() + 864e5), fuso).dk, -1440]] : []);
   for (const a of alvos) {
     const d = a.dados || {};
     if (d.demo || d.alta || (a.tipo === 'lembrete' && d.pacF && d.pacF.tomar === 'off')) continue;
@@ -42,21 +49,35 @@ export function devidos(alvos, agora = new Date(), fuso = FUSO) {
           if (m.desde && Number(m.desde) > quando) continue; // remédio cadastrado depois do horário
           if (ch[`m:${m.id}:${t}`]) continue; // já marcado (tomou, não tomou ou outro)
           const k = dk + '|' + t;
-          if (!porHora.has(k)) porHora.set(k, []);
-          porHora.get(k).push(`${m.name || 'Remédio'}${m.dose ? ' ' + m.dose : ''}`);
+          if (!porHora.has(k)) porHora.set(k, { passou, lista: [] });
+          porHora.get(k).lista.push(`${m.name || 'Remédio'}${m.dose ? ' ' + m.dose : ''}`);
         }
       }
     }
     const nome = primeiro(d.name || a.nome);
-    for (const [k, lista] of porHora) {
+    for (const [k, { passou, lista }] of porHora) {
       const t = k.slice(11), txt = lista.join(', ');
-      out.push({
-        inscricao_id: a.inscricao_id, chave: `${k}|${a.tipo}`,
-        sub: { endpoint: a.endpoint, keys: { p256dh: a.p256dh, auth: a.auth } },
-        msg: a.tipo === 'lembrete'
-          ? { title: 'Hora do remédio', body: `${t} · ${txt}. Abra o app e toque em Tomei.`, tag: 'dose', fixo: true }
-          : { title: `${nome} ainda não marcou o remédio`, body: `Dose das ${t}: ${txt}. Já passaram 30 minutos.`, tag: 'atraso' },
-      });
+      const sub = { endpoint: a.endpoint, keys: { p256dh: a.p256dh, auth: a.auth } };
+      if (a.tipo !== 'lembrete') {
+        out.push({ inscricao_id: a.inscricao_id, chave: `${k}|atraso`, sub, ttl: 1800,
+          msg: { title: `${nome} ainda não marcou o remédio`, body: `Dose das ${t}: ${txt}. Já passaram 30 minutos.`, tag: 'atraso' } });
+        continue;
+      }
+      // cada dose tem a sua notificação: a repetição troca a anterior e toca de novo
+      const tag = `dose-${t}`;
+      if (passou < 0) {
+        if (passou >= -5) continue; // menos de 5 minutos antes: espera o aviso da hora
+        const falta = -passou;
+        out.push({ inscricao_id: a.inscricao_id, chave: `${k}|antes`, sub, ttl: 600,
+          msg: { title: `Remédio daqui a ${falta} minutos`, body: `${t} · ${txt}. Deixe o remédio por perto.`, tag } });
+      } else if (passou < INTERVALO) {
+        out.push({ inscricao_id: a.inscricao_id, chave: `${k}|lembrete`, sub, ttl: 900,
+          msg: { title: 'Hora do remédio', body: `${t} · ${txt}. Abra o app e toque em Tomei.`, tag, fixo: true } });
+      } else {
+        const vez = Math.floor(passou / INTERVALO);
+        out.push({ inscricao_id: a.inscricao_id, chave: `${k}|rep${vez}`, sub, ttl: 540,
+          msg: { title: 'Você ainda não marcou o remédio', body: `Dose das ${t} · ${txt}. Se já tomou, abra o app e toque em Tomei.`, tag, fixo: true } });
+      }
     }
   }
   return out;
@@ -79,7 +100,7 @@ async function principal() {
         const r = await pool.query('select public.push_envio_marcar($1,$2) as novo', [v.inscricao_id, v.chave]);
         if (!r.rows[0].novo) continue;
         try {
-          await webpush.sendNotification(v.sub, JSON.stringify(v.msg), { TTL: 1800, urgency: 'high' });
+          await webpush.sendNotification(v.sub, JSON.stringify(v.msg), { TTL: v.ttl || 1800, urgency: 'high' });
           enviados++; await pool.query('select public.push_envio_ok($1)', [v.inscricao_id]);
         } catch (e) {
           falhas++; const fim = e && (e.statusCode === 404 || e.statusCode === 410);
