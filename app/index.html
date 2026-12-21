@@ -78,8 +78,9 @@ html.big .app,html.big .sheet{zoom:1.14}
 <p>Você é o responsável: organiza tudo aqui e acompanha de onde estiver.</p>
 <ol class="obs">
 <li><span>1</span><div><b>Cadastre o paciente</b><small>Só o nome já basta para começar.</small></div></li>
-<li><span>2</span><div><b>Cadastre os remédios e os cuidados</b><small>Com o horário de cada um.</small></div></li>
-<li><span>3</span><div><b>Envie o link pelo WhatsApp</b><small>Para o paciente, o cuidador ou um familiar.</small></div></li>
+<li><span>2</span><div><b>Cadastre os remédios</b><small>Com o horário de cada um.</small></div></li>
+<li><span>3</span><div><b>Cadastre os cuidados, se tiver</b><small>Curativo, banho, medir pressão. Dá para pular.</small></div></li>
+<li><span>4</span><div><b>Envie o link pelo WhatsApp</b><small>Para o paciente, o cuidador ou um familiar.</small></div></li>
 </ol>
 <p class="obn">Depois você vê no seu celular o que foi feito, por quem, e o que atrasou.</p>
 </div></section></div>
@@ -193,7 +194,7 @@ nav.tabs button[aria-current=page] svg{background:linear-gradient(135deg,var(--g
 .list{background:var(--app);border-radius:22px;box-shadow:var(--sh);padding:2px 16px}
 .list .it{display:flex;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid var(--line);align-items:flex-start}
 .list .it:last-child{border-bottom:0}
-.nao-muda #addM,.nao-muda #rxBtn,.nao-muda #addP,.nao-muda [data-em],.nao-muda [data-ep],.nao-muda #altaBtn,.nao-muda #pf button[type=submit],.nao-muda #pphl,.nao-muda #pphx,.nao-muda #stf,.so-ve #addAp,.so-ve #addW,.so-ve #addF,.so-ve [data-ef],.so-ve #dform,.so-ve #addE,.so-ve [data-dd],.so-ve [data-dv],.so-ve #addV,.so-ve #rg,.so-ve [data-sc],.so-ve #hoBtn,.so-ve #dBtn{display:none!important}
+.nao-muda #addM,.nao-muda #rxBtn,.nao-muda #addP,.nao-muda [data-em],.nao-muda [data-ep],.nao-muda #altaBtn,.nao-muda #pf button[type=submit],.nao-muda #pphl,.nao-muda #pphx,.nao-muda #stf,.so-ve #addAp,.so-ve #addRec,.so-ve #addW,.so-ve #addF,.so-ve [data-ef],.so-ve #dform,.so-ve #addE,.so-ve [data-dd],.so-ve [data-dv],.so-ve #addV,.so-ve #rg,.so-ve [data-sc],.so-ve #hoBtn,.so-ve #dBtn{display:none!important}
 .list.ppl .it{flex-wrap:wrap;align-items:center}.list.ppl .it>:first-child{flex:1 1 150px}.list.ppl .it>.pill{flex:none}a.btn2{display:inline-flex;align-items:center;justify-content:center;color:inherit;text-decoration:none}
 .list .it>:first-child{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}.list .it>.btn2,.list .it>.chev{flex:none}
 .list .empty{border:0;margin:0}
@@ -561,7 +562,7 @@ function vHoje(){
   let until='';if(nx){const mn=Math.round((dt(day,nx.t)-Date.now())/60000);until=mn<-30?'atrasado':mn<=0?'agora':mn<60?`em ${mn} min`:`em ${Math.floor(mn/60)}h${pad(mn%60)}`}
   const hr=new Date().getHours(),sau=hr<12?'Bom dia':hr<18?'Boa tarde':'Boa noite';
   if(le2&&!p.demo)return vAcomp(p,items,isT,fut,nm,lab,sau);
-  let h=`${isT?`<div class="greet"><b>${sau}, ${esc(S.user)}</b><span class="muted">${p.demo?'Abaixo está um paciente de exemplo. Comece cadastrando o seu.':(ac?'Veja se '+esc(nm)+' tomou os remédios hoje.':'Veja como está o cuidado de '+esc(nm)+' hoje.')}</span></div>${vPassos(p)}`:''}<div class="dnav"><button type="button" data-d="-1" aria-label="Dia anterior">‹</button><button type="button" class="dcen" id="cal" aria-label="Abrir calendário do mês"><b>${lab}</b><span class="muted">${br(day)} ▾</span></button><button type="button" data-d="1" aria-label="Próximo dia">›</button></div>
+  let h=`${isT?`<div class="greet"><b>${sau}, ${esc(String(S.user||'').split(' ')[0])}</b><span class="muted">${p.demo?'Abaixo está um paciente de exemplo. Comece cadastrando o seu.':(ac?'Veja se '+esc(nm)+' tomou os remédios hoje.':'Veja como está o cuidado de '+esc(nm)+' hoje.')}</span></div>${vPassos(p)}`:''}<div class="dnav"><button type="button" data-d="-1" aria-label="Dia anterior">‹</button><button type="button" class="dcen" id="cal" aria-label="Abrir calendário do mês"><b>${lab}</b><span class="muted">${br(day)} ▾</span></button><button type="button" data-d="1" aria-label="Próximo dia">›</button></div>
   ${isT?nomeCard(p)+pacStatusH(p)+pacAviso(p)+locCardFam(p):''}${painel(p,items,isT)}${isT?quemCard(p):''}
   ${nx?`<div class="next" style="margin-top:12px"><span class="ib">${IC[ico(nx)]}</span><div><small>Próximo · ${until}</small><b>${nx.t} · ${esc(nx.title)}</b></div><button type="button" class="chk" data-q="${esc(nx.k)}" data-v="${nx.kind==='proc'?vtOf(nx.title):''}" ${le2?'hidden':''}>${nx.kind==='proc'&&vtOf(nx.title)?'Medir':IC.chk+'Feito'}</button>${ac?`<span class="pill p-pendente" style="margin:0;flex:none">${until==='atrasado'?'Não marcou':'Esperando '+esc(nm)}</span>`:''}</div>`:''}
   ${feitos(p)}
@@ -613,7 +614,7 @@ function vDoses(p,items,isT,fut,nm){const meds=items.filter(i=>i.kind==='med'),s
   if(isT&&!late.length&&tom===meds.length)h+=`<div class="dzok">Tudo tomado hoje.</div>`;
   return h+'</div>'}
 function vAcomp(p,items,isT,fut,nm,lab,sau){const procs=items.filter(i=>i.kind==='proc');
-  let h=`${isT?`<div class="greet"><b>${sau}, ${esc(S.user)}</b><span class="muted">Veja se ${esc(nm)} tomou os remédios hoje.</span></div>`:''}<div class="dnav"><button type="button" data-d="-1" aria-label="Dia anterior">‹</button><button type="button" class="dcen" id="cal" aria-label="Abrir calendário do mês"><b>${lab}</b><span class="muted">${br(day)} ▾</span></button><button type="button" data-d="1" aria-label="Próximo dia">›</button></div>
+  let h=`${isT?`<div class="greet"><b>${sau}, ${esc(String(S.user||'').split(' ')[0])}</b><span class="muted">Veja se ${esc(nm)} tomou os remédios hoje.</span></div>`:''}<div class="dnav"><button type="button" data-d="-1" aria-label="Dia anterior">‹</button><button type="button" class="dcen" id="cal" aria-label="Abrir calendário do mês"><b>${lab}</b><span class="muted">${br(day)} ▾</span></button><button type="button" data-d="1" aria-label="Próximo dia">›</button></div>
   ${isT?nomeCard(p):''}${vDoses(p,items,isT,fut,nm)}${isT?pacStatusH(p)+pacAviso(p)+locCardFam(p):''}${apptCard(p)}${isT?quick(p,true):''}`;
   if(procs.length)h+=`<h3>Outros cuidados ${isT?'de hoje':'do dia'}</h3><div class="dzl dzc2">${procs.map(i=>{const x=doseInfo(p,day,i,isT&&!fut,nm);return `<div class="dz d-${x.cl}"><span class="dzi" aria-hidden="true">${x.ic}</span><div class="dzb"><div class="dzt"><b class="mono">${i.t}</b> ${esc(i.title)}</div><div class="dzs"><b>${x.tx==='Tomou'?'Feito':x.tx==='Não tomou'?'Não feito':x.tx}</b> · ${x.sub}</div></div></div>`}).join('')}</div>`;
   const prn=p.meds.filter(m=>m.active&&m.prn);
@@ -939,9 +940,9 @@ function emgSheet(){
   <div class="alert"><b>Emergência agora?</b> Ligue para o SAMU: <b><a href="tel:192" style="color:inherit">192</a></b>. Mostre esta tela à equipe.</div>
   <div class="emg"><div style="font-size:24px;font-weight:700;line-height:1.15">${esc(p.name)}</div><div class="muted">${idade(p)?idade(p)+' · nasc. '+br(p.birth):'Idade não informada'}</div>
   <div class="al" style="margin-top:10px">Alergias: ${esc(p.allergies||'não informado')}</div>
-  <dl><dt>Condições</dt><dd>${esc(p.conditions||'—')}</dd><dt>Peso</dt><dd>${esc(p.weight||'—')} kg</dd><dt>Tipo sanguíneo</dt><dd>${esc(p.sangue||'—')}</dd><dt>Convênio</dt><dd>${esc(p.convenio||'—')}</dd><dt>Médico</dt><dd>${esc(p.medico||'—')}</dd>${p.mode==='hospital'?`<dt>Internado</dt><dd>${esc(p.hospital)}${p.leito?', leito '+esc(p.leito):''}</dd>`:''}</dl>
+  <dl><dt>Condições</dt><dd>${esc(p.conditions||'—')}</dd><dt>Peso</dt><dd>${p.weight?esc(p.weight)+' kg':'—'}</dd><dt>Tipo sanguíneo</dt><dd>${esc(p.sangue||'—')}</dd><dt>Convênio</dt><dd>${esc(p.convenio||'—')}</dd><dt>Médico</dt><dd>${esc(p.medico||'—')}</dd>${p.mode==='hospital'?`<dt>Internado</dt><dd>${esc(p.hospital)}${p.leito?', leito '+esc(p.leito):''}</dd>`:''}</dl>
   <h3>Remédios em uso</h3><div style="font-size:16px">${ms.map(m=>`<div><b>${esc(m.name)} ${esc(m.dose)}</b> <span class="muted">${m.prn?'se necessário · última '+esc(lastDose(p,m)):esc(m.times.join(', '))}</span></div>`).join('')||'—'}</div>
-  <h3>Contatos</h3>${p.family.map(f=>`<div><b>${esc(f.name)}</b> <span class="muted">(${esc(f.rel)})</span> ${f.phone?`<a href="tel:${esc(f.phone.replace(/\D/g,''))}" class="mono">${esc(f.phone)}</a>`:''}</div>`).join('')}</div>
+  <h3>Contatos</h3>${p.family.map(f=>`<div><b>${esc(f.name)}</b> <span class="muted">(${esc(f.rel)})</span> ${f.phone?`<a href="tel:${esc(f.phone.replace(/\D/g,''))}" class="mono">${esc(f.phone)}</a>`:''}</div>`).join('')||'<div class="muted">Nenhum contato com telefone. Dá para cadastrar em Mais, Paciente, plano e ajustes, Contatos para relatórios.</div>'}</div>
   <div class="qr" id="qr">Gerando QR code…</div><p class="muted" style="text-align:center;margin:0">A equipe pode escanear para ler estes dados.</p>
   <pre id="etx" hidden>${esc(txt)}</pre>
   <div class="row" style="margin-top:14px"><a class="btn wa" href="${esc(waL(null,txt))}" target="_blank" rel="noopener">Enviar por WhatsApp</a><button class="btn2" type="button" id="ecp">Copiar</button><button class="btn2" type="button" data-x>Fechar</button></div>`,()=>{});
@@ -969,9 +970,9 @@ function vPerfil(){
   <h3 style="margin-top:16px">Contatos para relatórios</h3>
   <div class="list">${p.family.map(f=>`<div class="it"><div><b>${esc(f.name)}</b> <span class="muted">· ${esc(f.rel)}</span><div class="muted">${esc(f.phone||'')}${f.phone&&f.email?' · ':''}${esc(f.email||'')}</div></div><button type="button" class="btn2" data-ef="${f.id}">Editar</button></div>`).join('')}</div>
   <div class="row" style="margin-top:10px"><button type="button" class="btn pr" id="addF">+ Pessoa</button></div>
-  <label class="f" style="margin-top:18px">Quem está usando o app agora<select id="usr">${p.family.map(f=>`<option ${f.name===S.user?'selected':''}>${esc(f.name)}</option>`).join('')}${p.family.some(f=>f.name===S.user)?'':`<option selected>${esc(S.user)}</option>`}</select></label>
+  ${p.family.some(f=>f.name&&f.name!==S.user)?`<label class="f" style="margin-top:18px">Quem está usando este celular agora<select id="usr">${p.family.map(f=>`<option ${f.name===S.user?'selected':''}>${esc(f.name)}</option>`).join('')}${p.family.some(f=>f.name===S.user)?'':`<option selected>${esc(S.user)}</option>`}</select></label><p class="muted" style="margin:4px 2px 0">Se mais de uma pessoa usa este mesmo celular, escolha o seu nome antes de marcar. Ele aparece em cada registro.</p>`:soVe(p)?'':`<p class="muted" id="usr" style="margin:18px 2px 0">O que você marcar aparece com o nome <b>${esc(S.user)}</b>.</p>`}
   <h2>Outros pacientes</h2><div class="row"><button type="button" class="btn2" id="swp2">Trocar paciente</button><button type="button" class="btn2" id="newP">+ Novo paciente</button>${dono&&!p.demo?'<button type="button" class="btn2" id="xpc" style="color:var(--acc)">Excluir este paciente</button>':''}</div>
-  <h2>Preferências</h2><div class="list"><div class="it"><div><b>Letra grande</b><div class="muted">Aumenta textos e botões para quem enxerga pior</div></div><label class="cb" style="margin:0"><input type="checkbox" id="big" ${S.big?'checked':''} aria-label="Letra grande"></label></div><div class="it"><div><b>Alarme na hora do remédio</b><div class="muted">Toca e mostra o aviso com o app aberto</div></div><label class="cb" style="margin:0"><input type="checkbox" id="alm" ${S.alarme!==false?'checked':''} aria-label="Alarme na hora do remédio"></label></div><div class="it"><div><b>Notificações do celular</b><div class="muted" id="ntx">${notTxt()}</div></div><button type="button" class="btn2" id="ntb">${S.notif&&window.Notification&&Notification.permission==='granted'?'Desligar':'Ativar'}</button></div><div class="it"><div><b>Nome no cabeçalho do PDF</b><div class="muted">Sua marca ou serviço (opcional)</div></div><input id="mrc" value="${esc(S.marca||'')}" maxlength="60" aria-label="Nome no cabeçalho do PDF" style="max-width:150px;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 10px;background:var(--app);color:var(--ink)"></div><div class="it"><div><b>Modo simples</b><div class="muted">Mostra só o próximo cuidado, com um botão grande</div></div><label class="cb" style="margin:0"><input type="checkbox" id="smp" ${S.simple?'checked':''} aria-label="Modo simples"></label></div><div class="it" style="display:block"><b>Tema</b><div class="seg" style="margin-top:8px">${[['auto','Automático'],['light','Claro'],['dark','Escuro']].map(([v,l])=>`<label><input type="radio" name="thm" value="${v}" ${(S.theme||'auto')===v?'checked':''}><span>${l}</span></label>`).join('')}</div><b style="display:block;margin-top:14px">Cor de destaque</b><div class="sw">${Object.entries(ACC).map(([k,c])=>`<button type="button" data-acc="${k}" aria-pressed="${(S.acc||'oceano')===k}" aria-label="${c[3]}" title="${c[3]}" style="background:linear-gradient(135deg,${c[0]},${c[2]})"></button>`).join('')}</div></div><div class="it"><div><b>Instalar o app</b><div class="muted">${window.CJ_INSTALADO&&CJ_INSTALADO()?'Já está instalado neste aparelho':'Coloca o Cuidar Junto na tela inicial'}</div></div><button type="button" class="btn2" id="inst">Instalar</button></div><div class="it"><div><b>Cópia de segurança</b><div class="muted">Copiar os dados para guardar</div></div><button type="button" class="btn2" id="bk">Abrir</button></div><div class="it"><div><b>Manual interativo</b><div class="muted">Lições guiadas dentro do próprio app</div></div><button type="button" class="btn2" id="man">Abrir</button></div><div class="it"><div><b>Boas-vindas</b><div class="muted">Ver de novo a tela inicial com os 3 passos</div></div><button type="button" class="btn2" id="reob">Ver</button></div></div>
+  <h2>Preferências</h2><div class="list"><div class="it"><div><b>Letra grande</b><div class="muted">Aumenta textos e botões para quem enxerga pior</div></div><label class="cb" style="margin:0"><input type="checkbox" id="big" ${S.big?'checked':''} aria-label="Letra grande"></label></div><div class="it"><div><b>Alarme na hora do remédio</b><div class="muted">Toca e mostra o aviso com o app aberto</div></div><label class="cb" style="margin:0"><input type="checkbox" id="alm" ${S.alarme!==false?'checked':''} aria-label="Alarme na hora do remédio"></label></div><div class="it"><div><b>Notificações do celular</b><div class="muted" id="ntx">${notTxt()}</div></div><button type="button" class="btn2" id="ntb">${S.notif&&window.Notification&&Notification.permission==='granted'?'Desligar':'Ativar'}</button></div><div class="it"><div><b>Nome no cabeçalho do PDF</b><div class="muted">Sua marca ou serviço (opcional)</div></div><input id="mrc" value="${esc(S.marca||'')}" maxlength="60" aria-label="Nome no cabeçalho do PDF" style="max-width:150px;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 10px;background:var(--app);color:var(--ink)"></div><div class="it"><div><b>Modo simples</b><div class="muted">Mostra só o próximo cuidado, com um botão grande</div></div><label class="cb" style="margin:0"><input type="checkbox" id="smp" ${S.simple?'checked':''} aria-label="Modo simples"></label></div><div class="it" style="display:block"><b>Tema</b><div class="seg" style="margin-top:8px">${[['auto','Automático'],['light','Claro'],['dark','Escuro']].map(([v,l])=>`<label><input type="radio" name="thm" value="${v}" ${(S.theme||'auto')===v?'checked':''}><span>${l}</span></label>`).join('')}</div><b style="display:block;margin-top:14px">Cor de destaque</b><div class="sw">${Object.entries(ACC).map(([k,c])=>`<button type="button" data-acc="${k}" aria-pressed="${(S.acc||'oceano')===k}" aria-label="${c[3]}" title="${c[3]}" style="background:linear-gradient(135deg,${c[0]},${c[2]})"></button>`).join('')}</div></div><div class="it"><div><b>Instalar o app</b><div class="muted">${window.CJ_INSTALADO&&CJ_INSTALADO()?'Já está instalado neste aparelho':'Coloca o Cuidar Junto na tela inicial'}</div></div><button type="button" class="btn2" id="inst">Instalar</button></div><div class="it"><div><b>Cópia de segurança</b><div class="muted">Copiar os dados para guardar</div></div><button type="button" class="btn2" id="bk">Abrir</button></div><div class="it"><div><b>Manual interativo</b><div class="muted">Lições guiadas dentro do próprio app</div></div><button type="button" class="btn2" id="man">Abrir</button></div><div class="it"><div><b>Boas-vindas</b><div class="muted">Ver de novo a tela inicial com os 4 passos</div></div><button type="button" class="btn2" id="reob">Ver</button></div></div>
   <h2>Conta</h2><div class="list">${conv?'':`<div class="it"><div><b>Minha assinatura</b><div class="muted">${window.CJ_TXT?esc(CJ_TXT()):'Sem conexão com a conta'}</div></div><button type="button" class="btn2" data-pw>Ver planos</button></div>`}${NV.me?'<div class="it"><div><b>Senha</b><div class="muted">Trocar a senha de entrada</div></div><button type="button" class="btn2" id="tsn">Trocar</button></div>':''}<div class="it"><div><b>Sair da conta</b><div class="muted">Os registros ficam salvos na sua conta</div></div><button type="button" class="btn2" onclick="window.CJ_SAIR&&CJ_SAIR()">Sair</button></div>${NV.me?`<div class="it"><div><b>Excluir minha conta</b><div class="muted">Apaga a conta e os dados em até 30 dias, a seu pedido</div></div><a class="btn2" id="xct" href="mailto:contato@cuidarjuntoapp.com.br?subject=${encodeURIComponent('Excluir minha conta')}&body=${encodeURIComponent('Peço a exclusão da minha conta do Cuidar Junto e dos dados ligados a ela.\n\nE-mail da conta: '+(NV.email||''))}">Pedir</a></div>`:''}</div>
   <h3>Onde ficam os dados</h3><p class="muted" id="nvst">${esc(nvTxt())}</p>${NV&&NV.me?'':'<button type="button" class="btn2" id="rst">Zerar e recarregar exemplo</button>'}`;
 }
@@ -980,7 +981,8 @@ function bindPerfil(){
   f.querySelectorAll('[name=mode]').forEach(r=>r.onchange=()=>$('#hf').style.display=r.value==='hospital'?'block':'none');
   f.onsubmit=e=>{e.preventDefault();if(!podeMudar(p))return toast('Só o responsável muda os dados do paciente.');const d=new FormData(f),er=pacErro(d);if(er)return toast(er);const al0=p.allergies;for(const k of ['name','birth','weight','sangue','convenio','allergies','conditions','medico','tel','mode','hospital','leito','setor'])p[k]=(d.get(k)||'').trim();p.weight=p.weight.replace(',','.');if(al0!==p.allergies)registra(p,'Mudou as alergias para: '+(p.allergies||'nenhuma informada'));save();render();toast('Paciente salvo')};
   $('#addF').onclick=()=>famSheet();$$('[data-ef]').forEach(b=>b.onclick=()=>famSheet(p.family.find(x=>x.id===b.dataset.ef)));
-  $('#usr').onchange=e=>{S.user=e.target.value;save();render()};
+  {const u=$('select#usr');if(u)u.onchange=e=>{S.user=e.target.value;save();render()}}
+  if(!podeMudar(p)){f.querySelectorAll('input,select,textarea').forEach(e=>e.disabled=true);f.insertAdjacentHTML('afterbegin','<p class="muted" style="margin:0 2px 8px">Só o responsável muda os dados do paciente.</p>')}
   $('#swp2').onclick=switcher;
   $('#big').onchange=e=>{S.big=e.target.checked;applyBig();save()};$('#reob').onclick=()=>showOnb();$('#man').onclick=helpSheet;
   $('#smp').onchange=e=>{S.simple=e.target.checked;save();toast(S.simple?'Modo simples ligado na tela Hoje':'Modo simples desligado')};
@@ -1034,10 +1036,10 @@ function week(p){const now=hm(),days=[];let sc=0,dn=0,ot=0;
     for(const i of its){const c=p.checks[dk]?.[i.k];s++;if(c?.status==='feito'){f++;if(Math.abs(dt(dk,c.at)-dt(dk,i.t))<=30*60e3)ot++}}
     sc+=s;dn+=f;days.push({dk,pc:s?f/s:null})}
   const lim=ago(6);return{days,ad:sc?dn/sc:0,ot:dn?ot/dn:0,vo:p.vitals.filter(r=>r.date>=lim&&out(p,r)).length,cf:p.reports.filter(r=>r.ok).length}}
-function insights(p){const w=week(p),wd=['dom','seg','ter','qua','qui','sex','sáb'];
-  return `<div class="ins" id="ins"><div class="muted">Sua semana com ${esc(p.name.split(' ')[0])}</div><b style="font-size:28px;font-weight:800;letter-spacing:-.03em">${Math.round(w.ad*100)}%</b> <span class="muted" style="font-weight:600">dos remédios dados nos últimos 7 dias</span>
-  <div class="bars" role="img" aria-label="Remédios dados por dia">${w.days.map(d=>`<div><i class="${d.pc!==null&&d.pc<.85?'lo':''}" style="height:${d.pc===null?4:Math.max(6,Math.round(d.pc*100))}%"></i><small>${d.dk===dkey()?'hoje':wd[pd(d.dk).getDay()]}</small></div>`).join('')}</div>
-  <div class="kpis"><div><b>${Math.round(w.ot*100)}%</b><span>dados no horário</span></div><div><b>${w.vo}</b><span>medições fora da faixa</span></div><div><b>${w.cf}</b><span>relatórios confirmados</span></div></div></div>`}
+function insights(p){const w=week(p),wd=['dom','seg','ter','qua','qui','sex','sáb'],vb=marcaPac(p)?'tomados':'dados';
+  return `<div class="ins" id="ins"><div class="muted">Sua semana com ${esc(p.name.split(' ')[0])}</div><b style="font-size:28px;font-weight:800;letter-spacing:-.03em">${Math.round(w.ad*100)}%</b> <span class="muted" style="font-weight:600">dos remédios ${vb} nos últimos 7 dias</span>
+  <div class="bars" role="img" aria-label="Remédios ${vb} por dia">${w.days.map(d=>`<div><i class="${d.pc!==null&&d.pc<.85?'lo':''}" style="height:${d.pc===null?4:Math.max(6,Math.round(d.pc*100))}%"></i><small>${d.dk===dkey()?'hoje':wd[pd(d.dk).getDay()]}</small></div>`).join('')}</div>
+  <div class="kpis"><div><b>${Math.round(w.ot*100)}%</b><span>${vb} no horário</span></div><div><b>${w.vo}</b><span>medições fora da faixa</span></div><div><b>${w.cf}</b><span>relatórios confirmados</span></div></div></div>`}
 // planos de verdade: os mesmos do site, onde a assinatura é feita
 const PLANOS=[['Grátis','R$ 0','para sempre','1 paciente e 2 pessoas'],['Família','R$ 19,90 por mês','ou R$ 149,90 por ano','Até 3 pacientes e 10 pessoas'],['Profissional','R$ 49,90 por mês','ou R$ 379,90 por ano','Até 10 pacientes e 20 pessoas'],['Empresas','R$ 199 por mês','com até 20 pacientes, + R$ 7,90 por paciente a mais','Painel do gestor, equipe e escalas']];
 function pwSheet(){const c=window.CJ_CONTA||{},atual={gratis:'Grátis',familia:'Família',profissional:'Profissional',empresas:'Empresas'}[c.efetivo]||'';
@@ -1046,8 +1048,8 @@ function pwSheet(){const c=window.CJ_CONTA||{},atual={gratis:'Grátis',familia:'
   <p class="muted" style="margin:12px 0 0">A assinatura é feita no site, por Pix, cartão ou boleto, com 14 dias grátis. Lá está a lista do que cada plano inclui.</p>
   <div class="row" style="margin-top:14px"><a class="btn pr" id="buy" style="flex:1;text-decoration:none" href="https://cuidarjuntoapp.com.br/?conta=1#planos" target="_blank" rel="noopener">Ver e assinar no site</a><button class="btn2" type="button" data-x>Fechar</button></div>`,()=>{})}
 const LES=[
- {id:'hoje',t:'Conhecendo a tela Hoje',d:'Pulseira, progresso e linha do tempo',tab:'hoje',steps:[
-  {s:'#wb',h:'A pulseira do paciente',p:'Nome, onde o paciente está e as alergias ficam sempre à vista.'},
+ {id:'hoje',t:'Conhecendo a tela Hoje',d:'Quem é o paciente, como está o dia e a agenda',tab:'hoje',steps:[
+  {s:'#wb',h:'Quem é o paciente',p:'Nome, onde o paciente está e as alergias ficam sempre à vista.'},
   {s:'#pan',h:'Como está o dia',p:'Quantos remédios e cuidados de hoje já foram feitos, o que está atrasado e quanto dura o estoque.'},
   {s:'.next',h:'Próximo cuidado',p:'O que vem a seguir e em quanto tempo. Dá para checar direto daqui.'},
   {s:'.tl',h:'Linha do tempo',p:'Cada cuidado no seu horário. Ponto verde: feito. Laranja piscando: atrasado. Vermelho: não feito ou recusado.'},
@@ -1085,7 +1087,7 @@ const LES=[
   {s:'#sheet .emg',h:'Mostre esta tela',p:'Alergias, remédios, convênio e contatos para o SAMU ou a recepção do hospital. Também dá para enviar por WhatsApp.'}]},
  {id:'hosp',t:'Paciente internado e ajustes',d:'Modo hospital, quem usa e letra grande',tab:'perfil',steps:[
   {s:'#pf .seg',h:'Em casa ou internado',p:'Ao mudar para Internado, informe hospital e leito. As checagens passam a indicar o que a enfermagem informou.'},
-  {s:'#usr',h:'Quem está usando',p:'Escolha seu nome para que cada registro mostre quem fez.'},
+  {s:'#usr',h:'Quem está usando',p:'Cada registro mostra o nome de quem marcou. Se mais de uma pessoa usa o mesmo celular, escolha o seu nome aqui.'},
   {s:'#big',h:'Letra grande',p:'Aumenta textos e botões para quem enxerga pior.'},
   {s:'#smp',h:'Modo simples',p:'Para quem tem pouca familiaridade com celular: só o próximo cuidado, com um botão enorme.'},
   {s:'.sw',h:'Tema e cores',p:'Escolha claro, escuro ou automático, e a cor de destaque do app.'}]},
@@ -1098,20 +1100,28 @@ const LES=[
   {s:'#appts',h:'Consultas e exames',p:'O que levar, as perguntas para o médico e as orientações recebidas, tudo num lugar.'},
   {s:'#wounds',h:'Feridas e curativos',p:'Fotografe a cada troca. O app mostra a primeira e a última foto lado a lado.'}]}];
 let T=null;
-function helpSheet(){const n=LES.filter(l=>S.help[l.id]).length;
+// quem só acompanha não marca nem passa plantão; o familiar não registra sinais nem intercorrências; só quem pode mudar a lista cadastra remédios
+function lesDe(p){const le2=soVe(p)||soAcomp(p),pm=podeMudar(p);return LES.filter(l=>!((le2&&(l.id==='checar'||l.id==='rotina'))||(soVe(p)&&(l.id==='sinais'||l.id==='ocorr'))||(!pm&&(l.id==='remedios'||l.id==='feridas'))))}
+function lesHojeAcomp(p){const n=Nm(nomePac(p));return Object.assign({},LES[0],{steps:[
+  {s:'#wb',h:'Quem é o paciente',p:'Nome, onde o paciente está e as alergias ficam sempre à vista.'},
+  {s:'#dzc',h:'Remédios de hoje',p:'Quantos remédios '+n+' já tomou hoje e o que passou da hora sem marcar.'},
+  {s:'#dzc ~ .dzl .dz, .dzl .dz',h:'Cada dose',p:'Tomou, quem marcou e a que horas. Em vermelho, a dose que passou da hora sem marcar.'},
+  {s:'#cal',h:'Calendário e outros dias',p:'Toque na data para ver o mês colorido pela adesão aos remédios.'},
+  {s:'#tabs',h:'As abas',p:'Hoje, Cuidados, Pessoas e Mais. Em Mais ficam Sinais, Diário, Relatórios e os ajustes. O botão ? no topo abre este manual.'}]})}
+function helpSheet(){const LES=lesDe(P()),n=LES.filter(l=>S.help[l.id]).length;
   sheet(`<h2>Manual interativo</h2><p class="muted" style="margin-top:-4px">Aprenda usando o próprio app. Cada lição leva cerca de 1 minuto.</p>
   <div class="tbar"><i style="width:${n/LES.length*100}%"></i></div><div class="muted" style="margin-bottom:12px">${n} de ${LES.length} lições concluídas</div>
   ${LES.map((l,i)=>`<button type="button" class="rc" style="margin-bottom:8px" data-les="${l.id}"><span class="ib ${S.help[l.id]?'proc':'med'}">${S.help[l.id]?IC.chk:`<b style="font-size:16px">${i+1}</b>`}</span><span style="flex:1"><b>${l.t}</b><span class="muted">${l.d} · ${l.steps.length} passos</span></span></button>`).join('')}
   <h3>Perguntas frequentes</h3><div class="faq">
   <details><summary>Onde ficam os dados?</summary><p>Na sua conta, protegida, e compartilhados só com quem você convidar. Uma cópia fica neste celular para o app funcionar sem internet; quando a internet volta, tudo é enviado.</p></details>
   <details><summary>Como a família vê o que foi feito?</summary><p>Na aba Pessoas, crie o link e envie pelo WhatsApp: para o próprio paciente marcar os remédios, para o cuidador registrar ou para um familiar só acompanhar. Quem aceita vê cada registro na hora, no próprio celular.</p></details>
-  <details><summary>Posso cuidar de mais de um paciente?</summary><p>Sim. Use Trocar no topo, ou Mais, “Paciente, plano e ajustes”, “+ Novo paciente”.</p></details>
-  <details><summary>Como a família recebe os relatórios?</summary><p>Pela aba Relatórios, por WhatsApp ou e-mail. Quem recebe responde CONFIRMO e você marca como confirmado.</p></details>
+  <details><summary>Posso cuidar de mais de um paciente?</summary><p>Sim. Use o botão de trocar paciente no topo (as duas setas), ou Mais, “Paciente, plano e ajustes”, “+ Novo paciente”.</p></details>
+  <details><summary>Como a família recebe os relatórios?</summary><p>Em Mais, Relatórios, por WhatsApp ou e-mail. Quem recebe responde CONFIRMO e você marca como confirmado.</p></details>
   <details><summary>O app substitui o médico?</summary><p>Não. Ele organiza e registra os cuidados. Doses, faixas e mudanças de tratamento devem ser combinadas com o médico.</p></details></div>
   <div class="row" style="margin-top:12px"><button class="btn2" type="button" data-x>Fechar</button></div>`,()=>{});
   $$('[data-les]').forEach(b=>b.onclick=()=>startLesson(b.dataset.les));
 }
-function startLesson(id){const L=LES.find(l=>l.id===id);close();if(S.simple){S.simple=false;save()}T={L,i:0,el:null};if(S.tab!==L.tab)go(L.tab);else scrollTo(0,0);$('#tour').classList.add('on');setTimeout(showStep,RM()?50:380)}
+function startLesson(id){const pp=P();let L=LES.find(l=>l.id===id);if(id==='hoje'&&!pp.demo&&(soVe(pp)||soAcomp(pp)))L=lesHojeAcomp(pp);close();if(S.simple){S.simple=false;save()}T={L,i:0,el:null};if(S.tab!==L.tab)go(L.tab);else scrollTo(0,0);$('#tour').classList.add('on');setTimeout(showStep,RM()?50:380)}
 const vis=e=>e&&e.isConnected&&e.getClientRects().length&&getComputedStyle(e).display!=='none';
 function showStep(){if(!T)return;const L=T.L,st=L.steps[T.i];T.el=[...$$(st.s)].find(vis)||null;
   $('#tip').innerHTML=`<div class="st">${esc(L.t)} · passo ${T.i+1} de ${L.steps.length}</div><div class="tbar"><i style="width:${(T.i+1)/L.steps.length*100}%"></i></div><h4>${esc(st.h)}</h4><p>${esc(st.p)}</p>
@@ -1128,7 +1138,7 @@ function place(){if(!T)return;const sp=$('#spot'),tp=$('#tip');if(T.el&&!T.el.is
   Object.assign(sp.style,{left:Math.max(4,r.left-pd2)+'px',top:top+'px',width:Math.min(innerWidth-8,r.width+pd2*2)+'px',height:Math.max(0,bot-top)+'px'});
   tp.style.top=(bot+14+th<H?bot+14:top-14-th>8?top-14-th:Math.max(8,H-th-12))+'px'}
 function nextStep(){if(!T)return;if(T.i<T.L.steps.length-1){T.i++;showStep()}else finishLesson()}
-function finishLesson(){const id=T.L.id;S.help[id]=1;save();endTour();confetti();const nx=LES.find(l=>!S.help[l.id]);
+function finishLesson(){const id=T.L.id;S.help[id]=1;save();endTour();confetti();const nx=lesDe(P()).find(l=>!S.help[l.id]);
   if(S.tab==='hoje')render();toast(nx?'Lição concluída!':'Manual completo. Parabéns!',nx?'Próxima lição':'',()=>startLesson(nx.id))}
 function endTour(){T=null;$('#tour').classList.remove('on');close()}
 document.addEventListener('click',e=>{if(!T||e.target.closest('#tour'))return;const st=T.L.steps[T.i];if(st.act&&e.target.closest(st.s))setTimeout(nextStep,RM()?60:450)},true);
@@ -1348,15 +1358,29 @@ $('#ov').onclick=e=>{if(e.target.id==='ov')close()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 
 const V={hoje:[vHoje,bindHoje],cuidados:[vCuid,bindCuid],sinais:[vSinais,bindSinais],ocorr:[vOco,bindOco],rel:[vRel,bindRel],perfil:[vPerfil,bindPerfil],pessoas:[vPessoas,bindPessoas],mais:[vMais,bindMais],empresa:[vEmpresa,bindEmpresa]};
-function render(){header();try{locCheca()}catch(e){}const pc=ehPaciente()&&!T;if(pc)day=dkey();$('#tabs').style.display=pc?'none':'';const tab=pc?'hoje':(V[S.tab]?S.tab:'hoje');if(tab!=='sinais'){vro?.disconnect()}const[v,b]=pc?[vPaciente,bindHoje]:V[tab];{const mn=$('#main'),pp=P();mn.classList.toggle('so-ve',soVe(pp));mn.classList.toggle('nao-muda',!podeMudar(pp))}$('#main').innerHTML=(SUB[tab]&&!pc?'<button type="button" class="bkm" data-go="mais">‹ Mais</button>':'')+(soVe(P())&&!pc?'<div class="exb" id="sov" style="margin:14px 0 0;background:var(--soft);color:var(--ink);border-color:var(--line)"><span>'+esc(msgSoVe(P()))+'</span>'+(papelDe(P())==='dono'?'<button type="button" class="btn2" data-pw style="flex:none">Planos</button>':'')+'</div>':'')+v();b();
+function render(){header();try{locCheca()}catch(e){}const pc=ehPaciente()&&!T;if(pc)day=dkey();$('#tabs').style.display=pc?'none':'';const tab=pc?'hoje':(V[S.tab]?S.tab:'hoje');if(tab!=='sinais'){vro?.disconnect()}const[v,b]=pc?[vPaciente,bindHoje]:V[tab];{const mn=$('#main'),pp=P();mn.classList.toggle('so-ve',soVe(pp));mn.classList.toggle('nao-muda',!podeMudar(pp))}$('#main').innerHTML=(SUB[tab]&&!pc?'<button type="button" class="bkm" data-go="mais">‹ Mais</button>':'')+(soVe(P())&&!pc&&(papelDe(P())!=='leitura'||tab==='hoje')?'<div class="exb" id="sov" style="margin:14px 0 0;background:var(--soft);color:var(--ink);border-color:var(--line)"><span>'+esc(msgSoVe(P()))+'</span>'+(papelDe(P())==='dono'?'<button type="button" class="btn2" data-pw style="flex:none">Planos</button>':'')+'</div>':'')+v();b();
   const key=(pc?'pc':tab)+day+S.cur,ch=render.k!==key;render.k=key;
   if(ch&&!RM()){[...$('#main').children].forEach((e,i)=>{e.style.animationDelay=Math.min(i,8)*45+'ms';e.classList.add('fu')});
     $$('.tl .slot').forEach((e,i)=>{e.style.animationDelay=180+Math.min(i,10)*35+'ms';e.classList.add('fu')});
     const c=$('#cnt');if(c){const n=+c.dataset.n,t0=performance.now();const st=t=>{const k=Math.min(1,(t-t0)/800);c.textContent=Math.round(n*(1-(1-k)**3));if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}}
-  $$('[data-pw]').forEach(x=>x.onclick=pwSheet);{const pf=$('#pdf');if(pf)pf.onclick=imprimir;const dm=$('#dmore');if(dm)dm.onclick=()=>{dyN+=50;render()};const vm=$('#vmore');if(vm)vm.onclick=()=>{vN+=60;render()}}
+  $$('[data-pw]').forEach(x=>x.onclick=pwSheet);{const pa=$('#pcaj');if(pa)pa.onclick=pacAjustes}{const pf=$('#pdf');if(pf)pf.onclick=imprimir;const dm=$('#dmore');if(dm)dm.onclick=()=>{dyN+=50;render()};const vm=$('#vmore');if(vm)vm.onclick=()=>{vN+=60;render()}}
   $$('[data-ap]').forEach(x=>{x.onclick=()=>apptSheet(P().appts.find(a=>a.id===x.dataset.ap));x.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();x.onclick()}}});$$('[data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go));$$('[data-st]').forEach(x=>x.onclick=()=>irPasso(x.dataset.st));{const pl=$('#stpl');if(pl)pl.onclick=()=>{const p=P();p.passos=Object.assign({},p.passos,{semCui:true});save();render();toast('Tudo bem. Dá para cadastrar cuidados depois, aqui mesmo.')}}
   const at=SUB[tab]?'mais':tab;$$('#tabs button').forEach(x=>x.setAttribute('aria-current',x.dataset.t===at?'page':'false'))}
 function go(t){S.tab=t;save();render();scrollTo(0,0)}
+// o paciente não tem as abas: os ajustes da conta e da tela ficam aqui
+function pacAjustes(){
+  sheet(`<h2>Ajustes</h2><div class="list">
+  <div class="it"><div><b>Letra grande</b><div class="muted">Aumenta textos e botões</div></div><label class="cb" style="margin:0"><input type="checkbox" id="pbig" ${S.big?'checked':''} aria-label="Letra grande"></label></div>
+  <div class="it"><div><b>Instalar o app</b><div class="muted">Coloca o Cuidar Junto na tela inicial do celular</div></div><button type="button" class="btn2" id="pinst">Instalar</button></div>
+  ${NV.me?'<div class="it"><div><b>Senha</b><div class="muted">Trocar a senha de entrada</div></div><button type="button" class="btn2" id="ptsn">Trocar</button></div>':''}
+  <div class="it"><div><b>Sair da conta</b><div class="muted">O que você marcou fica salvo na sua conta</div></div><button type="button" class="btn2" id="psair">Sair</button></div>
+  ${NV.me?`<div class="it"><div><b>Excluir minha conta</b><div class="muted">Apaga a conta e os dados em até 30 dias, a seu pedido</div></div><a class="btn2" href="mailto:contato@cuidarjuntoapp.com.br?subject=${encodeURIComponent('Excluir minha conta')}&body=${encodeURIComponent('Peço a exclusão da minha conta do Cuidar Junto e dos dados ligados a ela.\n\nE-mail da conta: '+(NV.email||''))}">Pedir</a></div>`:''}
+  </div><p class="muted" id="nvst" style="margin-top:12px">${esc(nvTxt())}</p>
+  <div class="row" style="margin-top:14px"><button class="btn2" type="button" data-x>Fechar</button></div>`,()=>{});
+  $('#pbig').onchange=e=>{S.big=e.target.checked;applyBig();save()};
+  $('#pinst').onclick=()=>{const r=window.CJ_INSTALAR?CJ_INSTALAR():'';if(r==='instalado')toast('O app já está instalado neste celular')};
+  const t=$('#ptsn');if(t)t.onclick=()=>{close();window.CJ_SENHA&&CJ_SENHA()};
+  $('#psair').onclick=()=>{close();window.CJ_SAIR&&CJ_SAIR()}}
 $$('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.t));
 function applyBig(){document.documentElement.classList.toggle('big',!!S.big)}
 $$('.lgm').forEach((e,i)=>e.innerHTML=LOGO('lgm'+i));
@@ -1417,7 +1441,7 @@ function m3(b,l,s){
   return l}
 const sheetOpen=()=>$('#ov').classList.contains('on');
 const soLe=id=>NV.papel[id]==='leitura'||(NV.edit&&!NV.edit.has(id));
-const porQueSoLe=(id,nome)=>NV.papel[id]==='leitura'?'Você entrou como Familiar (só acompanha) e não foi salvo. Peça a quem cadastrou '+nome+' para mudar você para Paciente ou Cuidador em Família.':NV.papel[id]==='dono'?'No seu plano atual, '+nome+' está só para leitura. Assine para voltar a registrar.':'O plano de quem cadastrou '+nome+' não permite registrar agora. Sua mudança não foi salva.';
+const porQueSoLe=(id,nome)=>NV.papel[id]==='leitura'?'Você entrou como Familiar (só acompanha) e não foi salvo. Peça a quem cadastrou '+nome+' para mudar você para Paciente ou Cuidador em Pessoas.':NV.papel[id]==='dono'?'No seu plano atual, '+nome+' está só para leitura. Assine para voltar a registrar.':'O plano de quem cadastrou '+nome+' não permite registrar agora. Sua mudança não foi salva.';
 function nvTxt(){
   if(!NV.me)return 'Os registros estão só neste aparelho. Entre na sua conta para salvar na nuvem e acompanhar com a família.';
   if(!navigator.onLine)return 'Sem internet: o que você registrar fica neste aparelho e é enviado quando a conexão voltar.';
@@ -1565,7 +1589,7 @@ const PAP={dono:'Responsável',cuidador:'Cuidador',leitura:'Familiar (só acompa
 const papelDe=p=>!p||p.demo||!BASE[p.id]?'dono':(NV.papel[p.id]||(PAPU?'leitura':'dono'));
 const ehPaciente=()=>papelDe(P())==='paciente';
 const soVe=p=>!!p&&!p.demo&&!!BASE[p.id]&&soLe(p.id);
-const msgSoVe=p=>{const r=papelDe(p),n=p.name.split(' ')[0];return r==='leitura'?'Você entrou como Familiar (só acompanha) e não consegue marcar. Para marcar os remédios, peça a quem cadastrou '+n+' para mudar você para Paciente ou Cuidador em Família.':r==='dono'?'No seu plano atual, '+n+' está só para leitura. Assine para voltar a registrar.':'O plano de quem cadastrou '+n+' não permite registrar agora.'};
+const msgSoVe=p=>{const r=papelDe(p),n=p.name.split(' ')[0];return r==='leitura'?(marcaPac(p)?n+' marca os próprios remédios. Você acompanha e vê tudo, sem precisar marcar nada.':'Você acompanha '+n+' e vê tudo o que foi feito, mas não marca. Se você também dá os remédios, peça a quem cadastrou '+n+' para mudar você para Cuidador em Pessoas.'):r==='dono'?'No seu plano atual, '+n+' está só para leitura. Assine para voltar a registrar.':'O plano de quem cadastrou '+n+' não permite registrar agora.'};
 // o cuidador registra; mudar a lista de remédios e os dados do paciente é do responsável, a não ser que ele libere em Pessoas
 const podeMudar=p=>{const r=papelDe(p);return r==='dono'||(r==='cuidador'&&!!(p.perm&&p.perm.cuid))};
 // quem marca os remédios: o próprio paciente (a família só acompanha) ou quem cuida. Sem escolha salva, vale o paciente se ele já tem link ou conta
@@ -1755,11 +1779,11 @@ function imprimir(){const p=P(),tx=$('#txt');if(!tx)return;let pr=$('#prn2');if(
   setTimeout(()=>{try{window.print()}catch(e){toast('Este aparelho não abriu a impressão. Use Copiar texto.')}},60)}
 
 // ---------- primeiros passos de quem contratou ----------
-function passos(p){if(papelDe(p)!=='dono')return null;const real=!p.demo,nm=p.meds.length,nc=p.procs.length;
+function passos(p){if(papelDe(p)!=='dono')return null;const real=!p.demo,nm=p.meds.length,nc=p.procs.length,mp=real&&marcaPac(p),mc=MB[p.id],lk=real&&(!!(p.passos&&p.passos.conv)||(!!mc&&(mc.ms.some(m=>m.papel!=='dono')||mc.ps.length>0)));
   return [{k:'pac',t:'Cadastrar o paciente',d:real?p.name+(p.birth?', '+age(p.birth)+' anos':''):'Nome e dados básicos de quem vai ser cuidado',ok:real,a:'Cadastrar'},
    {k:'med',t:'Cadastrar os remédios',d:real&&nm?nm+(nm>1?' remédios cadastrados':' remédio cadastrado'):'Nome, dose e horários',ok:real&&nm>0,a:'Cadastrar'},
-   {k:'cui',t:'Cadastrar os cuidados',d:real&&nc?nc+(nc>1?' cuidados cadastrados':' cuidado cadastrado'):real&&p.passos&&p.passos.semCui?'Nenhum por enquanto':'Curativo, banho, medir pressão…',ok:real&&(nc>0||!!(p.passos&&p.passos.semCui)),a:'Cadastrar'},
-   {k:'lnk',t:'Enviar o link para quem participa',d:'Paciente, cuidador ou familiar',ok:real&&!!(p.passos&&p.passos.conv),a:'Convidar'}]}
+   {k:'cui',t:'Cadastrar os cuidados',d:real&&nc?nc+(nc>1?' cuidados cadastrados':' cuidado cadastrado'):mp?Nm(nomePac(p))+' marca os próprios remédios':real&&p.passos&&p.passos.semCui?'Nenhum por enquanto':'Curativo, banho, medir pressão…',ok:real&&(nc>0||mp||!!(p.passos&&p.passos.semCui)),a:'Cadastrar'},
+   {k:'lnk',t:'Enviar o link para quem participa',d:'Paciente, cuidador ou familiar',ok:lk,a:'Convidar'}]}
 function vPassos(p){const s=passos(p);if(!s||(!p.demo&&p.passos&&p.passos.fim))return'';
   if(p.demo)return `<div class="stp" id="stp"><div class="sth"><div><b>Comece cadastrando o seu paciente</b><span class="muted">Passo 1 de 4 · leva 1 minuto</span></div></div>
   <button type="button" class="btn pr" data-st="pac" style="width:100%;min-height:52px;margin-top:12px">Cadastrar meu paciente</button>
@@ -1797,12 +1821,12 @@ function painel(p,items,isT){const st=i=>status(p,day,i),f=a=>a.filter(i=>st(i)=
   const txt=late.length?`Oi! Passando para lembrar: ${late.slice(0,3).map(i=>i.title+' das '+i.t).join(', ')} ainda não ${late.length>1?'foram marcados':'foi marcado'} no Cuidar Junto. Já foi feito?`:'';
   const ln=(t,c)=>`<div class="pln ${c}"><i></i><span>${t}</span></div>`;
   return `<div class="pan" id="pan"><div class="ph"><b>${esc(first)} ${isT?'hoje':'em '+brs(day)}</b>${tg}</div>
-  <div class="kpis"><div><b><i id="cnt" style="font-style:normal" data-n="${f(meds)}">${f(meds)}</i> de ${meds.length}</b><span>remédios</span></div><div><b>${f(cui)} de ${cui.length}</b><span>cuidados</span></div><div><b>${minD===null?'—':minD+(minD===1?' dia':' dias')}</b><span>de estoque</span></div></div>
+  <div class="kpis"${cui.length?'':' style="grid-template-columns:repeat(2,minmax(0,1fr))"'}><div><b><i id="cnt" style="font-style:normal" data-n="${f(meds)}">${f(meds)}</i> de ${meds.length}</b><span>remédios</span></div>${cui.length?`<div><b>${f(cui)} de ${cui.length}</b><span>cuidados</span></div>`:''}<div><b>${minD===null?'—':minD+(minD===1?' dia':' dias')}</b><span>de estoque</span></div></div>
   ${late.slice(0,3).map(i=>ln(mp?esc(first)+' ainda não marcou '+esc(i.title)+' das '+i.t:'Atrasado: '+esc(i.title)+' das '+i.t+', ninguém marcou','w')).join('')}${late.length>3?ln('E mais '+(late.length-3)+' atrasado'+(late.length-3>1?'s':''),'w'):''}
+  ${late.length&&!p.demo&&papelDe(p)!=='cuidador'?`<a class="btn wa" id="lmb" style="width:100%;margin:8px 0 4px" target="_blank" rel="noopener" href="${esc(waL(p.tel?{phone:p.tel}:null,txt))}">Perguntar do atraso pelo WhatsApp</a>`:''}
   ${low.map(([m,d])=>ln('Estoque: '+esc(m.name)+(d!==null?(d<=0?' acabou':' acaba em '+d+' dia'+(d===1?'':'s')):' com poucas doses'),'w')).join('')}
   ${(p.appts||[]).filter(a=>!a.done&&a.date===day).map(a=>ln((isT?'Hoje':'Neste dia')+': '+esc(a.kind)+(a.esp?' · '+esc(a.esp):'')+' às '+esc(a.time),'')).join('')}
-  ${isT&&!late.length&&tot?ln(done===tot?'Tudo feito hoje':'Tudo em dia até agora','k'):''}${!tot?ln('Nada agendado. Cadastre remédios e cuidados na aba Cuidados.',''):''}
-  ${late.length&&!p.demo&&papelDe(p)!=='cuidador'?`<a class="btn wa" id="lmb" style="width:100%;margin-top:12px" target="_blank" rel="noopener" href="${esc(waL(p.tel?{phone:p.tel}:null,txt))}">Lembrar pelo WhatsApp</a>`:''}</div>`}
+  ${isT&&!late.length&&tot?ln(done===tot?'Tudo feito hoje':'Tudo em dia até agora','k'):''}${!tot?ln('Nada agendado. Cadastre remédios e cuidados na aba Cuidados.',''):''}</div>`}
 function feitos(p){const its=agendaDia(p,day),L=[];
   for(const[k,c]of Object.entries(p.checks[day]||{})){const it=its.find(i=>i.k===k);if(!it||!c)continue;L.push({t:c.at||it.t,x:it.title+(c.status==='feito'?'':' · '+(LBL[c.status]||'').toLowerCase()),by:c.by,bad:c.status!=='feito'})}
   for(const v of p.vitals)if(v.date===day)L.push({t:v.time,x:(VTN[v.k]||'Medição')+' '+v.v1+(v.k==='pa'&&v.v2?'x'+v.v2:''),by:v.by});
@@ -1822,6 +1846,7 @@ function vPaciente(){const p=P(),d=dkey(),tm=pf(p,'tomar'),tE=tm==='edit',items=
   ${prn.length?`<h3>Só quando precisar</h3><div class="list ppl" id="pprn">${prn.map(x=>{const st=prnState(p,x);return `<div class="it"><div style="font-size:18px"><b>${esc(x.name)} ${esc(x.dose)}</b><div class="muted">${esc(x.prnWhy||x.ind||'Quando precisar')}${st.ok?'':' · espere até '+hm(st.next)}</div></div>${tE?`<button type="button" class="btn2" data-ptom="${x.id}" style="min-height:48px">Tomei agora</button>`:''}</div>`}).join('')}</div>`:''}
   ${ja.length?`<h3>O que você já marcou hoje</h3><div class="list ppl" id="pja">${ja.map(r=>`<div class="it"><div style="font-size:17px"><b class="mono">${esc(r.t)}</b> ${esc(r.x)}${r.st==='feito'?'':'<div class="muted">não tomou</div>'}</div>${r.eu&&tE?`<button type="button" class="btn2" ${r.pid?`data-pxp="${r.pid}"`:`data-pdes="${esc(r.k)}"`}>Desfazer</button>`:''}</div>`).join('')}</div>`:''}
   ${pushCard(p)}${pacCuid(p)}${pacBlocos(p)}${locCardPac(p)}
+  <button type="button" class="btn2" id="pcaj" style="width:100%;margin-top:16px">Ajustes: letra grande, senha e sair</button>
   <p class="muted" style="text-align:center;margin-top:18px">Quem cuida de você acompanha por aqui tudo o que você marcar.</p>`}
 
 // ---------- o paciente registra crises, sintomas, consultas e estoque; a família acompanha ----------
@@ -2002,7 +2027,9 @@ function pushBind(p){$$('[data-push]').forEach(b=>b.onclick=()=>pushLiga(p));$$(
 const MB={};
 async function mbCarrega(p){if(!NV.me||!NV.sb||!p||p.demo||!isU(p.id)||!BASE[p.id])return null;const dono=papelDe(p)==='dono';
   let r,q={data:[]};try{[r,q]=await Promise.all([NV.sb.rpc('membros_de',{pid:p.id}),dono?NV.sb.rpc('convites_pendentes',{pid:p.id}).then(x=>x,()=>({data:[]})):Promise.resolve({data:[]})])}catch(e){r={error:e}}
-  if(!r||r.error)return null;MB[p.id]={ms:r.data||[],ps:(q&&q.data)||[],t:Date.now()};return MB[p.id]}
+  if(!r||r.error)return null;MB[p.id]={ms:r.data||[],ps:(q&&q.data)||[],t:Date.now()};
+  if(dono&&(MB[p.id].ms.some(m=>m.papel!=='dono')||MB[p.id].ps.length)&&!(p.passos&&p.passos.conv)){p.passos=Object.assign({},p.passos,{conv:true});save()}
+  return MB[p.id]}
 const nomeM=m=>String(m.nome||(m.email?String(m.email).split('@')[0]:'')||'Paciente');
 const pri=n=>String(n||'').trim().split(' ')[0].toLowerCase();
 function pacFeito(p,nome){const ms=p.meds.filter(m=>m.src==='paciente'&&m.active!==false),hj=Object.values((p.checks||{})[dkey()]||{}).filter(c=>c&&(c.pac||pri(c.by)===pri(nome))&&c.status==='feito').length;return {ms,hj}}
@@ -2145,7 +2172,7 @@ function vPessoas(){const p=P(),papel=papelDe(p),first=esc(p.name.split(' ')[0])
   return `${passoFaixa(p)}${papel==='dono'?'':`<h2>Pessoas</h2><p class="muted">Você participa como <b>${PAP[papel]||papel}</b> nos cuidados de ${first}. Só o responsável convida outras pessoas.</p>`}
   <h2>Quem já participa</h2><div class="list ppl" id="mbr"><div class="it"><div class="muted">Carregando quem participa…</div></div></div><div id="pend"></div>
   ${papel==='dono'?`<button type="button" class="btn pr" id="cvabre" style="width:100%;margin-top:14px"${tem?'':' hidden'}>Enviar um novo link</button><div id="cvbox"${tem?' hidden':''}><h2>Quem vai receber o link?</h2><form id="cvf"><div class="paps" role="radiogroup" aria-label="Papel de quem recebe o link">${R.map(([v,t,d,ic],i)=>`<label class="pap"><input type="radio" name="pap" value="${v}" ${i===0?'checked':''}><span class="ib proc">${ic}</span><span class="ptx"><b>${t}</b><span class="muted">${d}</span></span></label>`).join('')}</div>
-  <div id="cvpf"><h3 style="margin-top:14px">O que ${first} vai ver e fazer</h3><p class="muted" style="margin:-4px 0 6px">Escolha agora ou mude depois aqui em Pessoas, mesmo com ${first} já usando o app.</p>${pfForm(p)}</div>
+  <div id="cvpf"><details class="mais"><summary>O que ${first} vai ver e fazer</summary><p class="muted" style="margin:0 0 6px" id="cvpr">Agora: ${esc(pfResumo(p))} Dá para mudar depois aqui em Pessoas, mesmo com ${first} já usando o app.</p>${pfForm(p)}</details></div>
   <label class="f">Nome de quem vai receber<input name="nome" id="cvn" maxlength="60" autocomplete="off" placeholder="Ex.: ${first}, Ana, Pedro"></label>
   <label class="f">WhatsApp dessa pessoa (opcional)<input name="fone" id="cvt" type="tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="com DDD"></label>
   <div id="cvr"></div><button class="btn pr" type="submit" id="cvg" style="width:100%;margin-top:12px">Criar o link</button></form></div>
@@ -2175,13 +2202,18 @@ async function bindPessoas(){const p=P(),f=$('#cvf'),dono=papelDe(p)==='dono';
     $('#cvc').onclick=async()=>{try{await navigator.clipboard.writeText(link);toast('Link copiado')}catch(er){$('#cvl').select();toast('Link selecionado: copie')}};
     if(!(p.passos&&p.passos.conv)){p.passos=Object.assign({},p.passos,{conv:true});save()}
     carregaPessoas(p)};
-  carregaPessoas(p)}
+  cvAjusta(p);carregaPessoas(p)}
+// se o paciente já entrou, o próximo link quase sempre é para outra pessoa: abre em Familiar e avisa no Paciente
+function cvAjusta(p){const m=pacMembro(p),f=$('#cvf');if(!m||!f||f.dataset.aj)return;f.dataset.aj=1;
+  const rp=f.querySelector('[name=pap][value=paciente]'),rl=f.querySelector('[name=pap][value=leitura]'),cr=$('#cvr');
+  if(rp&&rl&&rp.checked&&!(cr&&cr.innerHTML)){rl.checked=true;rl.dispatchEvent(new Event('change',{bubbles:true}))}
+  const tx=rp&&rp.closest('label').querySelector('.ptx .muted');if(tx)tx.textContent=nomeM(m).split(' ')[0]+' já entrou como paciente. Envie outro link de paciente só se for para entrar em outro celular.'}
 async function carregaPessoas(p){const box=$('#mbr');if(!box||!NV.me||p.demo)return;const dono=papelDe(p)==='dono';
   if(!isU(p.id)||!BASE[p.id]){box.innerHTML='<div class="it"><div class="muted">Enviando o paciente para a nuvem…</div></div>';return}
   let r,q={data:[]};try{[r,q]=await Promise.all([NV.sb.rpc('membros_de',{pid:p.id}),dono?NV.sb.rpc('convites_pendentes',{pid:p.id}).then(x=>x,()=>({data:[]})):Promise.resolve({data:[]})])}catch(e){r={error:e}}
   if(!$('#mbr')||P()!==p)return;
   if(r.error){box.innerHTML='<div class="it"><div class="muted">Sem conexão agora.</div></div>';return}
-  const ordem=m=>m.papel==='dono'?0:m.papel==='paciente'?1:2,ms=(r.data||[]).slice().sort((a,b)=>ordem(a)-ordem(b)),ps=(q&&q.data)||[];MB[p.id]={ms,ps,t:Date.now()};
+  const ordem=m=>m.papel==='dono'?0:m.papel==='paciente'?1:2,ms=(r.data||[]).slice().sort((a,b)=>ordem(a)-ordem(b)),ps=(q&&q.data)||[];MB[p.id]={ms,ps,t:Date.now()};cvAjusta(p);
   {const tem=ms.some(m=>m.papel!=='dono')||ps.length>0,cva=$('#cvabre'),bx=$('#cvbox'),cr=$('#cvr');if(cva&&bx&&!(cr&&cr.innerHTML)&&bx.hidden!==tem&&cva.hidden===tem){bx.hidden=tem;cva.hidden=!tem}}
   box.innerHTML=ms.length?ms.map(m=>`<div class="it"><div><b>${esc(m.nome||m.email)}${m.usuario_id===NV.me?' (você)':''}</b><div class="muted">${esc(PAP[m.papel]||m.papel)}${dono&&m.email?' · '+esc(m.email):''}</div>${m.papel==='paciente'?`<div class="muted"><b>É o próprio paciente (${esc(p.name.split(' ')[0])}).</b> ${pacLinhas(p,m).map(esc).join(' ')}</div>`:''}</div>${dono&&m.papel!=='dono'?`<select class="btn2" data-mp="${m.usuario_id}" data-n="${esc(m.nome||m.email)}" aria-label="Papel de ${esc(m.nome||m.email)}">${[['paciente','Paciente'],['cuidador','Cuidador'],['leitura','Familiar']].map(([v,l])=>`<option value="${v}" ${v===m.papel?'selected':''}>${l}</option>`).join('')}</select><button type="button" class="btn2" data-rmm="${m.usuario_id}" data-n="${esc(m.nome||m.email)}">Remover</button>`:''}${!dono&&m.usuario_id===NV.me?`<button type="button" class="btn2" data-sair="1">Sair</button>`:''}</div>`).join(''):`<div class="it"><div class="muted">${dono?'Por enquanto só você. Crie um link acima e envie pelo WhatsApp.':'Só o responsável e você.'}</div></div>`;
   const pe=$('#pend');if(pe)pe.innerHTML=ps.length?`<h3>Links enviados que ainda não foram abertos</h3><div class="list ppl">${ps.map(c=>`<div class="it"><div><b>${esc(c.nome||PAP[c.papel]||'Convidado')}</b><div class="muted">${esc(PAP[c.papel]||c.papel)} · vale até ${brs(String(c.expira_em).slice(0,10))}</div></div><span class="pill p-atrasado" style="margin:0">Esperando</span><a class="btn2" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txtConvite(p,c.papel,c.nome||'',location.origin+'/?convite='+c.codigo))}">Reenviar</a><button type="button" class="btn2" data-cxc="${esc(c.codigo)}">Cancelar</button></div>`).join('')}</div>`:'';
