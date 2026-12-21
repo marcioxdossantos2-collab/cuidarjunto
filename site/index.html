@@ -384,7 +384,8 @@ nav.top .links .btn{min-height:44px;padding:0 18px;opacity:1}
 .tog{display:inline-flex;background:light-dark(#e3e9f2,#1a2440);border-radius:16px;padding:4px}
 .tog button{border:0;background:none;border-radius:12px;min-height:42px;padding:0 18px;font:inherit;font-size:15px;font-weight:700;color:var(--mut);cursor:pointer}
 .tog button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:var(--sh)}
-.plans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:34px;align-items:stretch}
+.plans{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin-top:34px;align-items:stretch}
+@media(max-width:1280px){.plans{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .plan{background:var(--card);border-radius:24px;padding:26px 22px;box-shadow:var(--sh);display:flex;flex-direction:column;position:relative;border:2px solid transparent}
 .plan.star{border-color:var(--g3)}
 .plan .tag{position:absolute;top:-13px;left:22px;background:var(--acc);color:#fff;font-size:12.5px;font-weight:800;border-radius:99px;padding:3px 12px}
@@ -543,7 +544,7 @@ nav.top .links .btn{min-height:44px;padding:0 18px;opacity:1}
     <div class="faq">
       <h3 style="font-size:24px;font-weight:800;margin:44px 0 14px">Perguntas frequentes</h3>
       <details><summary>Funciona se o paciente estiver internado?</summary><p>Sim. No modo internado, a família registra o que a enfermagem informou, acompanha a visita médica e já tem a lista de remédios pronta para a equipe.</p></details>
-      <details><summary>Quantas pessoas podem acompanhar?</summary><p>No plano Grátis, você e mais uma pessoa. No Família, até 10 pessoas para até 3 pacientes. No Profissional, até 20 pessoas para até 10 pacientes.</p></details>
+      <details><summary>Quantas pessoas podem acompanhar?</summary><p>No plano Pessoal, você cuida dos seus próprios remédios e manda o link para quem você quiser te acompanhar. No plano Grátis, você e mais uma pessoa. No Família, até 10 pessoas para até 3 pacientes. No Profissional, até 20 pessoas para até 10 pacientes.</p></details>
       <details><summary>O app substitui o médico ou a enfermagem?</summary><p>Não. Ele organiza e registra o cuidado. Doses, faixas de sinais vitais e mudanças no tratamento são sempre combinadas com a equipe de saúde.</p></details>
       <details><summary>Como pago e como cancelo?</summary><p>Pelo site, com Pix, cartão de crédito ou boleto no plano anual. A primeira cobrança só acontece depois dos 14 dias de teste. Você cancela quando quiser, e se pedir em até 7 dias depois de uma cobrança, devolvemos o valor.</p></details>
       <details><summary>Preciso de cartão para testar?</summary><p>Não. Ao criar a conta, você usa o plano Família completo por 14 dias, sem cartão. Se não assinar, a conta continua no plano Grátis sem perder nada. Quem assina o Família ou o Profissional pelo site também só tem a primeira cobrança depois dos 14 dias de teste.</p></details>
@@ -675,6 +676,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 {
 const P=[
  {n:'Grátis',f:'Para começar com um paciente',m:0,a:0,items:['1 paciente e 2 pessoas','Agenda, checagem e estoque','Ficha de emergência','Relatório em texto','Sem prazo para acabar'],cta:'Começar grátis'},
+ {n:'Pessoal',f:'Para cuidar dos seus próprios remédios',m:9.90,a:79.90,items:['Só você, com os seus remédios e cuidados','Alarme na hora do remédio','Estoque, crises e fotos das receitas','Link para alguém te acompanhar','Relatório para o médico'],cta:'Testar 14 dias grátis',href:'https://app.cuidarjuntoapp.com.br/pessoal/#criar',buy:'ou assine já (1ª cobrança só depois de 14 dias)'},
  {n:'Família',f:'Para a família toda acompanhar junto',m:19.90,a:149.90,star:1,items:['Até 3 pacientes e 10 pessoas','Família em tempo real','Alarme na hora do remédio','Relatórios em PDF','Histórico completo e fotos','Passagem de plantão'],cta:'Testar 14 dias grátis',buy:'ou assine já com preço de lançamento (1ª cobrança só depois de 14 dias)'},
  {n:'Profissional',f:'Para cuidadores com vários pacientes',m:49.90,a:379.90,items:['Até 10 pacientes e 20 pessoas','Tudo do plano Família','Visão de todos os pacientes','PDF com o nome do seu serviço'],cta:'Testar grátis com até 3 pacientes',buy:'ou assine já o Profissional, com 10 pacientes (1ª cobrança só depois de 14 dias)',nota:'O teste grátis é no plano Família, com até 3 pacientes. Para usar 10 pacientes desde o início, assine o Profissional: você só paga depois de 14 dias.'},
  {n:'Empresas',f:'Home care e casas de repouso',base:199,inc:20,pp:7.90,items:['Até 20 pacientes no valor fixo','Equipe com papéis e escalas','Painel do gestor','Contrato e nota fiscal'],cta:'Falar com a equipe',biz:1}];
@@ -686,13 +688,13 @@ function draw(){el.innerHTML=P.map(p=>{let price,per;
   else if(!p.m){price=`${brl(0)}`;per='para sempre'}
   else if(bill==='a'){price=`${brl(p.a)}<small> /ano</small>`;per=`equivale a ${brl(p.a/12)} por mês`}
   else{price=`${brl(p.m)}<small> /mês</small>`;per='cobrado todo mês'}
-  return `<article class="plan ${p.star?'star':''}">${p.star?'<span class="tag">Mais escolhido</span>':''}<h3>${p.n}</h3><p class="for">${p.f}</p><div class="price">${price}</div><div class="per">${per}</div><ul>${p.items.map(i=>`<li>${i}</li>`).join('')}</ul>${p.m?`<a class="btn ${p.star?'pri':'out'}" href="https://app.cuidarjuntoapp.com.br/#criar">${p.cta}</a><button type="button" class="buy2" data-buy="${p.n}">${p.buy}</button>${p.nota?`<p class="pnota">${p.nota}</p>`:''}`:`<a class="btn ${p.star?'pri':'out'}" href="${p.biz?'mailto:contato@cuidarjuntoapp.com.br?subject=Demonstra%C3%A7%C3%A3o%20do%20plano%20Empresas':'https://app.cuidarjuntoapp.com.br/#criar'}">${p.cta}</a>`}</article>`}).join('');
+  return `<article class="plan ${p.star?'star':''}">${p.star?'<span class="tag">Mais escolhido</span>':''}<h3>${p.n}</h3><p class="for">${p.f}</p><div class="price">${price}</div><div class="per">${per}</div><ul>${p.items.map(i=>`<li>${i}</li>`).join('')}</ul>${p.m?`<a class="btn ${p.star?'pri':'out'}" href="${p.href||'https://app.cuidarjuntoapp.com.br/#criar'}">${p.cta}</a><button type="button" class="buy2" data-buy="${p.n}">${p.buy}</button>${p.nota?`<p class="pnota">${p.nota}</p>`:''}`:`<a class="btn ${p.star?'pri':'out'}" href="${p.biz?'mailto:contato@cuidarjuntoapp.com.br?subject=Demonstra%C3%A7%C3%A3o%20do%20plano%20Empresas':'https://app.cuidarjuntoapp.com.br/#criar'}">${p.cta}</a>`}</article>`}).join('');
   bindBiz();bindBuy()}
 document.querySelectorAll('[data-b]').forEach(b=>b.addEventListener('click',()=>{bill=b.dataset.b;document.querySelectorAll('[data-b]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()}));
 function bindBiz(){document.querySelectorAll('[data-biz]').forEach(a=>a.onclick=()=>{const s=document.querySelector('#wl select');if(s)s.selectedIndex=2})}
 draw();
 // preços atualizados pelo painel
-try{const C=window.CJ||{};if(C.url)fetch(C.url+'/rest/v1/planos?select=codigo,preco_mensal,preco_anual,preco_por_paciente',{headers:{apikey:C.anon}}).then(r=>r.ok?r.json():[]).then(ls=>{const nm={gratis:'Grátis',familia:'Família',profissional:'Profissional',empresas:'Empresas'};let mud=false;
+try{const C=window.CJ||{};if(C.url)fetch(C.url+'/rest/v1/planos?select=codigo,preco_mensal,preco_anual,preco_por_paciente',{headers:{apikey:C.anon}}).then(r=>r.ok?r.json():[]).then(ls=>{const nm={gratis:'Grátis',pessoal:'Pessoal',familia:'Família',profissional:'Profissional',empresas:'Empresas'};let mud=false;
   (ls||[]).forEach(x=>{const p=P.find(y=>y.n===nm[x.codigo]);if(!p)return;if(p.m&&x.preco_mensal!=null&&+x.preco_mensal!==p.m){p.m=+x.preco_mensal;mud=true}if(p.a&&x.preco_anual!=null&&+x.preco_anual!==p.a){p.a=+x.preco_anual;mud=true}if(p.pp&&x.preco_por_paciente!=null&&+x.preco_por_paciente!==p.pp){p.pp=+x.preco_por_paciente;mud=true}});if(mud)draw()}).catch(()=>{})}catch(e){}
 const CO={plan:'Família',cyc:'a',name:'',email:'',phone:'',doc:'',pass:'',pay:'pix',step:1,link:'',erro:'',conta:/[?&]conta=1/.test(location.search),aviso:''};
 const co=document.getElementById('co'),cobd=document.getElementById('cobd');
@@ -708,6 +710,7 @@ function okDoc(d){d=d.replace(/\D/g,'');if(d.length===14)return true;if(d.length
   s=0;for(let i=0;i<10;i++)s+=+d[i]*(11-i);r=s*10%11%10;return r===+d[10]}
 let lastFocus=null;
 function openCo(plan){CO.plan=plan;CO.cyc=bill==='m'?'m':'a';CO.step=1;CO.erro='';lastFocus=document.activeElement;co.hidden=false;document.body.style.overflow='hidden';renderCo()}
+setTimeout(()=>{if(/[?&]plano=pessoal\b/.test(location.search)&&P.some(x=>x.n==='Pessoal'))openCo('Pessoal')},400);
 function closeCo(){if(CO.step===4&&CO.busy)return;co.hidden=true;document.body.style.overflow='';if(lastFocus)lastFocus.focus()}
 function sum(){return `<div class="sumry"><div><span>Plano ${e2(CO.plan)}, ${CO.cyc==='a'?'anual':'mensal'}</span><b>${brl(val())} ${per()}</b></div><div><span>Hoje</span><b>${brl(0)}</b></div><div><span>Teste grátis até</span><b>${trialEnd()}</b></div><div class="tot"><span>1ª cobrança em ${trialEnd()}</span><span>${brl(val())}</span></div></div>`}
 async function finalizar(){
@@ -727,7 +730,7 @@ async function finalizar(){
     if(!r.data.session)throw new Error('Confirme seu e-mail pelo link que enviamos e tente de novo.');
     const uid=r.data.session.user.id;
     await sb.from('consentimentos').insert(['termos','privacidade','dados_saude'].map(tipo=>({usuario_id:uid,tipo,versao:TERMOS})));
-    const f=await sb.functions.invoke('assinar',{body:{plano:CO.plan==='Família'?'familia':'profissional',ciclo:CO.cyc==='a'?'anual':'mensal',forma:{pix:'pix',card:'cartao',boleto:'boleto'}[CO.pay],cpfCnpj:CO.doc,nome,telefone:tel}});
+    const f=await sb.functions.invoke('assinar',{body:{plano:{'Família':'familia','Profissional':'profissional','Pessoal':'pessoal'}[CO.plan],ciclo:CO.cyc==='a'?'anual':'mensal',forma:{pix:'pix',card:'cartao',boleto:'boleto'}[CO.pay],cpfCnpj:CO.doc,nome,telefone:tel}});
     let out=f.data;if(f.error){try{out=await f.error.context.json()}catch(x){}throw new Error((out&&out.erro)||'Não foi possível criar a assinatura agora.')}
     CO.link=out.link||'';CO.step=5;
   }catch(e){CO.erro=String(e.message||e);CO.step=3}

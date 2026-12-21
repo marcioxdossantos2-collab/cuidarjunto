@@ -244,7 +244,7 @@ const dt=v=>v?new Date(v).toLocaleDateString('pt-BR'):'–';
 const dth=v=>{if(!v)return'–';const d=new Date(v),h=new Date();return d.toDateString()===h.toDateString()?d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+(d.getFullYear()!==h.getFullYear()?'/'+d.getFullYear():'')};
 const iso=d=>{d=d?new Date(d):new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const dias=v=>v?Math.ceil((new Date(v)-Date.now())/864e5):null;
-const PL={gratis:'Grátis',familia:'Família',profissional:'Profissional',empresas:'Empresas'};
+const PL={gratis:'Grátis',pessoal:'Pessoal',familia:'Família',profissional:'Profissional',empresas:'Empresas'};
 const ST={teste:'Em teste',ativa:'Ativa',atrasada:'Atrasada',cancelada:'Cancelada',bloqueada:'Bloqueada'};
 const PG={RECEIVED:'Paga',CONFIRMED:'Paga',RECEIVED_IN_CASH:'Paga',PENDING:'Pendente',OVERDUE:'Vencida',REFUNDED:'Estornada'};
 const FM={PIX:'Pix',BOLETO:'Boleto',CREDIT_CARD:'Cartão',pix:'Pix',boleto:'Boleto',cartao:'Cartão'};

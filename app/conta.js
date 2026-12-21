@@ -129,6 +129,7 @@
         '<label class="ck"><input type="checkbox" name="saude"> <span>Autorizo o tratamento dos dados de saúde que eu registrar, para organizar o cuidado, conforme a LGPD.</span></label>' : '') +
       '<p class="er" role="alert"></p><button class="pri" type="submit">' + (criar ? 'Criar conta' : 'Entrar') + '</button>' +
       '<button class="lk" type="button" data-t>' + (criar ? 'Já tenho conta' : 'Criar conta grátis') + '</button>' +
+      (criar && !infoConvite ? '<a class="lk" href="/pessoal/#criar" style="display:block;text-align:center">É só para os seus próprios remédios? Conheça o plano Pessoal</a>' : '') +
       (criar ? '' : '<button class="lk" type="button" data-esq>Esqueci a senha</button>') +
       (infoConvite ? '' : '<button class="lk" type="button" data-cod>Recebi um convite: tenho um código</button>') + '</form>';
     var f = box.querySelector('form'), er = box.querySelector('.er');
@@ -182,7 +183,7 @@
       var a = r.data && r.data[0]; if (!a) return;
       try { localStorage.setItem(CACHE, JSON.stringify(a)); localStorage.setItem('cj-ja-entrou', '1'); } catch (e) {}
       window.CJ_CONTA = a;
-      var nomes = { gratis: 'Grátis', familia: 'Família', profissional: 'Profissional', empresas: 'Empresas' };
+      var nomes = { gratis: 'Grátis', pessoal: 'Pessoal', familia: 'Família', profissional: 'Profissional', empresas: 'Empresas' };
       var dt = new Date(a.vence_em).toLocaleDateString('pt-BR');
       var venceu = new Date(a.vence_em) < new Date();
       // quem entrou por um link (paciente, cuidador ou familiar) não recebe aviso de plano: quem cuida da assinatura é o responsável
@@ -243,7 +244,7 @@
     tela();
   }
 
-  var nomesPl = { gratis: 'Grátis', familia: 'Família', profissional: 'Profissional', empresas: 'Empresas' };
+  var nomesPl = { gratis: 'Grátis', pessoal: 'Pessoal', familia: 'Família', profissional: 'Profissional', empresas: 'Empresas' };
   window.CJ_TXT = function () {
     var a = window.CJ_CONTA;
     if (!a) { try { a = JSON.parse(localStorage.getItem(CACHE)); } catch (e) {} }
@@ -251,7 +252,7 @@
     if (a.convidado) return 'Acesso liberado pelo plano de quem convidou você';
     if (a.efetivo === null) return 'Conta bloqueada. Fale com o suporte';
     if (a.efetivo === 'gratis') return 'Plano Grátis: 1 paciente e 2 pessoas' + (a.plano !== 'gratis' && a.status === 'teste' ? ' (o teste do ' + (nomesPl[a.plano] || a.plano) + ' terminou em ' + new Date(a.vence_em).toLocaleDateString('pt-BR') + ')' : '');
-    var nomes = { gratis: 'Grátis', familia: 'Família', profissional: 'Profissional', empresas: 'Empresas' };
+    var nomes = { gratis: 'Grátis', pessoal: 'Pessoal', familia: 'Família', profissional: 'Profissional', empresas: 'Empresas' };
     var st = { teste: 'em teste até', ativa: 'ativa até', atrasada: 'pagamento pendente desde', cancelada: 'cancelada em', bloqueada: 'bloqueada desde' };
     return 'Plano ' + (nomes[a.plano] || a.plano) + ', ' + (st[a.status] || a.status) + ' ' + new Date(a.vence_em).toLocaleDateString('pt-BR');
   };

@@ -152,7 +152,7 @@ async function rotina(simular: boolean) {
     }
     // Empresas: o próprio Asaas avisa a empresa com o link do boleto/Pix, então o painel não manda este e-mail
     if (cfg.atraso && a.status === 'atrasada' && a.plano !== 'empresas' && venc && !ja(a.usuario_id, 'atraso', venc))
-      fila.push({ u: a.usuario_id, tipo: 'atraso', ref: venc, dados: { vencimento: venc, plano: a.plano === 'profissional' ? 'Profissional' : 'Família', link: 'https://cuidarjuntoapp.com.br/#planos', valor: a.plano === 'profissional' ? 49.9 : precos.precoMensal } });
+      fila.push({ u: a.usuario_id, tipo: 'atraso', ref: venc, dados: { vencimento: venc, plano: a.plano === 'profissional' ? 'Profissional' : a.plano === 'pessoal' ? 'Pessoal' : 'Família', link: 'https://cuidarjuntoapp.com.br/#planos', valor: a.plano === 'profissional' ? 49.9 : precos.precoMensal } });
   }
   const res: unknown[] = [];
   for (const f of fila) {
