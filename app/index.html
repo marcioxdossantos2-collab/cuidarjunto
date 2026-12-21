@@ -916,7 +916,7 @@ function rText0(type){
     return `*RECONCILIAÇÃO MEDICAMENTOSA*\nLista de medicamentos em uso, para a equipe de saúde.\n\n${head}\nNascimento: ${p.birth?br(p.birth):'—'}${p.weight?' · Peso: '+p.weight+' kg':''}\nDiagnósticos/condições: ${p.conditions||'—'}\nMédico de referência: ${p.medico||'—'}\n\n*Medicamentos de uso contínuo (${ms.length})*\n${ms.map((m,i)=>`${i+1}. ${m.name} ${m.dose} — ${m.via}\n   Horários: ${m.times.join(', ')}${m.ind?' · Indicação: '+m.ind:''}\n   Prescritor: ${m.presc||'—'}${m.obs?' · Obs.: '+m.obs:''}\n   Última dose: ${lastDose(p,m)}`).join('\n')||'—'}\n${prn.length?`\n*Uso se necessário*\n${prn.map(m=>`- ${m.name} ${m.dose} — ${m.via} — ${m.prnWhy||m.ind}, intervalo mínimo ${m.int} h\n   Última dose: ${lastDose(p,m)}`).join('\n')}\n`:''}${sus.length?`\n*Suspensos recentemente*\n${sus.map(m=>`- ${m.name} ${m.dose}`).join('\n')}\n`:''}\n*Cuidados contínuos*\n${p.procs.map(x=>`- ${x.name} (${x.times.join(', ')})`).join('\n')||'—'}\n\nResponsável pela informação: ${S.user} — ${stamp}.\nLista informada pela família/cuidador; conferir com as receitas e a prescrição médica.`;
   }
   if(type==='emg'){
-    return `*FICHA DE EMERGÊNCIA*\n${p.name}${idade(p)?' — '+idade(p)+' (nasc. '+br(p.birth)+')':''}\nPeso: ${p.weight||'—'} kg · Tipo sanguíneo: ${p.sangue||'—'} · Convênio: ${p.convenio||'—'}\n\n*ALERGIAS: ${p.allergies||'não informado'}*\nCondições: ${p.conditions||'—'}\n\n*Remédios em uso*\n${ms.map(m=>`- ${m.name} ${m.dose} (${m.times.join(', ')})`).join('\n')||'—'}${prn.length?'\n'+prn.map(m=>`- ${m.name} ${m.dose} (se necessário; última: ${lastDose(p,m)})`).join('\n'):''}\n\nMédico: ${p.medico||'—'}\n*Contatos*\n${p.family.map(f=>`${f.name} (${f.rel}): ${f.phone||'—'}`).join('\n')}\n\nGerado em ${stamp}.`;
+    return `*FICHA DE EMERGÊNCIA*\n${p.name}${idade(p)?' — '+idade(p)+' (nasc. '+br(p.birth)+')':''}\nPeso: ${p.weight||'—'} kg · Tipo sanguíneo: ${p.sangue||'—'} · Convênio: ${p.convenio||'—'}\n\n*ALERGIAS: ${p.allergies||'não informado'}*${p.emgDoe===false?'':'\nDoenças e condições: '+(p.conditions||'não informado')}\n\n*Remédios em uso*\n${ms.map(m=>`- ${m.name} ${m.dose} (${m.times.join(', ')})`).join('\n')||'—'}${prn.length?'\n'+prn.map(m=>`- ${m.name} ${m.dose} (se necessário; última: ${lastDose(p,m)})`).join('\n'):''}\n\nMédico: ${p.medico||'—'}\n*Contatos*\n${p.family.map(f=>`${f.name} (${f.rel}): ${f.phone||'—'}`).join('\n')}\n\nGerado em ${stamp}.`;
   }
   if(type==='pac')return pacTxt(p,30);
   const lim=new Date();lim.setDate(lim.getDate()-7);const ev=p.events.filter(e=>pd(e.date)>=lim).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
@@ -947,19 +947,29 @@ function bindRel(){
   $('#sw').onclick=()=>log('WhatsApp');$('#se').onclick=()=>log('e-mail');$('#cp').onclick=()=>copyTxt($('#txt'));
   $$('[data-ok]').forEach(b=>b.onclick=()=>{const x=p.reports.find(y=>y.id===b.dataset.ok);sheet(`<h2>Registrar confirmação</h2><p class="muted">Quem respondeu CONFIRMO?</p><label class="f">Nome<input name="n" value="${esc(x.to||'')}" required></label><div class="row"><button class="btn pr" type="submit">Confirmar</button><button class="btn2" type="button" data-x>Cancelar</button></div>`,fd=>{x.ok=fd.get('n').trim();toast('Confirmação registrada')})});
 }
+const emgEd=p=>!!p&&!soVe(p)&&(podeMudar(p)||ehPaciente());
+function emgDoeSheet(){const p=P();if(!emgEd(p))return;
+  sheet(`<h2>Doença no cartão de emergência</h2><p class="muted">O que ${esc(Nm(nomePac(p)))} tem, para a equipe do SAMU ou do pronto-socorro saber.</p>
+  <label class="f">Doenças e condições<input name="c" value="${esc(p.conditions||'')}" placeholder="Ex.: epilepsia, diabetes"></label>
+  <label class="cb"><input type="checkbox" name="m" ${p.emgDoe===false?'':'checked'}> Mostrar no cartão de emergência</label>
+  <div class="row"><button class="btn pr" type="submit">Salvar</button><button class="btn2" type="button" id="edv">Voltar</button></div>`,fd=>{const c=(fd.get('c')||'').trim(),m=!!fd.get('m');if(c!==(p.conditions||''))registra(p,'Mudou as doenças para: '+(c||'nenhuma informada'));if(m!==(p.emgDoe!==false))registra(p,m?'Passou a mostrar a doença no cartão de emergência':'Tirou a doença do cartão de emergência');p.conditions=c;p.emgDoe=m;setTimeout(emgSheet,80)});
+  $('#edv').onclick=emgSheet}
 function emgSheet(){
-  const p=P(),ms=p.meds.filter(m=>m.active),txt=rText('emg');
+  const p=P(),ms=p.meds.filter(m=>m.active),txt=rText('emg'),edD=emgEd(p);
   sheet(`<h2 style="color:var(--acc)">Ficha de emergência</h2>
   <div class="alert"><b>Emergência agora?</b> Ligue para o SAMU: <b><a href="tel:192" style="color:inherit">192</a></b>. Mostre esta tela à equipe.</div>
   <div class="emg"><div style="font-size:24px;font-weight:700;line-height:1.15">${esc(p.name)}</div><div class="muted">${idade(p)?idade(p)+' · nasc. '+br(p.birth):'Idade não informada'}</div>
   <div class="al" style="margin-top:10px">Alergias: ${esc(p.allergies||'não informado')}</div>
-  <dl><dt>Condições</dt><dd>${esc(p.conditions||'—')}</dd><dt>Peso</dt><dd>${p.weight?esc(p.weight)+' kg':'—'}</dd><dt>Tipo sanguíneo</dt><dd>${esc(p.sangue||'—')}</dd><dt>Convênio</dt><dd>${esc(p.convenio||'—')}</dd><dt>Médico</dt><dd>${esc(p.medico||'—')}</dd>${p.mode==='hospital'?`<dt>Internado</dt><dd>${esc(p.hospital)}${p.leito?', leito '+esc(p.leito):''}</dd>`:''}</dl>
+  ${p.emgDoe===false?'':`<div style="margin-top:8px;font-size:18px;line-height:1.3"><b>Doenças:</b> ${p.conditions?esc(p.conditions):'<span class="muted">não informada</span>'}</div>`}
+  ${edD?`<div class="emgdoe" style="margin-top:8px"><label class="cb" style="margin:0"><input type="checkbox" id="edck" ${p.emgDoe===false?'':'checked'}> Mostrar a doença neste cartão</label><button class="btn2" type="button" id="edm" style="margin-top:6px">${p.conditions?'Mudar a doença':'Escrever a doença'}</button>${p.emgDoe===false?'<div class="muted" style="margin-top:4px">A doença não aparece no cartão, no WhatsApp nem no QR code.</div>':''}</div>`:''}
+  <dl><dt>Peso</dt><dd>${p.weight?esc(p.weight)+' kg':'—'}</dd><dt>Tipo sanguíneo</dt><dd>${esc(p.sangue||'—')}</dd><dt>Convênio</dt><dd>${esc(p.convenio||'—')}</dd><dt>Médico</dt><dd>${esc(p.medico||'—')}</dd>${p.mode==='hospital'?`<dt>Internado</dt><dd>${esc(p.hospital)}${p.leito?', leito '+esc(p.leito):''}</dd>`:''}</dl>
   <h3>Remédios em uso</h3><div style="font-size:16px">${ms.map(m=>`<div><b>${esc(m.name)} ${esc(m.dose)}</b> <span class="muted">${m.prn?'se necessário · última '+esc(lastDose(p,m)):esc(m.times.join(', '))}</span></div>`).join('')||'—'}</div>
   <h3>Contatos</h3>${p.family.map(f=>`<div><b>${esc(f.name)}</b> <span class="muted">(${esc(f.rel)})</span> ${f.phone?`<a href="tel:${esc(f.phone.replace(/\D/g,''))}" class="mono">${esc(f.phone)}</a>`:''}</div>`).join('')||'<div class="muted">Nenhum contato com telefone. Dá para cadastrar em Mais, Paciente, plano e ajustes, Contatos para relatórios.</div>'}</div>
   <div class="qr" id="qr">Gerando QR code…</div><p class="muted" style="text-align:center;margin:0">A equipe pode escanear para ler estes dados.</p>
   <pre id="etx" hidden>${esc(txt)}</pre>
   <div class="row" style="margin-top:14px"><a class="btn wa" href="${esc(waL(null,txt))}" target="_blank" rel="noopener">Enviar por WhatsApp</a><button class="btn2" type="button" id="ecp">Copiar</button><button class="btn2" type="button" data-x>Fechar</button></div>`,()=>{});
   $('#ecp').onclick=()=>copyTxt($('#etx'));
+  if(edD){$('#edck').onchange=e=>{p.emgDoe=e.target.checked;registra(p,p.emgDoe?'Passou a mostrar a doença no cartão de emergência':'Tirou a doença do cartão de emergência');save();emgSheet()};$('#edm').onclick=emgDoeSheet}
   loadQR().then(()=>{const q=$('#qr');if(!q)return;q.innerHTML='';new QRCode(q,{text:txt.replace(/\*/g,'').slice(0,900),width:188,height:188,correctLevel:QRCode.CorrectLevel.L})}).catch(()=>{const q=$('#qr');if(q)q.textContent='O QR code precisa de internet para ser gerado.'});
 }
 
@@ -973,7 +983,8 @@ function vPerfil(){
   <div class="two"><label class="f">Nascimento<input type="date" name="birth" value="${esc(p.birth)}"></label><label class="f">Peso (kg)<input name="weight" inputmode="decimal" value="${esc(p.weight)}"></label></div>
   <div class="two"><label class="f">Tipo sanguíneo<select name="sangue">${['','A+','A-','B+','B-','AB+','AB-','O+','O-'].map(v=>`<option value="${v}" ${v===p.sangue?'selected':''}>${v||'Não sei'}</option>`).join('')}</select></label><label class="f">Convênio<input name="convenio" value="${esc(p.convenio)}"></label></div>
   <label class="f">Alergias (separe por vírgula)<input name="allergies" value="${esc(p.allergies)}"></label>
-  <label class="f">Diagnósticos / condições<input name="conditions" value="${esc(p.conditions)}"></label>
+  <label class="f">Doenças e condições<input name="conditions" value="${esc(p.conditions)}" placeholder="Ex.: epilepsia, diabetes"></label>
+  <label class="cb"><input type="checkbox" name="emgDoe" ${p.emgDoe===false?'':'checked'}> Mostrar a doença no cartão de emergência</label>
   <label class="f">Médico de referência<input name="medico" value="${esc(p.medico)}"></label>
   <label class="f">WhatsApp do paciente (para o lembrete)<input name="tel" type="tel" inputmode="tel" value="${esc(p.tel)}" placeholder="com DDD"></label>
   <label class="f">Onde o paciente está<div class="seg"><label><input type="radio" name="mode" value="casa" ${p.mode==='casa'?'checked':''}><span>Em casa</span></label><label><input type="radio" name="mode" value="hospital" ${p.mode==='hospital'?'checked':''}><span>Internado</span></label></div></label>
@@ -992,7 +1003,7 @@ function vPerfil(){
 function bindPerfil(){
   const p=P(),f=$('#pf');
   f.querySelectorAll('[name=mode]').forEach(r=>r.onchange=()=>$('#hf').style.display=r.value==='hospital'?'block':'none');
-  f.onsubmit=e=>{e.preventDefault();if(!podeMudar(p))return toast('Só o responsável muda os dados do paciente.');const d=new FormData(f),er=pacErro(d);if(er)return toast(er);const al0=p.allergies;for(const k of ['name','birth','weight','sangue','convenio','allergies','conditions','medico','tel','mode','hospital','leito','setor'])p[k]=(d.get(k)||'').trim();p.weight=p.weight.replace(',','.');if(al0!==p.allergies)registra(p,'Mudou as alergias para: '+(p.allergies||'nenhuma informada'));save();render();toast('Paciente salvo')};
+  f.onsubmit=e=>{e.preventDefault();if(!podeMudar(p))return toast('Só o responsável muda os dados do paciente.');const d=new FormData(f),er=pacErro(d);if(er)return toast(er);const al0=p.allergies;for(const k of ['name','birth','weight','sangue','convenio','allergies','conditions','medico','tel','mode','hospital','leito','setor'])p[k]=(d.get(k)||'').trim();p.emgDoe=!!d.get('emgDoe');p.weight=p.weight.replace(',','.');if(al0!==p.allergies)registra(p,'Mudou as alergias para: '+(p.allergies||'nenhuma informada'));save();render();toast('Paciente salvo')};
   $('#addF').onclick=()=>famSheet();$$('[data-ef]').forEach(b=>b.onclick=()=>famSheet(p.family.find(x=>x.id===b.dataset.ef)));
   {const u=$('select#usr');if(u)u.onchange=e=>{S.user=e.target.value;save();render()}}
   if(!podeMudar(p)){f.querySelectorAll('input,select,textarea').forEach(e=>e.disabled=true);f.insertAdjacentHTML('afterbegin','<p class="muted" style="margin:0 2px 8px">Só o responsável muda os dados do paciente.</p>')}
@@ -1817,7 +1828,7 @@ function pacienteSheet(){if(limitePacientes())return;
   sheet(`<h2>Cadastrar o paciente</h2><p class="muted" style="margin-top:-6px">Passo 1 de 4. Só o nome é obrigatório. O resto ajuda o cuidador e entra no relatório do médico.</p>
   <label class="f">Nome do paciente<input name="name" required autocomplete="off"></label>
   <div class="two"><label class="f">Nascimento<input type="date" name="birth"></label><label class="f">WhatsApp do paciente<input name="tel" type="tel" inputmode="tel" placeholder="com DDD"></label></div>
-  <label class="f">O que a pessoa tem (doenças, cirurgias)<input name="conditions"></label>
+  <label class="f">Doenças e condições (aparecem no cartão de emergência)<input name="conditions" placeholder="Ex.: epilepsia, diabetes"></label>
   <label class="f">Alergias (separe por vírgula)<input name="allergies"></label>
   <label class="f">Médico de referência<input name="medico"></label>
   <div class="row"><button class="btn pr" type="submit">Salvar e cadastrar os remédios</button><button class="btn2" type="button" data-x>Cancelar</button></div>`,fd=>{const g=k=>(fd.get(k)||'').trim(),er=pacErro(fd);if(er){toast(er);return false}
