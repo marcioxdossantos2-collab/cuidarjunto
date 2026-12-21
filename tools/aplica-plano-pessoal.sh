@@ -30,7 +30,9 @@ if grep -q "\['familia', 'profissional'\]" $FN/assinar/index.ts; then
 fi
 grep -n "includes(plano)" $FN/assinar/index.ts | cut -c1-160
 echo "######## ADMIN"
-cp "$R/supabase/functions/admin/index.ts" $FN/admin/index.ts && cp "$R/app/email-cobranca.js" $FN/admin/timbrado.js && grep -c "'Pessoal'" $FN/admin/index.ts
+# só troca se a única diferença for a linha do nome do plano no e-mail de atraso
+N=$(diff "$FN/admin/index.ts" "$R/supabase/functions/admin/index.ts" | grep -c '^[<>]')
+if [ "$N" = 2 ]; then cp "$R/supabase/functions/admin/index.ts" $FN/admin/index.ts && echo "admin atualizado: $(grep -c "'Pessoal'" $FN/admin/index.ts)"; else echo "ADMIN NAO TROCADO: diferenca de $N linhas"; fi
 docker restart supabase-edge-functions >/dev/null && echo "funcoes reiniciadas"
 sleep 12
 docker ps --filter name=supabase-edge-functions --format '{{.Names}} {{.Status}}'
