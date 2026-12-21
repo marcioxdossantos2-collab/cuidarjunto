@@ -615,15 +615,28 @@ function vDoses(p,items,isT,fut,nm){const meds=items.filter(i=>i.kind==='med'),s
   return h+'</div>'}
 function vAcomp(p,items,isT,fut,nm,lab,sau){const procs=items.filter(i=>i.kind==='proc');
   let h=`${isT?`<div class="greet"><b>${sau}, ${esc(String(S.user||'').split(' ')[0])}</b><span class="muted">Veja se ${esc(nm)} tomou os remédios hoje.</span></div>`:''}<div class="dnav"><button type="button" data-d="-1" aria-label="Dia anterior">‹</button><button type="button" class="dcen" id="cal" aria-label="Abrir calendário do mês"><b>${lab}</b><span class="muted">${br(day)} ▾</span></button><button type="button" data-d="1" aria-label="Próximo dia">›</button></div>
-  ${isT?nomeCard(p):''}${vDoses(p,items,isT,fut,nm)}${isT?pacStatusH(p)+pacAviso(p)+locCardFam(p):''}${apptCard(p)}${isT?quick(p,true):''}`;
+  ${isT?nomeCard(p):''}${vDoses(p,items,isT,fut,nm)}${isT?pacStatusH(p)+pacAviso(p)+locCardFam(p):''}${apptCard(p)}${isT?quick(p,true)+famBlocos(p):''}`;
   if(procs.length)h+=`<h3>Outros cuidados ${isT?'de hoje':'do dia'}</h3><div class="dzl dzc2">${procs.map(i=>{const x=doseInfo(p,day,i,isT&&!fut,nm);return `<div class="dz d-${x.cl}"><span class="dzi" aria-hidden="true">${x.ic}</span><div class="dzb"><div class="dzt"><b class="mono">${i.t}</b> ${esc(i.title)}</div><div class="dzs"><b>${x.tx==='Tomou'?'Feito':x.tx==='Não tomou'?'Não feito':x.tx}</b> · ${x.sub}</div></div></div>`}).join('')}</div>`;
   const prn=p.meds.filter(m=>m.active&&m.prn);
   if(prn.length&&isT)h+=`<h3>Se necessário</h3>`+prn.map(m=>{const s=prnState(p,m),td=p.prnLog.filter(x=>x.medId===m.id&&x.date===day);
     return `<div class="prn">${medIco(m)}<div class="bd"><div class="nm">${esc(m.name)} ${esc(m.dose)}</div><div class="muted">${esc(m.prnWhy||m.ind)}</div>${td.length?`<span class="pill p-feito">Tomou hoje às ${td.map(x=>esc(x.time)).join(', ')}</span>`:s.last?`<div class="muted">Última vez: ${brs(s.last.date)} às ${esc(s.last.time)}</div>`:'<div class="muted">Não tomou hoje</div>'}</div></div>`}).join('');
   if(isT)h+=quemCard(p);
   return h+`<div class="row" style="margin-top:18px"><button type="button" class="btn pr" id="goRel" style="width:100%">Enviar relatório do dia</button></div>`}
+// quem acompanha vê, num lugar só, o estoque, as crises e sintomas, os remédios, os sinais, as consultas e as receitas do paciente
+function famBlocos(p){if(p.demo||ehPaciente())return'';const n=esc(pdeN(p)),bx=pacBaixo(p),nx=pacProx(p)[0],nr=(p.receitas||[]).length,am=p.meds.filter(m=>m.active).length,pm=pacMes(p);
+  const on=k=>pfV(p.pacF,k)!=='off',IK={regs:IC.al,vit:IC.vit,rec:IC.cam,cons:IC.cal,cal:IC.cal,rel:IC.doc};
+  const b=(k,ic,t,sm)=>on(k)?`<button type="button" data-fam="${k}"><span class="ib ${ic}">${IK[k]||IC.med}</span><b>${t}</b><small>${esc(sm)}</small></button>`:'';
+  const l=[b('regs','al','Crises e sintomas',pm==='ver o mês'?'nada registrado no mês':pm),
+    b('est','med','Estoque',bx.length?bx.length+(bx.length>1?' remédios acabando':' remédio acabando'):'quanto falta de cada um'),
+    b('cal','proc','Agenda do mês','crises, sintomas e consultas'),
+    b('cons','med','Consultas',nx?apWhen(nx):'nenhuma marcada'),
+    b('meds','med','Remédios',am+' em uso'),
+    b('vit','vit','Pressão e sinais',ultVit(p)),
+    b('rec','proc','Receitas',nr?nr+(nr>1?' guardadas':' guardada'):'nenhuma guardada'),
+    b('rel','proc','Resumo para o médico','últimos 7 ou 30 dias')].join('');
+  return l?`<h3>Estoque e registros de ${n}</h3><div class="qa pqa" id="fqa">${l}</div>`:''}
 function bindHoje(){
-  const p=P();bindPac(p);locBindB();locBindFam(p);pacStatusBind(p);pushBind(p);{const l=$('#locl');if(l)l.onclick=locConsent}
+  const p=P();bindPac(p);$$('[data-fam]').forEach(x=>x.onclick=()=>{const k=x.dataset.fam;if(k==='regs')pRegsVer();else if(k==='est')pEstSheet();else if(k==='meds')pMedsSheet();else if(k==='vit')pVitVer();else if(k==='cons')pConsSheet();else if(k==='rec')pRecSheet();else if(k==='cal'){pcM=null;pcalSheet()}else if(k==='rel')pRelSheet(7)});locBindB();locBindFam(p);pacStatusBind(p);pushBind(p);{const l=$('#locl');if(l)l.onclick=locConsent}
   $$('[data-d]').forEach(b=>b.onclick=()=>shiftDay(Number(b.dataset.d)));
   const cl=$('#cal');if(cl)cl.onclick=()=>{calM=null;calSheet()};
   const hb=$('#hoBtn');if(hb)hb.onclick=hoSheet;const rb=$('#relBtn');if(rb)rb.onclick=()=>{rtype='dia';go('rel')};const db=$('#dBtn');if(db){db.onclick=()=>{go('ocorr');setTimeout(()=>$('#dtx')?.focus(),350)};$('#calBtn').onclick=()=>{calM=null;calSheet()}}
@@ -1930,8 +1943,11 @@ function pfSheet(){const p=P(),first=esc(p.name.split(' ')[0]);
     const nf=pfDe(fd);if(JS(nf)===JS(pfNorm(p.pacF)))return;const lv=pfV(p.pacF,'loc');p.pacF=nf;if(lv==='ver'&&nf.loc==='off'&&NV&&NV.sb)NV.sb.rpc('loc_apagar',{pid:p.id}).then(()=>{},()=>{});registra(p,'Mudou o que o paciente vê e faz');toast('Pronto. '+p.name.split(' ')[0]+' vê a mudança na próxima atualização.')})}
 function pacCuid(p){const c=pf(p,'cuid');if(c==='off')return'';const d=dkey(),its=agendaDia(p,d).filter(i=>i.kind==='proc');if(!its.length)return'';
   return `<h3>Cuidados de hoje</h3><div class="list ppl" id="pcui">${its.map(i=>{const ch=p.checks[d]?.[i.k],ok=ch&&ch.status==='feito';return `<div class="it"><div style="font-size:18px;flex:1"><b class="mono">${esc(i.t)}</b> ${esc(i.title)}${i.obs?`<div class="muted">${esc(i.obs)}</div>`:''}${ok?`<div class="muted">feito${ch.at?' às '+esc(ch.at):''}${ch.by&&ch.by!==S.user?' por '+esc(ch.by):''}</div>`:''}</div>${c!=='edit'?'':ok?(ch.by===S.user?`<button type="button" class="btn2" data-pdes="${esc(i.k)}">Desfazer</button>`:''):`<button type="button" class="btn2" data-pfz="${esc(i.k)}" style="min-height:48px">Fiz</button>`}</div>`}).join('')}</div>`}
+// o paciente segue o que a família liberou; quem acompanha muda só se o papel deixar
+const pedOk=(p,k)=>ehPaciente()?pf(p,k)==='edit':k==='cons'?!soVe(p):podeMudar(p)&&!soVe(p);
+const pdeN=p=>Nm(nomePac(p));
 function pVitVer(){const p=P(),vs=p.vitals.slice().sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)).slice(0,15);
-  sheet(`<h2>Pressão e sinais vitais</h2><p class="muted" style="margin-top:-6px">As últimas medidas. Quem cuida de você registra.</p>
+  sheet(`<h2>Pressão e sinais vitais</h2><p class="muted" style="margin-top:-6px">${ehPaciente()?'As últimas medidas. Quem cuida de você registra.':'As últimas medidas de '+esc(pdeN(p))+'. Para registrar uma nova, use Mais, Sinais vitais.'}</p>
   <div class="list">${vs.map(v=>`<div class="it"><div style="flex:1"><b>${esc(VT[v.k].n)}: ${esc(fmtV(v))}</b>${out(p,v)?' <span class="pill p-atrasado">fora da faixa</span>':''}<div class="muted">${esc(brs(v.date))} às ${esc(v.time)}${v.by?' · '+esc(v.by):''}</div></div></div>`).join('')||EMPTY('Nenhuma medida ainda.')}</div>
   <div class="row" style="margin-top:12px"><button class="btn2" type="button" data-x style="flex:1">Fechar</button></div>`,()=>{})}
 function pRegsVer(){const p=P(),lim=dkey(new Date(Date.now()-29*864e5)),ev=p.events.filter(e=>e.date>=lim).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
@@ -1946,8 +1962,8 @@ function vitDe(p,e){return p.vitals.filter(v=>v.evId===e.id).map(v=>VT[v.k].n+' 
 function adesTxt(p,m){let f=0,t=0;const hoje=dkey(),agora=hm();for(let i=6;i>=0;i--){const dk=dkey(new Date(Date.now()-i*864e5));if(m.desde&&dk<dkey(new Date(m.desde)))continue;
   agendaDia(p,dk).filter(it=>it.kind==='med'&&String(it.k).startsWith('m:'+m.id+':')&&(dk<hoje||it.t<=agora||p.checks[dk]?.[it.k])).forEach(it=>{t++;if(p.checks[dk]?.[it.k]?.status==='feito')f++})}
   return t?`Últimos 7 dias: marcou Tomei em ${f} de ${t} ${t===1?'dose':'doses'}`:'Ainda sem doses para conferir'}
-function pMedsSheet(){const p=P(),ms=p.meds.slice().sort((a,b)=>(b.active-a.active)),ed=pf(p,'meds')==='edit';
-  sheet(`<h2>Meus remédios</h2><p class="muted" style="margin-top:-6px">${ed?'Cadastre os remédios que você toma. Quem acompanha você vê a lista e se você marcou Tomei.':'Estes são os remédios que quem cuida de você cadastrou.'}</p>
+function pMedsSheet(){const p=P(),ms=p.meds.slice().sort((a,b)=>(b.active-a.active)),ed=pedOk(p,'meds'),eu=ehPaciente();
+  sheet(`<h2>${eu?'Meus remédios':'Remédios de '+esc(pdeN(p))}</h2><p class="muted" style="margin-top:-6px">${!eu?'A lista de remédios de '+esc(pdeN(p))+' e quantas doses foram marcadas como tomadas nos últimos 7 dias.':ed?'Cadastre os remédios que você toma. Quem acompanha você vê a lista e se você marcou Tomei.':'Estes são os remédios que quem cuida de você cadastrou.'}</p>
   <div class="list">${ms.map(m=>`<div class="it"><div style="flex:1"><b>${esc(m.name)} ${esc(m.dose)}</b>${m.active?'':' <span class="pill p-pendente">suspenso</span>'}<div class="muted">${m.prn?'Só quando precisar':esc(varia(m)?m.times.map(t=>t+' ('+fq(qtd(m,t))+')').join(', '):m.times.join(', '))}${m.stock!==''&&m.stock!=null?' · tem '+esc(fq(m.stock))+' '+esc(m.unit||''):''}</div>${m.active&&!m.prn?`<div class="muted">${esc(adesTxt(p,m))}</div>`:''}</div>${ed?`<button type="button" class="btn2" data-pmd="${esc(m.id)}">Mudar</button>`:''}</div>`).join('')||EMPTY('Nenhum remédio cadastrado.')}</div>
   <div class="row" style="margin-top:12px">${ed?'<button type="button" class="btn pr" id="pmnew" style="flex:1">+ Cadastrar remédio</button>':''}<button type="button" class="btn2" data-x ${ed?'':'style="flex:1"'}>Fechar</button></div>`,()=>{});
   const pn=$('#pmnew');if(pn)pn.onclick=()=>medSheet();$$('[data-pmd]').forEach(b=>b.onclick=()=>medSheet(p.meds.find(x=>x.id===b.dataset.pmd)))}
@@ -1994,7 +2010,7 @@ function recVer(r){if(!r)return;const p=P(),pode=recPode(p)&&(!ehPaciente()||r.p
   <div class="row" style="margin-top:12px">${pode?'<button class="btn2" type="button" id="rcdel">Excluir</button>':''}<button class="btn2" type="button" data-x>Fechar</button></div>`,()=>{});
   const d=$('#rcdel');if(d)d.onclick=()=>{if(d.dataset.c){p.receitas=p.receitas.filter(x=>x!==r);registra(p,'Excluiu a foto: '+(r.tipo||'Receita'));close();save();render();toast('Foto excluída')}else{d.dataset.c=1;d.textContent='Confirmar exclusão'}}}
 function pRecSheet(){const p=P(),l=recLista(p),pode=recPode(p);
-  sheet(`<h2>Minhas receitas</h2><div>${l.length?l.map(recRow).join(''):EMPTY(pode?'Nenhuma receita guardada ainda. Fotografe a receita para ter sempre à mão.':'Nenhuma receita guardada ainda.')}</div>
+  sheet(`<h2>${ehPaciente()?'Minhas receitas':'Receitas de '+esc(pdeN(p))}</h2><div>${l.length?l.map(recRow).join(''):EMPTY(pode?'Nenhuma receita guardada ainda. Fotografe a receita para ter sempre à mão.':'Nenhuma receita guardada ainda.')}</div>
   <div class="row" style="margin-top:10px">${pode?'<button class="btn pr" type="button" id="addRec">+ Guardar receita</button>':''}<button class="btn2" type="button" data-x>Fechar</button></div>`,()=>{});recBind(p)}
 // remédios em uso, para o relatório
 const emUso=p=>p.meds.filter(m=>m.active!==false).map(m=>`- ${m.name}${m.dose?' '+m.dose:''}: ${m.prn?'só quando precisar':(m.times||[]).length?m.times.map(t=>t+(m.per||m.doses?' ('+fq(qtd(m,t))+' '+(m.unit||'')+')':'')).join(', '):'sem horário'}${m.src==='paciente'?' · cadastrado pelo paciente':''}`);
@@ -2089,7 +2105,7 @@ function regSheet(cat,e,dk){const p=P();if(ehPaciente()&&pf(p,'regs')!=='edit')r
   const dl=$('#rgdel');if(dl)dl.onclick=()=>{if(dl.dataset.c){p.events=p.events.filter(y=>y!==e);close();save();render();toast('Registro excluído')}else{dl.dataset.c=1;dl.textContent='Confirmar exclusão'}}}
 
 let pcM=null;
-function pcalSheet(){const p=P(),sR=pf(p,'regs')!=='off',sC=pf(p,'cons')!=='off',sE=pf(p,'regs')==='edit'||pf(p,'cons')==='edit';pcM=pcM||pd(dkey().slice(0,8)+'01');const y=pcM.getFullYear(),m=pcM.getMonth(),first=new Date(y,m,1).getDay(),nd=new Date(y,m+1,0).getDate();let cells='',nc=0,ns=0,na=0;
+function pcalSheet(){const p=P(),sR=pf(p,'regs')!=='off',sC=pf(p,'cons')!=='off',sE=ehPaciente()&&(pf(p,'regs')==='edit'||pf(p,'cons')==='edit');pcM=pcM||pd(dkey().slice(0,8)+'01');const y=pcM.getFullYear(),m=pcM.getMonth(),first=new Date(y,m,1).getDay(),nd=new Date(y,m+1,0).getDate();let cells='',nc=0,ns=0,na=0;
   for(let i=0;i<first;i++)cells+='<span></span>';
   for(let d=1;d<=nd;d++){const dk=`${y}-${pad(m+1)}-${pad(d)}`,ev=sR?p.events.filter(e=>e.date===dk):[],cr=epSum(ev.filter(e=>catDe(e)==='crise')),si=epSum(ev)-cr,co=sC?p.appts.filter(a=>a.date===dk).length:0;nc+=cr;ns+=si;na+=co;
     const lb=[cr?cr+(cr>1?' crises':' crise'):'',si?si+(si>1?' sintomas':' sintoma'):'',co?co+(co>1?' consultas':' consulta'):''].filter(Boolean).join(', ');
@@ -2103,7 +2119,7 @@ function pcalSheet(){const p=P(),sR=pf(p,'regs')!=='off',sC=pf(p,'cons')!=='off'
   <div class="row"><button class="btn2" type="button" data-x style="flex:1">Fechar</button></div>`,()=>{});
   $('#pcp1').onclick=()=>{pcM=new Date(y,m-1,1);pcalSheet()};$('#pcn1').onclick=()=>{pcM=new Date(y,m+1,1);pcalSheet()};
   $$('[data-pcd]').forEach(b=>b.onclick=()=>pDiaSheet(b.dataset.pcd))}
-function pDiaSheet(dk){const p=P(),ev=p.events.filter(e=>e.date===dk).sort((a,b)=>String(a.time).localeCompare(String(b.time))),ap=p.appts.filter(a=>a.date===dk),fut=dk>dkey(),pc=dayPc(p,dk),le=soVe(p),rR=pf(p,'regs'),rC=pf(p,'cons'),rV=pf(p,'vit');
+function pDiaSheet(dk){const p=P(),ev=p.events.filter(e=>e.date===dk).sort((a,b)=>String(a.time).localeCompare(String(b.time))),ap=p.appts.filter(a=>a.date===dk),fut=dk>dkey(),pc=dayPc(p,dk),le=soVe(p)||!ehPaciente(),rR=pf(p,'regs'),rC=pf(p,'cons'),rV=pf(p,'vit');
   sheet(`<h2>${esc(capi(pd(dk).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})))}</h2>
   ${pc!==null?`<p class="muted" style="margin-top:-6px">Remédios: ${Math.round(pc*100)}% das doses marcadas como tomadas.</p>`:''}
   <div class="list">${(rR==='off'?[]:ev).map(e=>`<div class="it"><div style="flex:1"><b>${esc(e.tipo)}</b> <span class="muted">às ${esc(e.time)}${esc(evMais(e))}</span>${e.desc?`<div class="muted">${esc(e.desc)}</div>`:''}<div class="muted">Registrado por ${esc(e.by)}</div></div>${!le&&rR==='edit'&&e.by===S.user&&e.src==='paciente'?`<button type="button" class="btn2" data-pev="${esc(e.id)}">Editar</button>`:''}</div>`).join('')}${(rV==='off'?[]:p.vitals.filter(v=>v.date===dk)).map(v=>`<div class="it"><div style="flex:1"><b>${esc(VT[v.k].n)}: ${esc(fmtV(v))}</b>${out(p,v)?' <span class="pill p-atrasado">fora da faixa</span>':''} <span class="muted">às ${esc(v.time)}</span>${v.note?`<div class="muted">${esc(v.note)}</div>`:''}</div></div>`).join('')}${(rC==='off'?[]:ap).map(a=>`<div class="it"><div style="flex:1"><b>${esc(a.kind)}: ${esc(a.esp)}</b><div class="muted">às ${esc(a.time)}${a.prof?' · '+esc(a.prof):''}${a.local?' · '+esc(a.local):''}</div></div>${le||rC!=='edit'?'':`<button type="button" class="btn2" data-pap="${esc(a.id)}">Abrir</button>`}</div>`).join('')}${!ev.length&&!ap.length&&!p.vitals.some(v=>v.date===dk)?EMPTY(fut?'Nada marcado neste dia.':'Nada registrado neste dia.'):''}</div>
@@ -2113,15 +2129,15 @@ function pDiaSheet(dk){const p=P(),ev=p.events.filter(e=>e.date===dk).sort((a,b)
   $$('[data-pev]').forEach(b=>b.onclick=()=>{const e=p.events.find(x=>x.id===b.dataset.pev);if(e)regSheet(catDe(e),e)});
   $$('[data-pap]').forEach(b=>b.onclick=()=>apptSheet(p.appts.find(a=>a.id===b.dataset.pap)));
   $$('[data-pnv]').forEach(b=>b.onclick=()=>{const k=b.dataset.pnv;if(k==='cons'){apptSheet();const di=$('#sheet [name=date]');if(di)di.value=dk}else regSheet(k,null,dk)})}
-function pConsSheet(){const p=P(),ed=pf(p,'cons')==='edit',up=pacProx(p),past=p.appts.filter(a=>a.done||a.date<dkey()).sort((x,y)=>(y.date+y.time).localeCompare(x.date+x.time)).slice(0,3);
+function pConsSheet(){const p=P(),ed=pedOk(p,'cons'),eu=ehPaciente(),up=pacProx(p),past=p.appts.filter(a=>a.done||a.date<dkey()).sort((x,y)=>(y.date+y.time).localeCompare(x.date+x.time)).slice(0,3);
   const row=a=>`<div class="it" ${ed?`data-pap="${esc(a.id)}" role="button" tabindex="0" style="cursor:pointer"`:''}><div style="flex:1"><b>${esc(a.kind)}: ${esc(a.esp)}</b><div class="muted">${esc(apWhen(a))}${a.prof?' · '+esc(a.prof):''}${a.local?' · '+esc(a.local):''}</div>${a.orient?`<div class="muted">Orientação: ${esc(a.orient)}</div>`:''}</div>${ed?'<span class="chev">›</span>':''}</div>`;
-  sheet(`<h2>Minhas consultas</h2><p class="muted" style="margin-top:-6px">${ed?'Anote as consultas e exames que você marcou. A família vê a data e o horário.':'Aqui ficam as consultas e exames marcados para você.'}</p>
+  sheet(`<h2>${eu?'Minhas consultas':'Consultas de '+esc(pdeN(p))}</h2><p class="muted" style="margin-top:-6px">${!eu?'As consultas e os exames de '+esc(pdeN(p))+(ed?'. Toque numa consulta para ver ou mudar.':'.'):ed?'Anote as consultas e exames que você marcou. A família vê a data e o horário.':'Aqui ficam as consultas e exames marcados para você.'}</p>
   ${up.length?`<h3>Próximas</h3><div class="list">${up.map(row).join('')}</div>`:EMPTY('Nenhuma consulta anotada.')}
   ${past.length?`<h3>Já aconteceram</h3><div class="list">${past.map(row).join('')}</div>`:''}
   <div class="row" style="margin-top:12px">${ed?'<button type="button" class="btn pr" id="pcnew" style="flex:1">+ Anotar consulta ou exame</button>':''}<button type="button" class="btn2" data-x ${ed?'':'style="flex:1"'}>Fechar</button></div>`,()=>{});
   const pcn=$('#pcnew');if(pcn)pcn.onclick=()=>apptSheet();$$('#sheet [data-pap]').forEach(b=>b.onclick=()=>apptSheet(p.appts.find(a=>a.id===b.dataset.pap)))}
-function pEstSheet(){const p=P(),ms=p.meds.filter(m=>m.active),ed=pf(p,'est')==='edit';
-  sheet(`<h2>Meus remédios em casa</h2><p class="muted" style="margin-top:-6px">${ed?'Quando você marca Tomei, a quantidade baixa sozinha. Quando comprar, some aqui.':'Aqui você vê quanto falta de cada remédio. Quem cuida de você atualiza o estoque.'}</p>
+function pEstSheet(){const p=P(),ms=p.meds.filter(m=>m.active),ed=pedOk(p,'est'),eu=ehPaciente(),n=esc(pdeN(p));
+  sheet(`<h2>${eu?'Meus remédios em casa':'Estoque de '+n}</h2><p class="muted" style="margin-top:-6px">${!eu?(ed?'Quando '+n+' marca Tomei, a quantidade baixa sozinha. Quando comprar mais, some aqui.':'Quanto falta de cada remédio de '+n+'.'):ed?'Quando você marca Tomei, a quantidade baixa sozinha. Quando comprar, some aqui.':'Aqui você vê quanto falta de cada remédio. Quem cuida de você atualiza o estoque.'}</p>
   <div class="list">${ms.map(m=>{const dl=daysLeft(m),tem=m.stock!==''&&m.stock!=null;return `<div class="it"><div style="flex:1"><b>${esc(m.name)} ${esc(m.dose)}</b><div class="muted">${tem?`Tem ${esc(fq(m.stock))} ${esc(m.unit||'')}${dl!=null?` · dá para ${dl} ${dl===1?'dia':'dias'}`:m.prn?' · só quando precisar':''}`:'Quantidade não informada'}</div>${dl!=null&&dl<=7?`<span class="pill p-atrasado">${dl<=0?'Acabou':'Está acabando'}</span>`:''}</div>${ed?`<button type="button" class="btn2" data-pes="${esc(m.id)}">${tem?'Comprei mais':'Informar'}</button>`:''}</div>`}).join('')||EMPTY('Nenhum remédio cadastrado.')}</div>
   <div id="pesf"></div><div class="row"><button class="btn2" type="button" data-x style="flex:1">Fechar</button></div>`,()=>{});
   $$('[data-pes]').forEach(b=>b.onclick=()=>{const m=p.meds.find(x=>x.id===b.dataset.pes);if(!m)return;const tem=m.stock!==''&&m.stock!=null,u=esc(m.unit||'unidades');
@@ -2144,11 +2160,11 @@ function pacTxt(p,n){const D=pacDados(p,n),um=emUso(p),rc=recLista(p),now=new Da
   const vf=D.vi.filter(v=>out(p,v)),vl=D.vi.slice(-12).map(v=>`- ${brs(v.date)} ${v.time} · ${VT[v.k].n} ${fmtV(v)}${out(p,v)?' (fora da faixa)':''}${v.evId?' (na hora de uma crise ou sintoma)':''}`).join('\n');
   return `*RELATÓRIO DE ${String(p.name).toUpperCase()} — ÚLTIMOS ${n} DIAS*\n${br(D.ik)} a ${br(D.hoje)}\n\n*Remédios em uso (${um.length})*\n${um.join('\n')||'Nenhum cadastrado.'}\n\n*Se tomou os remédios*\n${D.pc===null?'Sem doses marcadas no período.':`Tomou ${D.pc}% das doses marcadas no app.`}${D.nao.length?'\nNão tomou: '+D.nao.slice(-5).join('; ')+(D.nao.length>5?` (e mais ${D.nao.length-5})`:''):''}\n\n*Crises (${epSum(D.cr)})*\n${D.cr.map(li).join('\n')||'Nenhuma registrada.'}\n\n*Sintomas (${epSum(D.si)})*\n${D.si.map(li).join('\n')||'Nenhum registrado.'}\n\n*Sinais vitais (${D.vi.length} ${D.vi.length===1?'medição':'medições'}${vf.length?', '+vf.length+' fora da faixa':''})*\n${vl||'Nenhuma medição no período.'}${D.vi.length>12?'\n(mostrando as 12 mais recentes)':''}\n\n*Próximas consultas*\n${D.ap.map(a=>`- ${br(a.date)} ${a.time} · ${a.kind}: ${a.esp}${a.prof?' · '+a.prof:''}`).join('\n')||'Nenhuma anotada.'}${D.bx.length?`\n\n*Remédios acabando*\n${D.bx.map(x=>`- ${x.m.name} ${x.m.dose}: ${x.d<=0?'acabou':'dá para '+x.d+(x.d===1?' dia':' dias')}`).join('\n')}`:''}${rc.length?`\n\n*Receitas guardadas no app (${rc.length})*\n${rc.slice(0,6).map(r=>`- ${r.data?brs(r.data)+' · ':''}${r.tipo}${r.tit?': '+r.tit:''}`).join('\n')}${rc.length>6?'\n(e mais '+(rc.length-6)+')':''}\nAs fotos estão no app.`:''}\n\nEnviado por ${S.user} em ${now.toLocaleDateString('pt-BR')} ${hm(now)}.`}
 function pRelSheet(n){const p=P(),D=pacDados(p,n),txt=pacTxt(p,n);
-  sheet(`<h2>Meu relatório</h2><div class="seg" role="radiogroup" aria-label="Período">${[7,30].map(v=>`<label><input type="radio" name="prper" value="${v}" ${v===n?'checked':''}><span>${v} dias</span></label>`).join('')}</div>
+  sheet(`<h2>${ehPaciente()?'Meu relatório':'Resumo de '+esc(pdeN(p))}</h2><div class="seg" role="radiogroup" aria-label="Período">${[7,30].map(v=>`<label><input type="radio" name="prper" value="${v}" ${v===n?'checked':''}><span>${v} dias</span></label>`).join('')}</div>
   <div class="prs"><div><b>${D.pc===null?'—':D.pc+'%'}</b><span>dos remédios tomados</span></div><div><b>${epSum(D.cr)}</b><span>${epSum(D.cr)===1?'crise':'crises'}</span></div><div><b>${epSum(D.si)}</b><span>${epSum(D.si)===1?'sintoma':'sintomas'}</span></div><div><b>${D.vi.length}</b><span>${D.vi.length===1?'medição':'medições'} de sinais</span></div><div><b>${D.ap.length?esc(brs(D.ap[0].date)):'—'}</b><span>próxima consulta</span></div><div><b>${p.meds.filter(m=>m.active!==false).length}</b><span>remédios em uso</span></div></div>
   <pre class="prev" id="ptxt">${esc(txt)}</pre>
   <div class="row"><a class="btn wa" id="pwa" href="${esc(waL(null,txt))}" target="_blank" rel="noopener">Enviar no WhatsApp</a><button class="btn2" type="button" id="pcp">Copiar</button><button class="btn2" type="button" data-x>Fechar</button></div>
-  <p class="muted">A família já vê tudo isso no app. Para a consulta, mostre esta tela ou envie no WhatsApp para o médico.</p>`,()=>{});
+  <p class="muted">${ehPaciente()?'A família já vê tudo isso no app. ':''}Para a consulta, mostre esta tela ou envie no WhatsApp para o médico.</p>`,()=>{});
   $$('[name=prper]').forEach(r=>r.onchange=()=>pRelSheet(Number(r.value)));$('#pcp').onclick=()=>copyTxt($('#ptxt'))}
 
 
