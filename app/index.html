@@ -479,7 +479,8 @@ nav.tabs button[aria-current=page] svg{background:var(--g2);stroke:#fff}
 /* ilustrações */
 .empty{border:0;background:var(--app);box-shadow:var(--sh);border-radius:22px;padding:24px 20px;font-size:16.5px;color:var(--ink)}
 .empty.art2 img{display:block;width:132px;height:132px;border-radius:50%;margin:0 auto 14px}
-.list .empty{box-shadow:none}
+.list .empty,.tl .empty{box-shadow:none}.tl:has(>.empty)::before{display:none}
+.btn.wa{text-align:center;justify-content:center}
 .tdf{display:flex;align-items:center;gap:14px;margin-top:14px;background:var(--okbg);border-radius:18px;padding:10px 14px 10px 10px}.tdf img{width:84px;height:84px;border-radius:14px;flex:none}.tdf b{font-size:19px;color:var(--ok);line-height:1.2}
 .stp0::before{content:"";display:block;height:158px;margin:-16px -16px 16px;border-radius:22px 22px 0 0;background:#bfe3e8 url(/img/boas-vindas.webp) 50% 38%/cover}
 .stp0 .sth b{font-size:22px}

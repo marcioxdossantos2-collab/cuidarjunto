@@ -1,3 +1,6 @@
+Observação: nesta cópia o zero (0) foi desenhado sem o corte no meio. O restante é a Atkinson Hyperlegible Next original, sob a mesma licença abaixo.
+Note: in this copy the zero glyph was modified (no slash).
+
 Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next) AtkinsonHyperlegibleNext-Italic[wght].ttf: Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
