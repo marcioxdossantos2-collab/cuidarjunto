@@ -517,7 +517,7 @@ function preencher(){const c=CP.cli;if(!c)return;const pr=D.pl.find(p=>p.codigo=
   if($('#cvc')&&c.vence_em)$('#cvc').value=iso(c.vence_em);if($('#cli2'))$('#cli2').value=iso(Date.now()+5*864e5)}
 $('#ctp').onchange=campos;['#cex','#cas'].forEach(s=>$(s).oninput=atualizarPrevia);
 $('#cto').oninput=()=>{CP.cli=cliPorEmail($('#cto').value.trim())||null;const c=CP.cli;$('#ccli').innerHTML=c?`Cliente: <b>${esc(nomeDe(c))}</b> · ${esc(PL[c.plano]||c.plano)} · ${esc(ST[c.status]||c.status)} · vence ${dt(c.vence_em)}`:'';preencher();atualizarPrevia()};
-function dadosEmail(){const t=$('#ctp').value,c=CP.cli||{},pr=D.pl.find(p=>p.codigo==='familia')||{},v=s=>{const e=$(s);return e?e.value.trim():''};
+function dadosEmail(){const t=$('#ctp').value,c=CP.cli||{},pr=D.pl.find(p=>p.codigo===(c.plano==='pessoal'?'pessoal':'familia'))||{},v=s=>{const e=$(s);return e?e.value.trim():''};
   return {tipo:t,nome:c.nome||'',plano:PL[c.plano]||'Família',ciclo:c.ciclo||'',valor:v('#cv'),vencimento:v('#cvc')||(c.vence_em?iso(c.vence_em):''),limite:v('#cli2'),link:v('#cl'),botao:v('#cb'),
     assunto:v('#cs'),mensagem:v('#cm'),extra:$('#cex').value.trim(),assinatura:$('#cas').value.trim(),precoMensal:pr.preco_mensal,precoAnual:pr.preco_anual,
     dias:c.vence_em?Math.max(1,dias(c.vence_em)):3,proximo:c.vence_em?iso(c.vence_em):''}}

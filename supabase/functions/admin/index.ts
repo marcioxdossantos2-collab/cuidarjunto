@@ -124,7 +124,7 @@ async function rotina(simular: boolean) {
   const hora = (new Date().getUTCHours() + 21) % 24; // horário de Brasília
   if (!simular && (hora < 9 || hora > 19)) return { pulou: 'fora do horário (9h às 19h)', hora };
   const hoje = hojeBR();
-  const ass = await dbj('assinaturas?select=usuario_id,plano,status,vence_em,inicio&limit=5000');
+  const ass = await dbj('assinaturas?select=usuario_id,plano,ciclo,status,vence_em,inicio&limit=5000');
   const cli = await dbj('rpc/admin_clientes_servico', { method: 'POST', body: '{}' });
   const porId: Record<string, { email: string; nome: string; criado: string }> = {};
   (cli || []).forEach((c: { usuario_id: string; email: string; nome: string; cadastrado_em: string; admin: boolean }) => { if (!c.admin) porId[c.usuario_id] = { email: c.email, nome: c.nome, criado: c.cadastrado_em }; });
@@ -133,26 +133,34 @@ async function rotina(simular: boolean) {
   const ehConvidado = (u: string) => membros.some((m: { usuario_id: string }) => m.usuario_id === u) && !donos.some((p: { dono_id: string }) => p.dono_id === u);
   const enviados = await dbj('emails_enviados?select=usuario_id,tipo,referencia&status=eq.enviado&criado_em=gte.' + somaDias(hoje, -40));
   const ja = (u: string, tipo: string, ref: string) => enviados.some((e: { usuario_id: string; tipo: string; referencia: string }) => e.usuario_id === u && e.tipo === tipo && e.referencia === ref);
-  const pl = await dbj('planos?codigo=eq.familia&select=preco_mensal,preco_anual');
-  const precos = { precoMensal: pl?.[0]?.preco_mensal, precoAnual: pl?.[0]?.preco_anual };
+  const pl: { codigo: string; preco_mensal: number; preco_anual: number }[] = await dbj('planos?select=codigo,preco_mensal,preco_anual') || [];
+  const precoDe = (cod: string) => { const p = pl.find((x) => x.codigo === cod); return { precoMensal: p?.preco_mensal, precoAnual: p?.preco_anual }; };
+  // O teste nasce igual para todo cadastro; quem criou a conta no Meus Remédios fica marcado na própria conta.
+  // Se a consulta falhar, segue com o texto da família, como antes.
+  const veioDoPessoal = async (u: string) => {
+    try { const r = await fetch(URL_ + '/auth/v1/admin/users/' + u, { headers: H }); const j = await r.json(); return r.ok && (j.user || j)?.user_metadata?.app === 'pessoal'; } catch { return false; }
+  };
+  const ehPessoal = async (a: { usuario_id: string; plano: string; status: string }) => a.plano === 'pessoal' ||
+    (a.status === 'teste' && !donos.some((p: { dono_id: string }) => p.dono_id === a.usuario_id) && await veioDoPessoal(a.usuario_id));
+  const doPlano = async (a: { usuario_id: string; plano: string; status: string }) => await ehPessoal(a) ? { plano: 'Pessoal', ...precoDe('pessoal') } : { plano: 'Família', ...precoDe('familia') };
   const fila: { u: string; tipo: string; ref: string; dados: Record<string, unknown> }[] = [];
   for (const a of ass) {
     const c = porId[a.usuario_id]; if (!c || !c.email || /@exemplo\.com$/.test(c.email)) continue;
     const venc = a.vence_em ? diaBR(a.vence_em) : '';
     if (cfg.boas_vindas && c.criado && diaBR(c.criado) >= somaDias(hoje, -2) && !ehConvidado(a.usuario_id) && !ja(a.usuario_id, 'boas_vindas', 'conta'))
-      fila.push({ u: a.usuario_id, tipo: 'boas_vindas', ref: 'conta', dados: { vencimento: a.status === 'teste' ? venc : '' } });
+      fila.push({ u: a.usuario_id, tipo: 'boas_vindas', ref: 'conta', dados: { vencimento: a.status === 'teste' ? venc : '', plano: await ehPessoal(a) ? 'Pessoal' : 'Família' } });
     if (a.status === 'teste' && venc && !ehConvidado(a.usuario_id)) {
       const n = Number(cfg.dias_antes || 3);
       if (cfg.teste_aviso && venc > hoje && venc <= somaDias(hoje, n) && !ja(a.usuario_id, 'teste_aviso', venc)) {
         const dias = Math.round((new Date(venc).getTime() - new Date(hoje).getTime()) / 864e5);
-        fila.push({ u: a.usuario_id, tipo: 'teste_aviso', ref: venc, dados: { vencimento: venc, dias, ...precos } });
+        fila.push({ u: a.usuario_id, tipo: 'teste_aviso', ref: venc, dados: { vencimento: venc, dias, ...(await doPlano(a)) } });
       }
       if (cfg.teste_fim && venc <= hoje && venc >= somaDias(hoje, -3) && !ja(a.usuario_id, 'teste_fim', venc))
-        fila.push({ u: a.usuario_id, tipo: 'teste_fim', ref: venc, dados: { vencimento: venc, ...precos } });
+        fila.push({ u: a.usuario_id, tipo: 'teste_fim', ref: venc, dados: { vencimento: venc, ...(await doPlano(a)) } });
     }
     // Empresas: o próprio Asaas avisa a empresa com o link do boleto/Pix, então o painel não manda este e-mail
     if (cfg.atraso && a.status === 'atrasada' && a.plano !== 'empresas' && venc && !ja(a.usuario_id, 'atraso', venc))
-      fila.push({ u: a.usuario_id, tipo: 'atraso', ref: venc, dados: { vencimento: venc, plano: a.plano === 'profissional' ? 'Profissional' : a.plano === 'pessoal' ? 'Pessoal' : 'Família', link: 'https://cuidarjuntoapp.com.br/#planos', valor: a.plano === 'profissional' ? 49.9 : precos.precoMensal } });
+      fila.push({ u: a.usuario_id, tipo: 'atraso', ref: venc, dados: { vencimento: venc, plano: a.plano === 'profissional' ? 'Profissional' : a.plano === 'pessoal' ? 'Pessoal' : 'Família', link: 'https://cuidarjuntoapp.com.br/' + (a.plano === 'pessoal' ? '?conta=1&plano=pessoal' : '') + '#planos', valor: a.ciclo === 'anual' ? precoDe(a.plano).precoAnual : precoDe(a.plano).precoMensal } });
   }
   const res: unknown[] = [];
   for (const f of fila) {

@@ -304,7 +304,7 @@ function telaAcesso(motivo,modo){header();const em=(cacheAcesso()||{}).email||''
     if(!/^\S+@\S+\.\S+$/.test(em)){er.textContent='Confira o e-mail.';return}
     if(criar){if(se.length<8){er.textContent='A senha precisa ter 8 caracteres ou mais.';return}if(!f.ok.checked){er.textContent='Marque a autorização para continuar.';return}}
     const bt=f.querySelector('[type=submit]');bt.disabled=true;
-    try{const r=criar?await sb.auth.signUp({email:em,password:se,options:{data:{nome:f.nome.value.trim()}}}):await sb.auth.signInWithPassword({email:em,password:se});
+    try{const r=criar?await sb.auth.signUp({email:em,password:se,options:{data:{nome:f.nome.value.trim(),app:'pessoal'}}}):await sb.auth.signInWithPassword({email:em,password:se});
       if(r.error)throw r.error;
       if(criar&&r.data.session)await sb.from('consentimentos').insert(['termos','privacidade','dados_saude'].map(t=>({usuario_id:r.data.session.user.id,tipo:t,versao:'2026-12'})));
       if(criar&&f.nome.value.trim()&&!S.nome){S.nome=f.nome.value.trim();save()}

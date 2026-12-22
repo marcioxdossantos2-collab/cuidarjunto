@@ -1,5 +1,5 @@
 // Meus Remédios: funciona sem internet e trata os botões da notificação.
-const V = 'mr-v10';
+const V = 'mr-v11';
 const BASE = ['/pessoal/', '/pessoal/index.html', '/pessoal/manifest.json', '/pessoal/icon.svg', '/pessoal/icon-192.png', '/fonts/atkinson.woff2', '/img/meus-remedios.webp'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(BASE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('mr-') && k !== V).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
