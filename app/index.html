@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cuidar Junto</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/atkinson.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* VOICE: premium e acolhedor, como um app de saúde bem acabado; legível para quem está cansado.
    IDEA: o prontuário que cabe no bolso: cartão do paciente em degradê oceano + agenda em linha do tempo.
    PICTURE: o cartão "Próximo cuidado" com o anel de progresso, e a linha do tempo de cartões com ícones.
    COLOUR and TYPE: azul-oceano profundo em degradê, cartões brancos flutuando, coral de alerta; Plus Jakarta Sans.
    LAYOUT: coluna de celular, cabeçalho arredondado, cartões com sombra suave, barra de abas flutuante. */
-:root{color-scheme:light dark;--bg:light-dark(#f2f5fa,#090e1a);--app:light-dark(#ffffff,#131b2e);--ink:light-dark(#0e1a33,#eaf0fa);--mut:light-dark(#66748b,#94a3bb);--line:light-dark(#e4e9f2,#253049);--soft:light-dark(#eef3fa,#1a2440);--acc:light-dark(#e8553a,#ff7a5c);--ok:light-dark(#0f8a5f,#4fd8a0);--okbg:light-dark(#e2f6ee,#123327);--warn:light-dark(#b25e00,#ffbf5e);--warnbg:light-dark(#fff2de,#3a2a10);--badbg:light-dark(#fdebe6,#3d1d15);--chart:light-dark(#13607f,#5cc8e8);--g1:#0a2342;--g2:#124a6e;--g3:#1b7a95;--sh:0 1px 2px rgba(14,26,51,.05),0 8px 24px rgba(14,26,51,.07);--sh2:0 10px 40px rgba(14,26,51,.18)}
+@font-face{font-family:Atkinson;src:url(/fonts/atkinson.woff2) format('woff2');font-weight:200 800;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#f1f8f9,#07171e);--app:light-dark(#ffffff,#10252e);--ink:light-dark(#0a2a36,#e9f4f6);--mut:light-dark(#47606b,#9db6bf);--line:light-dark(#d3e3e7,#264451);--soft:light-dark(#e4f2f4,#17323d);--acc:light-dark(#c9391f,#ff8469);--ok:light-dark(#08714d,#4fd8a0);--okbg:light-dark(#d9f3e7,#103a2c);--warn:light-dark(#8f4c00,#ffc266);--warnbg:light-dark(#ffedcf,#3a2a10);--badbg:light-dark(#fef0ec,#3d1d15);--chart:light-dark(#0d6880,#6fd0e2);--g1:#0b3a4d;--g2:#0e5a70;--g3:#13758c;--sh:0 0 0 1px var(--line);--sh2:0 10px 34px rgba(8,42,54,.18)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Atkinson,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -400,6 +400,100 @@ nav.tabs button[aria-current=page] svg{animation:tb .35s ease}
 .qr{width:212px;margin:14px auto 4px;background:#fff;padding:12px;border-radius:16px;min-height:60px;display:grid;place-items:center;color:#333;font-size:13px;text-align:center}
 .qr img,.qr canvas{width:188px!important;height:188px!important;display:block}
 </style>
+<style id="visual-novo">
+/* Visual de dezembro de 2026. Tudo o que muda de aparência fica neste bloco (cores no :root lá em cima).
+   Fundo claro, cores chapadas, letra Atkinson Hyperlegible e ilustrações feitas para o Cuidar Junto (pasta /img). */
+:root{--topo:color-mix(in srgb,var(--g3) 21%,var(--app))}
+h1,h2,h3,h4,.wb h1,.greet b,.hl b,.kpis b,.plan b,.sth b{letter-spacing:-.012em}
+h2{font-size:25px}h3{font-size:19px}
+.muted{font-size:15px}
+/* topo: claro, com o paciente em destaque */
+.wb{background:var(--topo);color:var(--ink);box-shadow:none;border-radius:0 0 28px 28px;padding:14px 18px 20px}
+.wb::before,.wb::after{display:none}
+.wb h1{font-size:26px}.wbmeta{opacity:1;color:var(--mut);font-size:15.5px}
+.brand{font-size:16.5px}
+.av{background:var(--app);border:0;color:var(--chart);border-radius:50%;width:60px;height:60px;backdrop-filter:none}
+.ghost{background:var(--app);border:0;color:var(--ink);border-radius:14px;min-height:44px;font-size:15px}
+.ghost.ic{width:44px}.ghost.ic svg{stroke:var(--ink)}
+.ghost.sos{background:light-dark(#c9391f,#d2402a);color:#fff;box-shadow:none;padding:7px 15px}
+.wb .chip{background:var(--app);color:var(--ink);border:0;font-size:14.5px;padding:5px 12px}
+.wb .chip .dot{background:var(--ok)}.wb .chip.h .dot{background:var(--warn)}
+.wb .chip.al{background:light-dark(#c9391f,#ff8469);color:light-dark(#fff,#2c0d06)}
+.extag{background:#ffd27a;color:#3d2600;font-size:13px}
+.exb{background:var(--warnbg);color:var(--ink);border:0;font-size:15px}.exb b{background:light-dark(#8f4c00,#ffc266);color:light-dark(#fff,#2b1a00);font-size:12.5px}
+/* cartões chapados, sem sombra */
+.greet b{font-size:25px}
+.hero,.pan,.dzc,.stp,.ins,.trial,.prn,.rc,.qa button,.apc,.rq,.comp,.post,.wc,.sc,.list,.last,.fig,pre.prev{border-radius:22px}
+.pan .ph b{font-size:21px}
+.pan .kpis b{font-size:21px}.kpis span{font-size:14px}
+.kpis div{border-radius:16px}
+.next{background:var(--g1);border-radius:22px;padding:14px}
+.next small{font-size:14.5px;opacity:1;color:#c4e6ec}.next b{font-size:18px}
+.next .chk{color:var(--g1);background:#fff}
+.last,.smp,.pw{background:var(--g1);box-shadow:none}.pw::after{display:none}
+.last .muted{color:#c4e6ec}
+.slot.past .item{background:color-mix(in srgb,var(--app) 60%,var(--bg))}
+.slot.past .ib{opacity:1}
+.item{border-radius:20px;padding:14px}
+.nm{font-size:17.5px}.kind{font-size:14px;text-transform:none;letter-spacing:0;font-weight:600}
+.pill,.tag{font-size:14px;font-weight:700}
+.p-atrasado,.p-nao,.p-recusado,.p-bad{font-weight:800}
+/* botões maiores, de cor cheia */
+.btn,.btn2,.chk,.more{border-radius:16px}
+.btn{min-height:50px}.btn2{min-height:46px}
+.btn.pr,.chk{background:var(--g2);box-shadow:none}
+.btn.acc{background:light-dark(#c9391f,#d2402a);color:#fff;box-shadow:none;font-size:18px}
+.btn.wa{background:#11703f;box-shadow:none}
+.chk{min-height:46px;font-size:16px}
+.chk.late{background:#9a5200;box-shadow:none}
+.chk.done{background:none;color:var(--mut);font-size:15px;min-height:44px}
+.slot.checking .chk{background:#08714d}
+.dnav button{box-shadow:0 0 0 1px var(--line)}.dnav .dcen{box-shadow:none}.dnav b{font-size:20px}
+.filters{background:var(--soft);border-radius:18px}.filters button{font-size:16px;min-height:44px}
+.filters button[aria-pressed=true],.vt button[aria-pressed=true]{background:var(--g2);color:#fff;box-shadow:none}
+.vt button{font-size:15.5px;min-height:44px}
+.seg input:checked+span,.qf button[aria-pressed=true],.rchp input:checked+span{background:var(--g2)}
+.stn{width:36px;height:36px}
+.post .ph,.obs li>span{background:var(--g2)!important}
+.bars i,.rq .wb2 i,.tbar i{background:var(--chart)}.bars i.lo{background:light-dark(#c47400,#ffc266)}
+.bars small{font-size:13px}
+.qa b,.rq b{font-size:15px}.qa small,.rq .muted{font-size:13.5px}.rq .plus{font-size:13px;color:var(--chart)}
+.apc small{font-size:14px}
+.now{font-size:14.5px}
+.tip .st{text-transform:none;letter-spacing:0;font-size:14px;color:var(--chart)}
+.lk2,.cmp th:last-child,.cmp td:last-child{color:var(--chart)}
+.cal b,.leg{font-size:13.5px}
+.plan .off{font-size:13px;color:light-dark(#fff,#2c0d06)}
+label.f{font-size:15.5px;color:var(--ink)}label.f input,label.f select,label.f textarea{border:1.5px solid light-dark(#a9c3ca,#3b5f6e);background:var(--app);min-height:52px;font-size:17px}
+.ib{border-radius:50%;width:46px;height:46px}
+.ib.med{background:light-dark(#dcecf9,#17364d);color:light-dark(#14578c,#9fd0ff)}
+.ib.proc{background:light-dark(#d9f3e7,#103a2c);color:light-dark(#08714d,#6fe0b2)}
+.ib.vit{background:light-dark(#fde4de,#42201a);color:light-dark(#b3311a,#ff9d87)}
+.ib.al{background:light-dark(#ffedcf,#3a2a10);color:light-dark(#8f4c00,#ffc266)}
+.next .ib{background:rgba(255,255,255,.14);color:#fff}
+/* barra de baixo */
+nav.tabs{border-radius:24px;padding:5px;background:var(--app);backdrop-filter:none;-webkit-backdrop-filter:none}
+nav.tabs button{font-size:14px;min-height:60px}
+nav.tabs svg{width:52px;height:30px;padding:3px 13px;border-radius:15px}
+nav.tabs button[aria-current=page] svg{background:var(--g2);stroke:#fff}
+/* ilustrações */
+.empty{border:0;background:var(--app);box-shadow:var(--sh);border-radius:22px;padding:24px 20px;font-size:16.5px;color:var(--ink)}
+.empty.art2 img{display:block;width:132px;height:132px;border-radius:50%;margin:0 auto 14px}
+.list .empty{box-shadow:none}
+.tdf{display:flex;align-items:center;gap:14px;margin-top:14px;background:var(--okbg);border-radius:18px;padding:10px 14px 10px 10px}.tdf img{width:84px;height:84px;border-radius:14px;flex:none}.tdf b{font-size:19px;color:var(--ok);line-height:1.2}
+.stp0::before{content:"";display:block;height:158px;margin:-16px -16px 16px;border-radius:22px 22px 0 0;background:#bfe3e8 url(/img/boas-vindas.webp) 50% 38%/cover}
+.stp0 .sth b{font-size:22px}
+/* abertura e boas-vindas */
+#splash{background:#cbe6eb;color:#0a2a36}#splash::before,#splash::after{display:none}
+.sp .lg{filter:none}.sp p{opacity:1;font-size:18px}.sp .bar{background:rgba(10,42,54,.14)}.sp .bar i{background:#0e5a70}
+.obi::before{content:"";display:block;height:clamp(120px,24vh,210px);border-radius:26px;margin-bottom:20px;background:#bfe3e8 url(/img/boas-vindas.webp) 50% 38%/cover}
+.obs li{background:var(--app)}.obs small{font-size:15px}
+@media (max-height:740px){.obi::before{display:none}}
+/* tela larga: o app fica numa folha no meio */
+@media (min-width:700px){body{background:var(--topo)}.app{border-inline:1px solid var(--line)}}
+/* telas muito estreitas */
+@media (max-width:359px){nav.tabs button{font-size:12px}nav.tabs svg{width:44px;padding:3px 10px}.wb h1{font-size:23px}}
+</style>
 <div id="tour" aria-live="polite"><div class="spot" id="spot"></div><div class="tip" id="tip" role="dialog" aria-label="Manual interativo"></div></div>
 <div class="ov" id="ov"><form class="sheet" id="sheet"></form></div>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button type="button" id="tact"></button></div>
@@ -440,10 +534,11 @@ const LOGO=id=>`<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradien
 const ini=n=>n.split(/\s+/).filter(Boolean).map(w=>w[0]).filter((c,i,a)=>i===0||i===a.length-1).join('').toUpperCase();
 const fmtV=r=>r.k==='pa'?`${r.v1}x${r.v2} mmHg`:`${String(r.v1).replace('.',',')} ${VT[r.k].u}`;
 
-const ACC={oceano:['#0a2342','#124a6e','#1b7a95','Oceano'],turquesa:['#053b3f','#0b6b6e','#16a3a0','Turquesa'],terracota:['#4a1d12','#8a3a22','#c8643b','Terracota'],grafite:['#111827','#374151','#6b7280','Grafite']};
+const ACC={oceano:['#0b3a4d','#0e5a70','#13758c','Oceano'],turquesa:['#053b3f','#0b6b6e','#16a3a0','Turquesa'],terracota:['#4a1d12','#8a3a22','#c8643b','Terracota'],grafite:['#111827','#374151','#6b7280','Grafite']};
 const TH0=document.documentElement.getAttribute('data-theme');
 Object.assign(IC,{food:'<svg viewBox="0 0 24 24"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4"/></svg>',drop:'<svg viewBox="0 0 24 24"><path d="M12 3s7 7.5 7 12a7 7 0 0 1-14 0c0-4.5 7-12 7-12z"/></svg>',bowel:'<svg viewBox="0 0 24 24"><path d="M6 19h12a3 3 0 0 0 0-6h-.5A3.5 3.5 0 0 0 14 8a3 3 0 0 0-5.5 1.5H8a4.75 4.75 0 0 0-2 9.5z"/></svg>',moon:'<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',smile:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5v.5M15 9.5v.5"/></svg>',cam:'<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',cal:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',swap:'<svg viewBox="0 0 24 24"><path d="M7 4L3 8l4 4M3 8h13M17 20l4-4-4-4M21 16H8"/></svg>',chat:'<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>',shield:'<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>'});
-const EMPTY=t=>`<div class="empty art2"><svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="60" cy="40" r="34" fill="var(--soft)"/><rect x="38" y="22" width="44" height="36" rx="8" fill="var(--app)" stroke="var(--line)" stroke-width="2"/><path d="M47 34h26M47 42h18" stroke="var(--g3)" stroke-width="3" stroke-linecap="round" opacity=".6"/><circle cx="84" cy="22" r="9" fill="#2fd39a"/><path d="M80 22l3 3 5-6" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg><div>${t}</div></div>`;
+const VZ=[[/rem[ée]dio/i,'remedios'],[/receita/i,'receita'],[/ferida|foto/i,'curativo'],[/recado/i,'recado'],[/relat[óo]rio/i,'relatorio'],[/medi(ção|da)/i,'sinais'],[/consulta|agendad|marcad|plantão|escala/i,'agenda']];
+const EMPTY=t=>{const v=VZ.find(x=>x[0].test(t));return `<div class="empty art2"><img src="/img/${v?v[1]:'relatorio'}.webp" alt="" width="132" height="132" loading="lazy" onerror="this.remove()"><div>${t}</div></div>`};
 function fakeWound(r){try{const c=document.createElement('canvas');c.width=320;c.height=240;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,320,240);g.addColorStop(0,'#e9b99a');g.addColorStop(1,'#cf9474');x.fillStyle=g;x.fillRect(0,0,320,240);
   const rg=x.createRadialGradient(160,112,3,160,112,r*1.7);rg.addColorStop(0,'#a51f2a');rg.addColorStop(.5,'#de5f68');rg.addColorStop(1,'rgba(222,95,104,0)');x.fillStyle=rg;x.beginPath();x.ellipse(160,112,r*1.7,r*1.25,0,0,7);x.fill();
   x.fillStyle='#fff';x.fillRect(20,204,280,20);x.fillStyle='#333';for(let i=0;i<=28;i++)x.fillRect(20+i*10,204,1,i%5?6:12);x.font='bold 11px sans-serif';x.fillText('cm',282,220);
@@ -1809,8 +1904,8 @@ function passos(p){if(papelDe(p)!=='dono')return null;const real=!p.demo,nm=p.me
    {k:'cui',t:'Cadastrar os cuidados',d:real&&nc?nc+(nc>1?' cuidados cadastrados':' cuidado cadastrado'):mp?Nm(nomePac(p))+' marca os próprios remédios':real&&p.passos&&p.passos.semCui?'Nenhum por enquanto':'Curativo, banho, medir pressão…',ok:real&&(nc>0||mp||!!(p.passos&&p.passos.semCui)),a:'Cadastrar'},
    {k:'lnk',t:'Enviar o link para quem participa',d:'Paciente, cuidador ou familiar',ok:lk,a:'Convidar'}]}
 function vPassos(p){const s=passos(p);if(!s||(!p.demo&&p.passos&&p.passos.fim))return'';
-  if(p.demo)return `<div class="stp" id="stp"><div class="sth"><div><b>Comece cadastrando o seu paciente</b><span class="muted">Passo 1 de 4 · leva 1 minuto</span></div></div>
-  <button type="button" class="btn pr" data-st="pac" style="width:100%;min-height:52px;margin-top:12px">Cadastrar meu paciente</button>
+  if(p.demo)return `<div class="stp stp0" id="stp"><div class="sth"><div><b>Comece cadastrando o seu paciente</b><span class="muted">Passo 1 de 4 · leva 1 minuto</span></div></div>
+  <button type="button" class="btn acc" data-st="pac" style="width:100%;min-height:54px;margin-top:12px">Cadastrar meu paciente</button>
   <p class="muted" style="margin:10px 0 0">Depois vêm os remédios, os cuidados e o link para quem vai participar.</p></div>`;
   const n=s.filter(x=>x.ok).length;if(n===s.length)return'';const prox=s.find(x=>!x.ok);
   return `<div class="stp" id="stp"><div class="sth"><div><b>Falta pouco para ficar pronto</b><span class="muted">${n} de 4 feitos</span></div><button type="button" class="more" id="stx" aria-label="Dispensar os primeiros passos">×</button></div><div class="tbar"><i style="width:${n/4*100}%"></i></div>
@@ -1850,7 +1945,7 @@ function painel(p,items,isT){const st=i=>status(p,day,i),f=a=>a.filter(i=>st(i)=
   ${late.length&&!p.demo&&papelDe(p)!=='cuidador'?`<a class="btn wa" id="lmb" style="width:100%;margin:8px 0 4px" target="_blank" rel="noopener" href="${esc(waL(p.tel?{phone:p.tel}:null,txt))}">Perguntar do atraso pelo WhatsApp</a>`:''}
   ${low.map(([m,d])=>ln('Estoque: '+esc(m.name)+(d!==null?(d<=0?' acabou':' acaba em '+d+' dia'+(d===1?'':'s')):' com poucas doses'),'w')).join('')}
   ${(p.appts||[]).filter(a=>!a.done&&a.date===day).map(a=>ln((isT?'Hoje':'Neste dia')+': '+esc(a.kind)+(a.esp?' · '+esc(a.esp):'')+' às '+esc(a.time),'')).join('')}
-  ${isT&&!late.length&&tot?ln(done===tot?'Tudo feito hoje':'Tudo em dia até agora','k'):''}${!tot?ln('Nada agendado. Cadastre remédios e cuidados na aba Cuidados.',''):''}</div>`}
+  ${isT&&!late.length&&tot?(done===tot?`<div class="tdf"><img src="/img/tudofeito.webp" alt="" width="84" height="84" loading="lazy" onerror="this.remove()"><b>Tudo feito hoje</b></div>`:ln('Tudo em dia até agora','k')):''}${!tot?ln('Nada agendado. Cadastre remédios e cuidados na aba Cuidados.',''):''}</div>`}
 function feitos(p){const its=agendaDia(p,day),L=[];
   for(const[k,c]of Object.entries(p.checks[day]||{})){const it=its.find(i=>i.k===k);if(!it||!c)continue;L.push({t:c.at||it.t,x:it.title+(c.status==='feito'?'':' · '+(LBL[c.status]||'').toLowerCase()),by:c.by,bad:c.status!=='feito'})}
   for(const v of p.vitals)if(v.date===day)L.push({t:v.time,x:(VTN[v.k]||'Medição')+' '+v.v1+(v.k==='pa'&&v.v2?'x'+v.v2:''),by:v.by});
@@ -2292,7 +2387,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 </script>
 <script src="/config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/conta.js?v=13"></script>
+<script src="/conta.js?v=14"></script>
 <script src="/instalar.js"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script>
 </body>

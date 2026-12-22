@@ -3,20 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0a2342">
+<meta name="theme-color" content="#cbe6eb" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#11303c" media="(prefers-color-scheme:dark)">
 <title>Meus Remédios · Cuidar Junto</title>
 <link rel="manifest" href="/pessoal/manifest.json">
 <link rel="icon" href="/pessoal/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/pessoal/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Meus Remédios">
+<link rel="preload" href="/fonts/atkinson.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-:root{--bg:#f2f5fa;--card:#fff;--ink:#0e1a33;--mut:#5f6d84;--line:#e4e9f2;--nav:#0a2342;--acc:#c8401f;--acc2:#13607f;--blue:#13607f;--warnbar:#b86a00;--ok:#0f8a5f;--okbg:#e2f6ee;--warn:#9a5200;--warnbg:#fff2de;--bad:#b3261e;--badbg:#fdebe6;--sh:0 6px 20px rgba(10,35,66,.08)}
-@media (prefers-color-scheme:dark){:root{--bg:#0b1426;--card:#132036;--ink:#eef3fb;--mut:#a3b1c6;--line:#24344f;--okbg:#0f3b2c;--warnbg:#3d2a0c;--badbg:#45161a;--ok:#4fd8a0;--warn:#ffbf6b;--bad:#ff8a80;--acc2:#5fc0e0}}
+@font-face{font-family:Atkinson;src:url(/fonts/atkinson.woff2) format('woff2');font-weight:200 800;font-display:swap}
+:root{--topo:#cbe6eb;--field:#a9c3ca;--bg:#f1f8f9;--card:#fff;--ink:#0a2a36;--mut:#47606b;--line:#d3e3e7;--nav:#0b3a4d;--acc:#c9391f;--acc2:#0d6880;--blue:#0d6880;--warnbar:#b86a00;--ok:#08714d;--okbg:#d9f3e7;--warn:#9a5200;--warnbg:#fff2de;--bad:#b3261e;--badbg:#fdebe6;--sh:0 6px 20px rgba(10,35,66,.08)}
+@media (prefers-color-scheme:dark){:root{--topo:#11303c;--field:#3b5f6e;--bg:#07171e;--card:#10252e;--ink:#e9f4f6;--mut:#9db6bf;--line:#264451;--okbg:#0f3b2c;--warnbg:#3d2a0c;--badbg:#45161a;--ok:#4fd8a0;--warn:#ffbf6b;--bad:#ff8a80;--acc2:#5fc0e0}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.45}
-body.big{font-size:19px}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Atkinson,system-ui,sans-serif;font-size:17px;line-height:1.42}
+body.big{font-size:20px}
 button,input,select,textarea{font:inherit;color:inherit}
 header.top{background:var(--nav);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 12px;display:flex;align-items:center;gap:10px}
 .top h1{margin:0;font-size:1.25em;font-weight:800;letter-spacing:-.01em}.top p{margin:1px 0 0;color:#cfe0f2;font-size:.85em}
@@ -62,14 +65,14 @@ label.f input,label.f select,label.f textarea{display:block;width:100%;margin-to
 .sheet .act{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;position:sticky;bottom:-18px;background:var(--card);padding:10px 0}
 .sheet .act .btn{flex:1 1 auto;padding:0 12px}
 input[type=range]{width:100%;accent-color:var(--acc)}
-.alarm{position:fixed;inset:0;z-index:60;background:linear-gradient(160deg,#0a2342,#8a2a17);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.alarm{position:fixed;inset:0;z-index:60;background:linear-gradient(160deg,#0b3a4d,#8a2a17);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
 .alarm .pulse{width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;animation:pl 1.4s infinite}
 @keyframes pl{0%{box-shadow:0 0 0 0 rgba(255,255,255,.35)}100%{box-shadow:0 0 0 34px rgba(255,255,255,0)}}
 @media (prefers-reduced-motion:reduce){.alarm .pulse{animation:none}}
 .alarm h2{font-size:1.7em;margin:22px 0 4px}.alarm p{margin:0;color:#ffd9cf}
 .alarm .btns{display:grid;gap:10px;width:100%;max-width:340px;margin-top:26px}
 .alarm .btn.sec{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3)}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom));z-index:70;background:#0a2342;color:#fff;padding:11px 16px;border-radius:14px;font-weight:600;font-size:.92em;box-shadow:var(--sh);max-width:92vw;text-align:center}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom));z-index:70;background:#0b3a4d;color:#fff;padding:11px 16px;border-radius:14px;font-weight:600;font-size:.92em;box-shadow:var(--sh);max-width:92vw;text-align:center}
 .kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.kp div{background:var(--bg);border-radius:14px;padding:12px 6px;text-align:center;min-width:0;overflow-wrap:anywhere;hyphens:auto}.kp b{display:block;font-size:1.4em}
 .mini{display:flex;align-items:flex-end;gap:3px;height:70px;margin-top:8px}.mini i{flex:1;background:var(--acc2);border-radius:4px 4px 2px 2px;min-height:2px}
 .warnbox{background:var(--warnbg);color:var(--warn);border-radius:14px;padding:12px;font-weight:700;font-size:.92em;margin-bottom:12px;display:flex;gap:10px;align-items:center;justify-content:space-between}
@@ -94,9 +97,34 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 .rcimg{width:100%;max-height:46vh;object-fit:contain;background:var(--bg);border-radius:14px;min-height:120px;display:block;margin-top:8px}
 .rcmini{width:64px;height:64px;flex:none;border-radius:12px;object-fit:cover;background:var(--line)}
 .rit{display:flex;gap:6px;align-items:center;margin-bottom:8px}.rit>div{flex:1;min-width:0;display:grid;gap:4px}.rit input{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px}.rit>button{width:44px;height:44px;flex:none;border:0;background:none;font-size:1.4em;cursor:pointer;color:var(--mut)}
-.av{width:42px;height:42px;flex:none;border-radius:50%;background:#e3eff5;color:#13607f;display:flex;align-items:center;justify-content:center;font-weight:800}
+.av{width:42px;height:42px;flex:none;border-radius:50%;background:#e3eff5;color:#0d6880;display:flex;align-items:center;justify-content:center;font-weight:800}
 .ln{display:flex;align-items:center;gap:8px;font-size:.92em;font-weight:700;margin-top:8px}.ln i{width:8px;height:8px;border-radius:50%;flex:none;background:currentColor}.ln.w{color:var(--warn)}.ln.k{color:var(--ok)}.ln.m{color:var(--mut)}
 .opt{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;cursor:pointer}.opt[aria-checked=true]{border-color:var(--acc2)}.opt .oi{width:44px;height:44px;flex:none;border-radius:12px;background:var(--bg);color:var(--acc2);display:flex;align-items:center;justify-content:center}.opt b{display:block}
+/* visual de dezembro de 2026: topo claro, cores chapadas e ilustrações, igual ao Cuidar Junto */
+header.top{background:var(--topo);color:var(--ink);border-radius:0 0 24px 24px;padding-left:18px;padding-right:18px;min-height:76px}
+.top h1{font-size:1.5em;line-height:1.1}.top p{color:var(--mut);font-size:.92em}
+.hbtn{background:var(--card);color:var(--ink);border-radius:50%}
+.card{box-shadow:none;border-radius:22px;padding:16px}
+.btn{border-radius:16px;min-height:50px;font-size:1.02em}.btn.sm{border-radius:14px;min-height:44px}
+.btn.blue{background:#0e5a70}.qk button{border-radius:18px;min-height:80px;font-size:.92em}
+.tag{font-size:.84em}
+label.f{font-size:.96em}label.f input,label.f select,label.f textarea{border-color:var(--field);background:var(--card);border-radius:14px;min-height:50px}
+nav.tabs{background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+nav.tabs button{color:var(--mut);font-size:.8em;letter-spacing:-.01em}
+nav.tabs button[aria-current=page]{color:var(--ink);font-weight:800}
+nav.tabs svg{width:50px;height:30px;padding:3px 13px;border-radius:15px}
+nav.tabs button[aria-current=page] svg{background:#0e5a70;color:#fff}
+@media (max-width:374px){nav.tabs button{font-size:.7em}nav.tabs svg{width:42px;padding:3px 9px}}
+.sheet>div{border-radius:26px 26px 0 0}
+.alarm{background:#0b3a4d}.alarm p{color:#cbe6eb}.alarm .btns .btn{min-height:60px;font-size:1.15em}
+.toast{background:#0b3a4d}
+.gate{align-items:flex-start;padding-top:6px}.gate .card{max-width:480px;margin-inline:auto;overflow:hidden;padding:20px}
+.gate .card::before{content:"";display:block;height:180px;margin:-20px -20px 18px;background:#bfe3e8 url(/img/meus-remedios.webp) 60% 34%/cover}
+.gate h2{font-size:1.55em;line-height:1.15}
+@media (max-height:600px){.gate .card::before{display:none}}
+.card.empty{color:var(--ink)}
+.card.empty[data-i]::before{content:"";display:block;width:132px;height:132px;border-radius:50%;margin:0 auto 14px;background:#d3eef2 url(/img/remedios.webp) center/cover}
+.card.empty[data-i=receita]::before{background-image:url(/img/receita.webp)}
 .soprint{display:none}
 @media print{.soprint{display:block}nav.tabs,header.top,.noprint,.toast,#cji{display:none!important}main{padding:0}.card{box-shadow:none;break-inside:avoid}body{background:#fff;color:#000}}
 </style>
@@ -131,16 +159,16 @@ const addDias=(n)=>{const d=new Date();d.setDate(d.getDate()+n);return d};
 const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
 const num=v=>+String(v==null?'':v).replace(',','.')||0;
 const DIAS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
-const CORES=['#e8553a','#13607f','#0f8a5f','#7b4bd1','#c2410c','#0e7490','#be185d','#4d7c0f'];
+const CORES=['#c9391f','#0d6880','#08714d','#7b4bd1','#c2410c','#0e7490','#be185d','#4d7c0f'];
 const UN=['comprimido','cápsula','gota','ml','mg','jato','unidade','sachê','ampola','UI'];
 const TIPOS={
-  cabeca:{n:'Dor de cabeça',c:'#e8553a',i:'M12 3a7 7 0 00-4 12.7V19h8v-3.3A7 7 0 0012 3zM10 22h4M9.5 9.5l5 3'},
+  cabeca:{n:'Dor de cabeça',c:'#c9391f',i:'M12 3a7 7 0 00-4 12.7V19h8v-3.3A7 7 0 0012 3zM10 22h4M9.5 9.5l5 3'},
   enxaqueca:{n:'Enxaqueca',c:'#7b4bd1',i:'M12 3a7 7 0 00-4 12.7V19h8v-3.3A7 7 0 0012 3zM10 22h4M13 7l-2 4h3l-2 4'},
   convulsao:{n:'Crise epiléptica',c:'#b91c1c',i:'M13 2L4 14h7l-1 8 9-12h-7l1-8z'},
   dor:{n:'Crise de dor',c:'#c2410c',i:'M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8'},
-  enjoo:{n:'Enjoo',c:'#0f8a5f',i:'M8 15s1.5-2 4-2 4 2 4 2M9 9h.01M15 9h.01M12 2a10 10 0 100 20 10 10 0 000-20z'},
+  enjoo:{n:'Enjoo',c:'#08714d',i:'M8 15s1.5-2 4-2 4 2 4 2M9 9h.01M15 9h.01M12 2a10 10 0 100 20 10 10 0 000-20z'},
   tontura:{n:'Tontura',c:'#0e7490',i:'M12 12m-2 0a2 2 0 104 0 2 2 0 10-4 0M12 6a6 6 0 016 6M6 12a6 6 0 006 6M12 2a10 10 0 0110 10M2 12a10 10 0 0010 10'},
-  outro:{n:'Outro',c:'#13607f',i:'M12 8v8M8 12h8M12 2a10 10 0 100 20 10 10 0 000-20z'}};
+  outro:{n:'Outro',c:'#0d6880',i:'M12 8v8M8 12h8M12 2a10 10 0 100 20 10 10 0 000-20z'}};
 const CRISE=['cabeca','enxaqueca','convulsao'];
 const GAT_CAB=['Estresse','Pouco sono','Jejum','Luz forte','Cheiro forte','Telas','Álcool','Cafeína','Ciclo menstrual','Clima','Barulho'];
 const GAT_CONV=['Esqueceu o remédio','Pouco sono','Estresse','Febre','Álcool','Luz piscando','Ciclo menstrual','Doença'];
@@ -377,7 +405,7 @@ function vHoje(){const day=ymd(new Date());const ds=dosesDo(day);const tom=ds.fi
   let h='';
   falt.forEach(m=>{const r=diasRestantes(m);h+=`<div class="warnbox"><span>${esc(m.nome)}: ${num(m.estoque.qtd)<=0?'acabou':'acaba em '+(r||0)+' dia(s)'}</span><button class="btn sm sec" data-compra="${m.id}">Comprei</button></div>`});
   venc.forEach(m=>{h+=`<div class="warnbox"><span>${esc(m.nome)}: validade ${fdl(m.estoque.validade+'T12:00')}</span><button class="btn sm sec" data-compra="${m.id}">Nova caixa</button></div>`});
-  if(!S.meds.length)h+=`<div class="card empty"><p style="font-size:1.05em;color:var(--ink);font-weight:700;margin:0 0 6px">Nenhum remédio ainda</p><p style="margin:0 0 14px">Cadastre os remédios e horários. O app avisa na hora certa.</p><button class="btn" data-novo>+ Adicionar remédio</button><p style="margin:12px 0 0"><button class="btn sm sec" id="exemplo">Ver com remédios de exemplo</button></p></div>`;
+  if(!S.meds.length)h+=`<div class="card empty" data-i="remedios"><p style="font-size:1.2em;color:var(--ink);font-weight:700;margin:0 0 6px">Nenhum remédio ainda</p><p style="margin:0 0 14px">Cadastre os remédios e horários. O app avisa na hora certa.</p><button class="btn" data-novo>+ Adicionar remédio</button><p style="margin:12px 0 0"><button class="btn sm sec" id="exemplo">Ver com remédios de exemplo</button></p></div>`;
   else{
     if(ds.length){const ep=prox?estado(prox):null;
       h+=`<div class="card"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b style="font-size:1.2em">${tom} de ${ds.length} doses tomadas</b>${prox?`<span class="tag ${ep[1]==='t-mut'?'t-warn':ep[1]}">${ep[0]==='Atrasado'?'Atrasada':ep[0]==='Agora'?'Agora':'Próxima'} · ${esc(prox.adiado?hm(new Date(prox.adiado)):prox.h)}</span>`:'<span class="tag t-ok">Tudo tomado</span>'}</div>
@@ -416,7 +444,7 @@ function maisDose(k){const[day,id,h]=k.split('|');const m=S.meds.find(x=>x.id===
 /* ---------- Remédios e Estoque ---------- */
 function vezesTxt(m){if(m.sos)return 'só se precisar'+(m.maxDia?' · máx. '+m.maxDia+' ao dia':'');const n=(m.horarios||[]).length;return (n===1?'1 vez ao dia':n+' vezes ao dia')+' · '+(m.horarios||[]).join(', ')+(Array.isArray(m.dias)&&m.dias.length<7?' · '+m.dias.map(d=>DIAS[d]).join(', '):'')}
 function vMeds(){let h='';
-  if(!S.meds.length)h+=`<div class="card empty">Nenhum remédio cadastrado.</div>`;
+  if(!S.meds.length)h+=`<div class="card empty" data-i="remedios">Nenhum remédio cadastrado.</div>`;
   else h+=S.meds.slice().sort((a,b)=>(!!a.pausado-!!b.pausado)||((diasRestantes(a)??9999)-(diasRestantes(b)??9999))).map(m=>{const est=m.estoque&&m.estoque.on;const r=diasRestantes(m);const al=est?(+m.estoque.alerta||5):5;const zero=est&&num(m.estoque.qtd)<=0;const low=est&&(zero||(r!=null&&r<=al));
     const pct=!est?0:r==null?(zero?0:100):Math.max(3,Math.min(100,r/30*100));const vl=est&&m.estoque.validade;
     return `<div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap"><div style="min-width:0"><b style="font-size:1.05em">${esc(m.nome)}</b><div class="muted">${esc(m.dose)} ${esc(m.un)} · ${esc(vezesTxt(m))}</div>${m.comida?`<div class="muted">${esc(m.comida)}</div>`:''}</div>${m.pausado?'<span class="tag t-mut">Pausado</span>':est?`<span class="tag ${low?'t-warn':'t-ok'}">${zero?'Acabou':low?'Acabando':'Em dia'}</span>`:''}</div>
@@ -478,7 +506,7 @@ function evItem(e){const t=TIPOS[e.tipo]||TIPOS.outro;const d=new Date(e.ts);
   const det=[e.tipo==='convulsao'?(e.tipoCrise||''):(e.int!=null?'Intensidade '+intTxt(e.int):''),e.local,durTxt(e)?'Durou '+durTxt(e):'',e.aura?'Com aura':'',e.consc?'Perdeu a consciência':'',e.queda?'Caiu ou se machucou':'',e.lingua?'Mordeu a língua':'',e.urina?'Perdeu urina':'',e.recup?'Recuperou em '+e.recup:'',(e.gat||[]).join(', '),e.resgate?('Tomou '+e.resgate+(e.aliviou?' · '+e.aliviou:'')):'',e.testemunha?'Visto por '+e.testemunha:''].filter(Boolean).join(' · ');
   return `<div class="ev"><div class="ic" style="background:${t.c}22">${icone(t,22)}</div><div style="flex:1;min-width:0"><b>${esc(e.tipo==='outro'&&e.titulo?e.titulo:t.n)}</b> <span class="muted">${fdt(e.ts)} · ${hm(d)}</span><div class="muted">${esc(det)}</div>${e.obs?`<div class="muted" style="font-style:italic">${esc(e.obs)}</div>`:''}</div><button class="btn sm sec" data-eved="${e.id}" aria-label="Editar registro">Editar</button></div>`}
 function medTxt(x){return x.tipo==='pa'?x.v1+'/'+x.v2+' mmHg'+(x.v3?' · pulso '+x.v3:''):x.v1+' '+(MEDS_T[x.tipo]||{u:''}).u}
-function medItem(x){return `<div class="ev"><div class="ic" style="background:#13607f22"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#13607f" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div><div style="flex:1;min-width:0"><b>${esc((MEDS_T[x.tipo]||{n:'Medição'}).n)}</b> <span class="muted">${fdt(x.ts)} · ${hm(new Date(x.ts))}</span><div class="muted">${esc(medTxt(x))}${x.obs?' · '+esc(x.obs):''}</div></div><button class="btn sm sec" data-mded="${x.id}" aria-label="Editar medição">Editar</button></div>`}
+function medItem(x){return `<div class="ev"><div class="ic" style="background:#0d688022"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#13607f" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div><div style="flex:1;min-width:0"><b>${esc((MEDS_T[x.tipo]||{n:'Medição'}).n)}</b> <span class="muted">${fdt(x.ts)} · ${hm(new Date(x.ts))}</span><div class="muted">${esc(medTxt(x))}${x.obs?' · '+esc(x.obs):''}</div></div><button class="btn sm sec" data-mded="${x.id}" aria-label="Editar medição">Editar</button></div>`}
 
 let crono=null;
 function evSheet(tipo,e,dia){const novo=!e;e=e?JSON.parse(JSON.stringify(e)):{id:uid(),tipo,ts:dia&&dia!==ymd(new Date())?at(dia,hm(new Date())).getTime():Date.now(),int:6,local:'',dur:'',durSeg:0,aura:false,gat:[],resgate:'',aliviou:'',obs:'',titulo:'',tipoCrise:'',consc:false,queda:false,lingua:false,urina:false,recup:'',testemunha:''};
@@ -678,7 +706,7 @@ function vAj(){const perm='Notification' in window?Notification.permission:'indi
   on('avol','onchange',()=>{S.cfg.vol=+$('#avol').value;save();tocar(S.cfg.som,S.cfg.vol)});
   on('arep','onchange',()=>{S.cfg.repetir=+$('#arep').value;save()});
   on('avib','onchange',()=>{S.cfg.vibrar=$('#avib').checked;save()});
-  on('atest','onclick',()=>{const m=S.meds.find(x=>!x.sos)||{nome:'Remédio de teste',dose:'1',un:'comprimido',cor:'#e8553a'};mostrarAlarme([{k:'teste',m,h:hm(new Date()),day:ymd(new Date())}],true)});
+  on('atest','onclick',()=>{const m=S.meds.find(x=>!x.sos)||{nome:'Remédio de teste',dose:'1',un:'comprimido',cor:'#c9391f'};mostrarAlarme([{k:'teste',m,h:hm(new Date()),day:ymd(new Date())}],true)});
   on('anot','onclick',()=>pedirNotif(true));
   on('aics','onclick',agendaICS);
   on('aexp','onclick',()=>baixar('meus-remedios-'+ymd(new Date())+'.json',JSON.stringify(S,null,1),'application/json'));
@@ -740,7 +768,7 @@ function vRec(){const l=RC.l;const cam='<svg width="20" height="20" viewBox="0 0
    <input type="file" id="rcam" accept="image/*" capture="environment" hidden><input type="file" id="rgal" accept="image/*" hidden>`;
   if(RC.erro)h+=`<div class="warnbox"><span>${esc(RC.erro)}</span></div>`;
   if(l==null)h+='<div class="card empty">Carregando as receitas…</div>';
-  else if(!l.length)h+=`<div class="card empty"><p style="font-size:1.05em;color:var(--ink);font-weight:700;margin:0 0 6px">Nenhuma receita guardada</p><p style="margin:0">Tire uma foto da receita. O app lê os remédios, guarda a foto na sua conta e você pode mandar por e-mail.</p></div>`;
+  else if(!l.length)h+=`<div class="card empty" data-i="receita"><p style="font-size:1.2em;color:var(--ink);font-weight:700;margin:0 0 6px">Nenhuma receita guardada</p><p style="margin:0">Tire uma foto da receita. O app lê os remédios, guarda a foto na sua conta e você pode mandar por e-mail.</p></div>`;
   else h+=l.map(r=>`<div class="card"><div class="row" style="flex-wrap:nowrap;gap:12px;align-items:flex-start">${r.mini?`<img src="${esc(r.mini)}" alt="" class="rcmini">`:'<div class="rcmini"></div>'}<div style="flex:1;min-width:0"><b>Receita de ${fdl(r.criado_em)}</b><div class="muted">${(r.itens||[]).length?(r.itens||[]).map(i=>esc(i.nome)).join(', '):'Sem remédios anotados'}</div><button class="btn sm sec" data-rc="${esc(r.id)}" style="margin-top:8px">Abrir</button></div></div></div>`).join('');
   $('#m').innerHTML=h;
   ['rcam','rgal'].forEach(id=>{$('#'+id).onchange=ev=>{const f=ev.target.files[0];ev.target.value='';novaReceita(f)};const lb=$('label[for='+id+']');lb.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#'+id).click()}}});

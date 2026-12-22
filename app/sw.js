@@ -1,6 +1,6 @@
 // Cuidar Junto: guarda o app no aparelho para abrir mesmo sem internet.
-const V = 'cj-v20';
-const BASE = ['/', '/index.html', '/conta.js', '/conta.js?v=13', '/instalar.js', '/manifest.json', '/icon.svg', '/icon-192.png'];
+const V = 'cj-v21';
+const BASE = ['/', '/index.html', '/conta.js', '/conta.js?v=14', '/instalar.js', '/manifest.json', '/icon.svg', '/icon-192.png', '/fonts/atkinson.woff2', '/img/boas-vindas.webp'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(BASE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== V).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {

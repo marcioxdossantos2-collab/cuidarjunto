@@ -39,15 +39,20 @@
   }
   function avisarSessao(s) { window.CJ_SESSAO = s; try { window.dispatchEvent(new CustomEvent('cj-sessao', { detail: s })); } catch (e) {} }
 
-  var css = '#cjc{position:fixed;inset:0;z-index:60;background:linear-gradient(160deg,#0a2342 0%,#124a6e 58%,#1b7a95 100%);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;font-family:inherit}' +
-    '#cjc .bx{background:#fff;color:#0e1a33;border-radius:24px;padding:26px 22px;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,.25)}' +
-    '#cjc h2{margin:0 0 4px;font-size:24px;font-weight:800}#cjc p{margin:0 0 14px;color:#66748b;font-size:14.5px}' +
-    '#cjc label{display:block;font-size:14px;font-weight:700;margin:10px 0 0}#cjc input[type=email],#cjc input[type=password],#cjc input[type=text]{display:block;width:100%;box-sizing:border-box;margin-top:5px;font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid #d6deea;border-radius:12px;background:#fff;color:#0e1a33}' +
-    '#cjc .ck{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:13.5px;line-height:1.4}#cjc .ck input{margin-top:3px;width:18px;height:18px;flex:none}' +
-    '#cjc button.pri{width:100%;margin-top:16px;min-height:48px;border:0;border-radius:14px;background:#e8553a;color:#fff;font:inherit;font-size:16px;font-weight:800;cursor:pointer}' +
-    '#cjc button.pri:disabled{opacity:.6}#cjc .lk{background:none;border:0;color:#13607f;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;padding:12px 0 0;display:block;margin:0 auto}' +
-    '#cjc .er{color:#b3261e;font-size:14px;font-weight:700;min-height:20px;margin:10px 0 0}#cjc a{color:#13607f}' +
-    '#cjt{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:55;background:#0a2342;color:#fff;padding:10px 16px;border-radius:14px;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:90vw;text-align:center}' +
+  var css = '#cjc{position:fixed;inset:0;z-index:60;background:#cbe6eb;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;font-family:inherit}' +
+    '#cjc .bx{background:#fff;color:#0a2a36;border-radius:26px;padding:24px 22px;width:100%;max-width:420px;margin:auto;overflow:hidden;color-scheme:light}' +
+    // ilustração no alto do cartão (no computador, do lado)
+    '#cjc .bx::before{content:"";display:block;height:148px;margin:-24px -22px 20px;background:#bfe3e8 url(/img/boas-vindas.webp) 50% 36%/cover}' +
+    '#cjc h2{margin:0 0 6px;font-size:27px;line-height:1.15;font-weight:800;letter-spacing:-.012em}#cjc p{margin:0 0 14px;color:#47606b;font-size:16px}' +
+    '#cjc label{display:block;font-size:16px;font-weight:700;margin:12px 0 0}#cjc input[type=email],#cjc input[type=password],#cjc input[type=text]{display:block;width:100%;box-sizing:border-box;margin-top:5px;font:inherit;font-weight:500;font-size:17px;min-height:52px;padding:12px 14px;border:1.5px solid #a9c3ca;border-radius:14px;background:#fff;color:#0a2a36}' +
+    '#cjc input:focus-visible{outline:3px solid #0e5a70;outline-offset:1px}' +
+    '#cjc .ck{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:15px;line-height:1.4}#cjc .ck input{margin-top:1px;width:22px;height:22px;flex:none}' +
+    '#cjc button.pri{width:100%;margin-top:16px;min-height:54px;border:0;border-radius:16px;background:#c9391f;color:#fff;font:inherit;font-size:18px;font-weight:800;cursor:pointer}' +
+    '#cjc button.pri:disabled{opacity:.6}#cjc .lk{background:none;border:0;color:#0d6880;font:inherit;font-size:16px;font-weight:700;cursor:pointer;padding:8px 0;min-height:44px;display:block;margin:4px auto 0}' +
+    '#cjc .er{color:#b3261e;font-size:15px;font-weight:700;min-height:20px;margin:10px 0 0}#cjc a{color:#0d6880}' +
+    '@media (min-width:900px){#cjc .bx{max-width:920px;min-height:600px;padding:40px 44px 32px 504px;position:relative;display:flex;flex-direction:column;justify-content:center}#cjc .bx::before{position:absolute;left:0;top:0;bottom:0;width:460px;height:auto;margin:0;background-position:46% 50%}}' +
+    '@media (max-width:899px) and (max-height:620px){#cjc .bx::before{display:none}}' +
+    '#cjt{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));z-index:55;background:#0b3a4d;color:#fff;padding:12px 16px;border-radius:16px;font-size:15px;font-weight:600;box-shadow:0 8px 24px rgba(8,42,54,.25);max-width:90vw;text-align:center}' +
     '#cjt a{color:#ffd2c7;font-weight:800}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
