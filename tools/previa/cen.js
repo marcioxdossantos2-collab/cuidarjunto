@@ -17,7 +17,7 @@ if(!pes){
   if(v!=='login'){S.setItem('cj-ja-entrou','1')}
 }
 window.CJ_PV={v:v,S:S,ir:q.get('ir')||'',ANA:ANA,PEDRO:PEDRO,ROSA:ROSA};
-addEventListener('load',function(){setTimeout(passo,900)});
+(function(){var n=0;(function t(){if(n++<60&&!(document.body&&S.getItem('cuidar-junto-v4'))&&!pes&&v!=='login')return setTimeout(t,200);setTimeout(passo,900)})()})();
 function passo(){
   var st=S.getItem('pv-passo')||'0';
   if(!pes&&v!=='demo'&&v!=='login'&&v!=='novo'){
