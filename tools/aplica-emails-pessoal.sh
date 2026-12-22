@@ -8,8 +8,8 @@ D=/opt/supabase/repo/docker
 F=$D/volumes/functions/admin
 B=/opt/supabase/backups
 T=$(date +%Y%m%d%H%M)
-# versões do main cae1814, as que devem estar no ar antes desta troca
-VI=0a1ad7ca54bc775310f6dcf31896aabaa6f2f1a7249cdf0fbb43b978b1a6b165
+# versão 8a84917 da função e cae1814 do modelo: as que estão no ar antes desta troca (conferido em 22/12)
+VI=f3f3d163db572e501475188a140b8403f50bef2abe63f48d0170501e8528b081
 VT=9461aabd1feb604fe9e13fafadc0dfc2fee59090a1e8ec6b46e6d6e7eff53b2b
 soma() { sha256sum "$1" | cut -d' ' -f1; }
 if [ "$(soma $F/index.ts)" != "$VI" ] || [ "$(soma $F/timbrado.js)" != "$VT" ]; then
