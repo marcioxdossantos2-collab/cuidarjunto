@@ -15,10 +15,10 @@ PV.html=async function(tipo){
   return put(p,'async function iniciar(){',"async function iniciar(){if(CJ_PV.v==='login'){$('nav.tabs').hidden=true;return telaAcesso('login','criar')}LIBERADO=true;S.nome='Helena';S.cfg.onb=true;if(!S.meds.length&&CJ_PV.v!=='vazio')exemplo();render();return}async function iniciar0(){")};
 window.grade=async function(l,z){
   const tw=l.reduce((a,x)=>a+x[2]+12,24);z=z||Math.min(1,innerWidth/tw);
-  document.documentElement.innerHTML='<head></head><body style="margin:0;background:#789;display:flex;flex-wrap:wrap;gap:12px;padding:12px"></body>';
-  for(const [tipo,q,w,h] of l){const html=await PV.html(tipo),d=document.createElement('div');d.style.cssText=`width:${w*z}px;height:${h*z}px;overflow:hidden;background:#fff`;
-    const f=document.createElement('iframe');f.width=w;f.height=h;f.style.cssText=`border:0;display:block;transform-origin:0 0;transform:scale(${z})`;
+  document.documentElement.setAttribute('translate','no');document.documentElement.innerHTML='<head><meta name="google" content="notranslate"></head><body style="margin:0;background:#789;display:flex;flex-wrap:wrap;gap:12px;padding:12px"></body>';
+  for(const [tipo,q,w,h] of l){const html=(await PV.html(tipo)).replace('<html ','<html translate="no" class="notranslate" ').replace('</head>','<meta name="google" content="notranslate"><style>::-webkit-scrollbar{width:0;height:0}</style></head>'),d=document.createElement('div');d.style.cssText=`width:${w*z}px;height:${h*z}px;overflow:hidden;background:#fff`;
+    const f=document.createElement('iframe');f.name='pv?'+(tipo==='pessoal'?'p=1&':'')+q;f.width=w;f.height=h;f.style.cssText=`border:0;display:block;transform-origin:0 0;transform:scale(${z})`;
     const poe=()=>{const D=f.contentDocument;if(D.__pv)return;D.open();D.__pv=1;D.write(html);D.close();D.__pv=1};
     f.onload=()=>{try{if(!f.contentDocument.querySelector('meta[charset]')||!f.contentDocument.__pv)poe()}catch(e){console.log(e)}};
-    f.src='/?'+(tipo==='pessoal'?'p=1&':'')+q;d.appendChild(f);document.body.appendChild(d)}
+    f.src='/';d.appendChild(f);document.body.appendChild(d)}
   return z};

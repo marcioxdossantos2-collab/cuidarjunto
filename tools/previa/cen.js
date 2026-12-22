@@ -1,6 +1,6 @@
 // Só da prévia: dados inventados, guardados separados por quadro. Nada disto vai para o app.
 (function(){
-var q=new URLSearchParams(location.search),v=q.get('v')||'cheio',P='pv5-'+v+'-'+(q.get('k')||'')+':',L=window.localStorage;
+var q=new URLSearchParams(location.search||(/^pv\?/.test(window.name)?window.name.slice(3):'')),v=q.get('v')||'cheio',P='pv5-'+v+'-'+(q.get('k')||'')+':',L=window.localStorage;
 var real;try{L.setItem('pv-t','1');real=L}catch(e){var m={};real={getItem:function(k){return k in m?m[k]:null},setItem:function(k,x){m[k]=String(x)},removeItem:function(k){delete m[k]}}}
 var S={getItem:function(k){return real.getItem(P+k)},setItem:function(k,x){real.setItem(P+k,x)},removeItem:function(k){real.removeItem(P+k)},clear:function(){}};
 try{Object.defineProperty(window,'localStorage',{configurable:true,value:S})}catch(e){}
