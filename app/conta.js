@@ -134,7 +134,7 @@
         '<label class="ck"><input type="checkbox" name="saude"> <span>Autorizo o tratamento dos dados de saúde que eu registrar, para organizar o cuidado, conforme a LGPD.</span></label>' : '') +
       '<p class="er" role="alert"></p><button class="pri" type="submit">' + (criar ? 'Criar conta' : 'Entrar') + '</button>' +
       '<button class="lk" type="button" data-t>' + (criar ? 'Já tenho conta' : 'Criar conta grátis') + '</button>' +
-      (criar && !infoConvite ? '<a class="lk" href="/pessoal/#criar" style="display:block;text-align:center">É só para os seus próprios remédios? Conheça o plano Pessoal</a>' : '') +
+      (criar && !infoConvite ? '<a class="lk" href="/pessoal/index.html#criar" style="display:block;text-align:center">É só para os seus próprios remédios? Conheça o plano Pessoal</a>' : '') +
       (criar ? '' : '<button class="lk" type="button" data-esq>Esqueci a senha</button>') +
       (infoConvite ? '' : '<button class="lk" type="button" data-cod>Recebi um convite: tenho um código</button>') + '</form>';
     var f = box.querySelector('form'), er = box.querySelector('.er');
