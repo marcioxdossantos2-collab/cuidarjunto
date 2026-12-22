@@ -224,6 +224,7 @@
       var bt = f.querySelector('.pri'); bt.disabled = true;
       var r = await sb.auth.updateUser({ password: f.s1.value });
       if (r.error) { er.textContent = 'Não deu certo: ' + r.error.message; bt.disabled = false; return; }
+      if (/[?&]volta=pessoal\b/.test(location.search)) { location.replace('/pessoal/index.html'); return; }
       box.remove(); box = null; history.replaceState(null, '', location.pathname); aviso('Senha alterada. Você já está dentro da sua conta.', 5000);
     };
     setTimeout(function () { f.s1.focus(); }, 60);

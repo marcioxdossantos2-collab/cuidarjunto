@@ -299,7 +299,7 @@ function telaAcesso(motivo,modo){header();const em=(cacheAcesso()||{}).email||''
     ${criar?'':'<button class="btn sec wide" type="button" id="gr" style="margin-top:8px">Esqueci a senha</button>'}</form></div>`;
   const f=$('#gf'),er=$('#ge');$('#gt').onclick=()=>telaAcesso('login',criar?'entrar':'criar');
   if($('#gr'))$('#gr').onclick=async()=>{const em=f.email.value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(em)){er.textContent='Escreva seu e-mail acima.';return}
-    try{await sb.auth.resetPasswordForEmail(em,{redirectTo:'https://app.cuidarjuntoapp.com.br'});er.style.color='var(--ok)';er.textContent='Se houver conta, enviamos um link para criar nova senha.'}catch(e){er.textContent='Não deu para enviar agora.'}};
+    try{await sb.auth.resetPasswordForEmail(em,{redirectTo:'https://app.cuidarjuntoapp.com.br/?volta=pessoal'});er.style.color='var(--ok)';er.textContent='Se houver conta, enviamos um link para criar nova senha.'}catch(e){er.textContent='Não deu para enviar agora.'}};
   f.onsubmit=async ev=>{ev.preventDefault();er.style.color='';er.textContent='';const em=f.email.value.trim().toLowerCase(),se=f.senha.value;
     if(!/^\S+@\S+\.\S+$/.test(em)){er.textContent='Confira o e-mail.';return}
     if(criar){if(se.length<8){er.textContent='A senha precisa ter 8 caracteres ou mais.';return}if(!f.ok.checked){er.textContent='Marque a autorização para continuar.';return}}
