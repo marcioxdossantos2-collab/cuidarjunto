@@ -46,7 +46,7 @@
     '#cjc h2{margin:0 0 6px;font-size:27px;line-height:1.15;font-weight:800;letter-spacing:-.012em}#cjc p{margin:0 0 14px;color:#47606b;font-size:16px}' +
     '#cjc label{display:block;font-size:16px;font-weight:700;margin:12px 0 0}#cjc input[type=email],#cjc input[type=password],#cjc input[type=text]{display:block;width:100%;box-sizing:border-box;margin-top:5px;font:inherit;font-weight:500;font-size:17px;min-height:52px;padding:12px 14px;border:1.5px solid #a9c3ca;border-radius:14px;background:#fff;color:#0a2a36}' +
     '#cjc input:focus-visible{outline:3px solid #0e5a70;outline-offset:1px}' +
-    '#cjc .ck{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:15px;line-height:1.4}#cjc .ck input{margin-top:1px;width:22px;height:22px;flex:none}' +
+    '#cjc .ck{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:15px;line-height:1.4}#cjc .ck input{margin-top:1px;width:22px;height:22px;flex:none;accent-color:#0e5a70}' +
     '#cjc button.pri{width:100%;margin-top:16px;min-height:54px;border:0;border-radius:16px;background:#c9391f;color:#fff;font:inherit;font-size:18px;font-weight:800;cursor:pointer}' +
     '#cjc button.pri:disabled{opacity:.6}#cjc .lk{background:none;border:0;color:#0d6880;font:inherit;font-size:16px;font-weight:700;cursor:pointer;padding:8px 0;min-height:44px;display:block;margin:4px auto 0}' +
     '#cjc .er{color:#b3261e;font-size:15px;font-weight:700;min-height:20px;margin:10px 0 0}#cjc a{color:#0d6880}' +
