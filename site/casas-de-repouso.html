@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cuidar Junto para casas de repouso: remédios checados, plantão registrado e família informada</title>
+<meta name="description" content="App para a equipe da casa de repouso registrar remédios e cuidados de cada residente pelo celular. O gestor acompanha tudo num painel e a família recebe o relatório do dia.">
+<meta name="theme-color" content="#cbe6eb">
+<link rel="icon" href="https://app.cuidarjuntoapp.com.br/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="https://app.cuidarjuntoapp.com.br/icon-192.png">
+<link rel="canonical" href="https://cuidarjuntoapp.com.br/casas-de-repouso.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cuidar Junto">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://cuidarjuntoapp.com.br/casas-de-repouso.html">
+<meta property="og:title" content="Cuidar Junto para casas de repouso">
+<meta property="og:description" content="Remédios checados, plantão registrado e a família de cada residente informada. Peça uma demonstração.">
+<meta property="og:image" content="https://cuidarjuntoapp.com.br/img/compartilhar.jpg?v=2">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fonts/atkinson.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Atkinson;src:url(/fonts/atkinson.woff2) format('woff2');font-weight:200 800;font-display:swap}
+/* Página para donos e gestores de casas de repouso. Mesmo visual do site (dezembro de 2026):
+   fundo claro, cores chapadas, letra Atkinson Hyperlegible e as ilustrações da pasta /img. */
+:root{color-scheme:light dark;--topo:light-dark(#cbe6eb,#11303c);--lk:light-dark(#0d6880,#6fd0e2);--bg:light-dark(#fff,#07171e);--card:light-dark(#fff,#10252e);--ink:light-dark(#0a2a36,#e9f4f6);--mut:light-dark(#47606b,#9db6bf);--line:light-dark(#d3e3e7,#264451);--soft:light-dark(#e4f2f4,#0d212a);--g1:#0b3a4d;--g2:#0e5a70;--g3:#13758c;--acc:#c9391f;--ok:light-dark(#08714d,#4fd8a0)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 Atkinson,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{letter-spacing:-.018em;line-height:1.1;margin:0;text-wrap:balance}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,18px)}
+.band{padding:clamp(56px,8vw,104px) 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:0 24px;border-radius:18px;font:inherit;font-weight:800;font-size:18px;text-decoration:none;border:0;cursor:pointer;text-align:center;line-height:1.2}
+.btn.pri{background:#c9391f;color:#fff}.btn.pri:hover{background:#ab2d16}
+.btn.sec{background:var(--card);color:var(--ink)}
+.btn[disabled]{opacity:.6;cursor:default}
+.eyebrow{font-size:17px;font-weight:700;color:var(--lk)}
+.sec-h{max-width:760px}
+.sec-h h2{font-size:clamp(30px,3.6vw,44px);font-weight:800;margin-top:8px}
+.sec-h p{color:var(--mut);font-size:19px;margin:14px 0 0}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* topo */
+.hero{background:var(--topo);color:var(--ink);padding-bottom:clamp(40px,6vw,76px)}
+nav.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 0;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:21px;text-decoration:none;color:inherit}
+.logo svg{width:38px;height:38px;flex:none}
+nav.top .links{display:flex;gap:20px;align-items:center;flex-wrap:wrap;font-size:16.5px;font-weight:600}
+nav.top .links a{text-decoration:none}
+nav.top .links a:not(.btn):hover{text-decoration:underline;text-underline-offset:5px}
+nav.top .links .btn{min-height:44px;padding:0 18px;font-size:16.5px}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:clamp(28px,5vw,64px);align-items:center;padding-top:clamp(16px,3vw,40px)}
+.hero h1{font-size:clamp(36px,4.2vw,56px);font-weight:800;line-height:1.05;margin-top:10px}
+.hero .sub{font-size:clamp(18px,1.55vw,21px);margin:20px 0 28px;max-width:31em}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap}
+.hero .proof{display:flex;gap:8px 20px;flex-wrap:wrap;margin:28px 0 0;padding:0;list-style:none;font-size:16px;font-weight:600}
+.hero .proof li::before{content:"✓";display:inline-block;margin-right:7px;color:var(--ok);font-weight:800}
+.bzc img{display:block;width:100%;height:auto;border-radius:30px}
+.dash{position:relative;background:var(--card);color:var(--ink);border-radius:24px;padding:20px;margin:-92px 24px 0;box-shadow:0 14px 36px rgba(3,24,32,.28)}
+.dash .t{font-weight:800;margin-bottom:6px}.dash .t span{color:var(--mut);font-weight:600;font-size:14px}
+.dash .r{display:grid;grid-template-columns:minmax(0,1.4fr) auto auto;gap:12px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);font-size:16.5px}
+.dash .r:last-child{border-bottom:0}
+.dash .bar{height:8px;border-radius:4px;background:var(--soft);width:90px;overflow:hidden}
+.dash .bar i{display:block;height:100%;background:light-dark(#08714d,#4fd8a0);border-radius:4px}
+.dash .bar i.w{background:light-dark(#b86a00,#ffc266)}
+@media(max-width:1080px){nav.top .links a:not(.btn){display:none}}
+@media(max-width:860px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.dash{margin:-48px 10px 0;padding:16px}.dash .bar{width:64px}}
+
+/* o dia a dia */
+.pain{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:36px}
+.pain div{background:var(--soft);border-radius:26px;padding:26px 24px}
+.pain b{display:block;font-size:22px;line-height:1.2;margin-bottom:8px}
+.pain p{margin:0;color:var(--mut)}
+@media(max-width:860px){.pain{grid-template-columns:minmax(0,1fr)}}
+
+/* recursos */
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 40px;margin-top:40px}
+.feat .ic{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;margin-bottom:14px}
+.feat .ic svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.feat b{display:block;font-size:20px;margin-bottom:4px}
+.feat p{margin:0;color:var(--mut);font-size:17px}
+.c1{background:light-dark(#dcecf9,#17364d);color:light-dark(#14578c,#9fd0ff)}
+.c2{background:light-dark(#d9f3e7,#103a2c);color:light-dark(#08714d,#6fe0b2)}
+.c3{background:light-dark(#fde4de,#42201a);color:light-dark(#b3311a,#ff9d87)}
+.c4{background:light-dark(#ffedcf,#3a2a10);color:light-dark(#8f4c00,#ffc266)}
+@media(max-width:980px){.feat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.feat{grid-template-columns:minmax(0,1fr)}}
+
+/* como começa */
+.blue{background:var(--g1);color:#fff}
+.blue .eyebrow{color:#9fe0ea}.blue .sec-h p{color:#d3ecf0}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin:40px 0 0;padding:0;counter-reset:s}
+.steps li{list-style:none;background:#12495e;border-radius:26px;padding:26px;counter-increment:s}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#fff;color:var(--g1);font-weight:800;font-size:21px;margin-bottom:16px}
+.steps b{display:block;font-size:22px;line-height:1.2;margin-bottom:6px}
+.steps p{margin:0;color:#d3ecf0}
+@media(max-width:860px){.steps{grid-template-columns:minmax(0,1fr)}}
+
+/* preço */
+.preco{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start;margin-top:36px}
+.pcard{background:var(--topo);border-radius:26px;padding:28px}
+.pcard .v{font-size:clamp(34px,3.6vw,46px);font-weight:800;letter-spacing:-.02em;line-height:1.05}
+.pcard .v small{font-size:18px;font-weight:700}
+.pcard .per{margin:6px 0 0;color:light-dark(#2c4954,#c4dbe2)}
+.pcard ul{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:9px;font-size:17px}
+.pcard li{display:flex;gap:9px}
+.pcard li::before{content:"✓";color:var(--ok);font-weight:800;flex:none}
+.calc{background:var(--soft);border-radius:26px;padding:28px}
+.calc h3{font-size:22px;font-weight:800}
+.calc label{display:block;font-weight:700;margin:16px 0 6px}
+.calc input{font:inherit;font-size:20px;font-weight:700;color:var(--ink);background:var(--card);border:1.5px solid light-dark(#a9c3ca,#3b5f6e);border-radius:14px;min-height:54px;padding:0 14px;width:140px;font-variant-numeric:tabular-nums}
+.calc output{display:block;margin-top:18px;font-size:30px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.calc .conta{margin:4px 0 0;color:var(--mut);font-size:16px;min-height:1.5em}
+@media(max-width:860px){.preco{grid-template-columns:minmax(0,1fr)}}
+
+/* dúvidas */
+.faq{max-width:820px;margin-top:30px}
+.faq details{background:var(--soft);border-radius:20px;padding:18px 22px;margin-bottom:10px}
+.faq summary{font-weight:700;cursor:pointer;font-size:19px}
+.faq p{margin:10px 0 0;color:var(--mut)}
+
+/* contato */
+.join{background:var(--g1);color:#fff;border-radius:34px;padding:clamp(28px,5vw,56px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:center}
+.join h2{font-size:clamp(30px,3.6vw,42px);font-weight:800}
+.join p{color:#d3ecf0;margin:12px 0 0}
+.join .mail{color:#fff;font-weight:700;overflow-wrap:anywhere}
+form.wl{background:var(--card);color:var(--ink);border-radius:24px;padding:22px}
+form.wl .campos{display:grid;gap:12px}
+form.wl label{display:grid;gap:5px;font-size:16px;font-weight:700}
+form.wl label small{font-weight:500;color:var(--mut);font-size:14.5px}
+form.wl input,form.wl select{font:inherit;font-size:17px;color:var(--ink);background:var(--card);border:1.5px solid light-dark(#a9c3ca,#3b5f6e);border-radius:14px;min-height:54px;padding:0 14px;width:100%}
+form.wl input:focus,form.wl select:focus{outline:0;border-color:var(--g3)}
+form.wl .ck{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:15px}
+form.wl .ck input{min-height:0;width:22px;height:22px;margin-top:1px;flex:none;padding:0}
+form.wl .ck a{color:var(--lk);font-weight:700}
+form.wl .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+form.wl .err{color:var(--acc);font-size:15px;font-weight:700;min-height:1.3em}
+.done{display:none;text-align:center;padding:14px 4px}
+.done b{display:block;font-size:22px;margin-bottom:6px}
+@media(max-width:860px){.join{grid-template-columns:minmax(0,1fr)}}
+
+footer{padding:40px 0 56px;color:var(--mut);font-size:16px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <nav class="top" aria-label="Principal">
+      <a class="logo" href="/"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8ce6f2"/><stop offset="1" stop-color="#2f8fc0"/></linearGradient></defs><rect width="64" height="64" rx="19" fill="url(#lg1)"/><path d="M32 50s-16-9.5-16-21a8.5 8.5 0 0 1 16-4.2A8.5 8.5 0 0 1 48 29c0 11.5-16 21-16 21z" fill="#fff" fill-opacity=".22" stroke="#0a2342" stroke-width="3.4" stroke-linejoin="round"/><path d="M14 32h10l3.5-7 5 13 3.5-6H50" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Cuidar Junto</a>
+      <div class="links"><a href="#dia">O dia a dia</a><a href="#recursos">O que a equipe usa</a><a href="#como">Como começa</a><a href="#preco">Preço</a><a href="#duvidas">Dúvidas</a><a class="btn pri" href="#contato">Pedir demonstração</a></div>
+    </nav>
+    <div class="hgrid">
+      <div>
+        <span class="eyebrow">Para casas de repouso e residenciais para idosos</span>
+        <h1>Cada remédio checado, cada plantão registrado, cada família informada.</h1>
+        <p class="sub">Com o Cuidar Junto, a equipe registra os cuidados de cada residente pelo celular. Você acompanha o dia da casa inteira num painel, e a família recebe o relatório do dia.</p>
+        <div class="cta"><a class="btn pri" href="#contato">Pedir uma demonstração</a><a class="btn sec" href="#preco">Ver o preço</a></div>
+        <ul class="proof"><li><span data-base>R$&nbsp;199,00</span> por mês com até <span data-inc>20</span> residentes</li><li>Funciona no celular da equipe</li><li>Contrato e nota fiscal</li></ul>
+      </div>
+      <div class="bzc">
+        <img src="/img/casa-de-repouso.webp" alt="Ilustração: uma cuidadora conversa com uma moradora na varanda de uma casa de repouso" width="1100" height="825">
+        <div class="dash" aria-label="Exemplo do painel do gestor">
+          <div class="t">Hoje · 4 residentes <span>(exemplo)</span></div>
+          <div class="r"><span>Maria A. Souza</span><span class="bar"><i style="width:94%"></i></span><b>94%</b></div>
+          <div class="r"><span>José C. Lima</span><span class="bar"><i style="width:100%"></i></span><b>100%</b></div>
+          <div class="r"><span>Helena Duarte</span><span class="bar"><i class="w" style="width:72%"></i></span><b>72%</b></div>
+          <div class="r"><span>Antônio Reis</span><span class="bar"><i style="width:88%"></i></span><b>88%</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="band" id="dia" aria-labelledby="dia-h">
+  <div class="wrap">
+    <div class="sec-h"><span class="eyebrow">O dia a dia da casa</span><h2 id="dia-h">Três perguntas que o caderno de plantão demora para responder</h2></div>
+    <div class="pain">
+      <div><b>“Quem deu o remédio das 14h?”</b><p>Cada dose é marcada no celular como feita, não feita ou recusada, com o nome de quem marcou e a hora.</p></div>
+      <div><b>“O que ficou do turno anterior?”</b><p>A passagem de plantão monta o resumo do turno: o que foi feito, o que ficou pendente e as observações de quem sai.</p></div>
+      <div><b>“Como a minha mãe passou o dia?”</b><p>O relatório do dia de cada residente sai pronto para enviar à família por WhatsApp, e-mail ou PDF.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="recursos" aria-labelledby="rec-h" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-h"><span class="eyebrow">O que a equipe usa</span><h2 id="rec-h">O plano Empresas, do gestor ao cuidador</h2><p>Tudo pelo celular. A equipe não precisa baixar nada em loja de aplicativos.</p></div>
+    <div class="feat">
+      <div><span class="ic c1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><b>Painel do gestor</b><p>Todos os residentes numa tela, com a porcentagem de cuidados feitos no dia e quem está com atraso.</p></div>
+      <div><span class="ic c2"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14.5c1.8.9 3 2.9 3 5.5"/></svg></span><b>Equipe com papéis</b><p>Gestor, supervisor e cuidador. Você convida cada pessoa por um link e tira o acesso de quem sair da equipe.</p></div>
+      <div><span class="ic c3"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 15h3"/></svg></span><b>Escalas de plantão</b><p>Monte os plantões de cada cuidador, com repetição por 7, 15 ou 30 dias. Cada um vê a própria escala no celular.</p></div>
+      <div><span class="ic c4"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-45 12 12)"/><path d="M9 9l6 6"/></svg></span><b>Remédios e estoque</b><p>Horários e doses de cada residente, remédio “se necessário” com intervalo mínimo e aviso quando o estoque está acabando.</p></div>
+      <div><span class="ic c1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12 2.5-6h5"/></svg></span><b>Sinais vitais e intercorrências</b><p>Pressão, glicemia, temperatura e saturação com gráfico, e o registro do que aconteceu fora do previsto.</p></div>
+      <div><span class="ic c2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></span><b>Relatório para a família</b><p>O relatório do dia leva o nome da sua casa. A ficha de emergência de cada residente tem QR code.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band blue" id="como" aria-labelledby="como-h">
+  <div class="wrap">
+    <div class="sec-h"><span class="eyebrow">Como começa</span><h2 id="como-h">Da primeira conversa ao primeiro plantão no app</h2></div>
+    <ol class="steps">
+      <li><b>Você pede a demonstração</b><p>Deixe o contato no formulário desta página. Retornamos para marcar uma conversa.</p></li>
+      <li><b>Mostramos o app funcionando</b><p>Você vê o painel, a equipe e as escalas, e tira as dúvidas da sua casa.</p></li>
+      <li><b>Ativamos o plano na sua conta</b><p>Você cadastra os residentes e convida a equipe por link. Cada pessoa entra com a própria conta.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band" id="preco" aria-labelledby="pr-h">
+  <div class="wrap">
+    <div class="sec-h"><span class="eyebrow">Preço</span><h2 id="pr-h">Um valor fixo por mês, que acompanha o tamanho da casa</h2></div>
+    <div class="preco">
+      <div class="pcard">
+        <div class="v"><span data-base>R$&nbsp;199,00</span><small> por mês</small></div>
+        <p class="per">com até <span data-inc>20</span> residentes, + <span data-pp>R$&nbsp;7,90</span> por residente a mais</p>
+        <ul><li>Painel do gestor</li><li>Equipe com papéis e escalas</li><li>Relatório do dia para as famílias</li><li>Contrato e nota fiscal</li></ul>
+      </div>
+      <div class="calc">
+        <h3>Quanto fica para a sua casa</h3>
+        <label for="nres">Número de residentes</label>
+        <input id="nres" type="number" inputmode="numeric" min="1" max="500" step="1" value="30">
+        <output id="vres" for="nres" aria-live="polite"></output>
+        <p class="conta" id="cres"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="duvidas" aria-labelledby="dv-h" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-h"><span class="eyebrow">Dúvidas</span><h2 id="dv-h">O que os gestores costumam perguntar</h2></div>
+    <div class="faq">
+      <details><summary>A equipe precisa instalar alguma coisa?</summary><p>Não precisa de loja de aplicativos. Cada pessoa abre o Cuidar Junto pelo navegador do celular e, se quiser, deixa o ícone na tela inicial, no Android e no iPhone.</p></details>
+      <details><summary>Quem da equipe vê o quê?</summary><p>O gestor vê tudo, convida a equipe e monta as escalas. O supervisor vê o painel e monta as escalas. O cuidador registra os cuidados dos residentes da casa e vê a própria escala.</p></details>
+      <details><summary>O que a família recebe?</summary><p>O relatório do dia do residente, com remédios, procedimentos e sinais checados, que a casa envia por WhatsApp, e-mail ou PDF.</p></details>
+      <details><summary>E se a casa tiver mais de <span data-inc>20</span> residentes?</summary><p>O valor fixo cobre até <span data-inc>20</span> residentes. Acima disso, somam-se <span data-pp>R$&nbsp;7,90</span> por mês para cada residente a mais. A conta está na seção de preço.</p></details>
+      <details><summary>Como ficam os dados dos residentes?</summary><p>Os dados ficam em servidores no Brasil, com conexão cifrada e cópias de segurança. Só a sua equipe acessa os residentes da casa, e cada registro guarda quem fez e quando. O tratamento segue a LGPD, como explica a <a href="/privacidade.html">política de privacidade</a>.</p></details>
+      <details><summary>O app substitui o prontuário ou a equipe de saúde?</summary><p>Não. Ele organiza e registra o cuidado do dia a dia. Doses, faixas de sinais vitais e mudanças no tratamento são sempre combinadas com a equipe de saúde.</p></details>
+      <details><summary>Dá para conhecer o app antes da demonstração?</summary><p>Dá. Você pode <a href="https://app.cuidarjuntoapp.com.br/#criar">criar uma conta grátis</a> e registrar os cuidados de um paciente. O painel do gestor, a equipe e as escalas entram quando o plano Empresas é ativado. No app, cada residente aparece como “paciente”.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="contato" aria-labelledby="ct-h" style="padding-top:0">
+  <div class="wrap">
+    <div class="join">
+      <div>
+        <h2 id="ct-h">Peça uma demonstração para a sua casa</h2>
+        <p>Deixe o contato de quem cuida da casa. Retornamos para marcar uma conversa e mostrar o app funcionando.</p>
+        <p>Se preferir, escreva para <a class="mail" href="mailto:contato@cuidarjuntoapp.com.br?subject=Demonstra%C3%A7%C3%A3o%20para%20casa%20de%20repouso">contato@cuidarjuntoapp.com.br</a>.</p>
+      </div>
+      <form class="wl" id="fc" novalidate>
+        <div class="campos" id="fcf">
+          <label for="fn">Seu nome<input id="fn" name="n" autocomplete="name" maxlength="50" required></label>
+          <label for="fh">Nome da casa de repouso<input id="fh" name="h" autocomplete="organization" maxlength="60" required></label>
+          <label for="fe">E-mail<input id="fe" name="e" type="email" autocomplete="email" maxlength="160" required></label>
+          <label for="ft">WhatsApp ou telefone <small>(opcional, com DDD)</small><input id="ft" name="t" type="tel" inputmode="tel" autocomplete="tel" maxlength="20"></label>
+          <label for="fr">Quantos residentes a casa tem<select id="fr" name="r"><option value="">Prefiro dizer na conversa</option><option>Até 20 residentes</option><option>21 a 40 residentes</option><option>41 a 80 residentes</option><option>Mais de 80 residentes</option></select></label>
+          <div class="hp" aria-hidden="true"><label for="fw">Site<input id="fw" name="w" tabindex="-1" autocomplete="off"></label></div>
+          <label class="ck" for="fk"><input id="fk" type="checkbox" name="c" required><span>Autorizo o Cuidar Junto a entrar em contato comigo, por e-mail ou telefone, para falar do plano Empresas. Posso pedir para apagar meus dados quando quiser. <a href="/privacidade.html">Política de privacidade</a></span></label>
+          <button class="btn pri" type="submit">Pedir demonstração</button>
+          <span class="err" id="fcerr" role="alert"></span>
+        </div>
+        <div class="done" id="fcd" role="status" tabindex="-1"><b>Recebemos, <span id="fcn"></span>!</b>Vamos entrar em contato para marcar a demonstração.</div>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><span>© 2026 Cuidar Junto · O app organiza o cuidado e não substitui a orientação da equipe de saúde.</span><span><a href="/">Site do Cuidar Junto</a> · <a href="/privacidade.html">Política de privacidade</a> · <a href="/termos.html">Termos de uso</a> · <a href="mailto:contato@cuidarjuntoapp.com.br">contato@cuidarjuntoapp.com.br</a></span></div></footer>
+
+<script src="/config.js"></script>
+<script>
+{
+const CJ=window.CJ||{};
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+// preço do plano Empresas: o mesmo do site, atualizado pelo painel
+const PR={base:199,inc:20,pp:7.90};
+const nres=document.getElementById('nres'),vres=document.getElementById('vres'),cres=document.getElementById('cres');
+function conta(){
+  let n=Math.floor(+nres.value||0);
+  if(n<1){vres.textContent='';cres.textContent='Escreva o número de residentes.';return}
+  if(n>500)n=500;
+  const ex=Math.max(0,n-PR.inc),t=PR.base+ex*PR.pp;
+  vres.textContent=brl(t)+' por mês';
+  cres.textContent=ex?brl(PR.base)+' + '+ex+' × '+brl(PR.pp):'Dentro do valor fixo, que cobre até '+PR.inc+' residentes.';
+}
+function precos(){
+  document.querySelectorAll('[data-base]').forEach(e=>e.textContent=brl(PR.base));
+  document.querySelectorAll('[data-pp]').forEach(e=>e.textContent=brl(PR.pp));
+  document.querySelectorAll('[data-inc]').forEach(e=>e.textContent=PR.inc);
+  conta();
+}
+nres.addEventListener('input',conta);
+precos();
+try{if(CJ.url)fetch(CJ.url+'/rest/v1/planos?select=codigo,preco_mensal,preco_por_paciente&codigo=eq.empresas',{headers:{apikey:CJ.anon}}).then(r=>r.ok?r.json():[]).then(ls=>{const x=(ls||[])[0];if(!x)return;
+  if(+x.preco_mensal>0)PR.base=+x.preco_mensal;if(+x.preco_por_paciente>0)PR.pp=+x.preco_por_paciente;precos()}).catch(()=>{})}catch(e){}
+
+// pedido de demonstração: vai para a lista "Contatos do site" do painel
+const f=document.getElementById('fc'),err=document.getElementById('fcerr');
+const foco=id=>document.getElementById(id).focus();
+const corta=(v,n)=>String(v||'').replace(/\s+/g,' ').trim().slice(0,n);
+f.addEventListener('submit',async e=>{e.preventDefault();
+  const d=new FormData(f),n=corta(d.get('n'),50),h=corta(d.get('h'),60),em=corta(d.get('e'),160).toLowerCase(),t=corta(d.get('t'),20),r=corta(d.get('r'),24);
+  if(n.length<2){err.textContent='Escreva seu nome.';foco('fn');return}
+  if(h.length<2){err.textContent='Escreva o nome da casa de repouso.';foco('fh');return}
+  if(!/^\S+@\S+\.\S+$/.test(em)){err.textContent='Confira o e-mail.';foco('fe');return}
+  if(t&&t.replace(/\D/g,'').length<10){err.textContent='Confira o telefone: escreva com o DDD.';foco('ft');return}
+  if(!d.get('c')){err.textContent='Marque a autorização para entrarmos em contato.';foco('fk');return}
+  err.textContent='';
+  const pronto=()=>{document.getElementById('fcn').textContent=n.split(' ')[0];document.getElementById('fcf').style.display='none';const ok=document.getElementById('fcd');ok.style.display='block';ok.focus()};
+  if(d.get('w')){pronto();return}
+  const bt=f.querySelector('button[type=submit]');bt.disabled=true;
+  const perfil=['Casa de repouso',r,t].filter(Boolean).join(' · ').slice(0,80);
+  try{if(!CJ.url||!CJ.anon)throw 0;
+    const q=await fetch(CJ.url+'/rest/v1/lista_espera',{method:'POST',headers:{apikey:CJ.anon,Authorization:'Bearer '+CJ.anon,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({nome:(n+' · '+h).slice(0,120),email:em,perfil})});
+    if(!q.ok)throw 0}
+  catch(x){err.textContent='Não deu para enviar agora. Tente de novo em instantes ou escreva para contato@cuidarjuntoapp.com.br.';bt.disabled=false;return}
+  pronto()});
+}
+</script>
+</body>
+</html>
