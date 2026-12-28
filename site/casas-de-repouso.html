@@ -139,6 +139,7 @@ form.wl .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 form.wl .err{color:var(--acc);font-size:15px;font-weight:700;min-height:1.3em}
 .done{display:none;text-align:center;padding:14px 4px}
 .done b{display:block;font-size:22px;margin-bottom:6px}
+.done:focus{outline:0}
 @media(max-width:860px){.join{grid-template-columns:minmax(0,1fr)}}
 
 footer{padding:40px 0 56px;color:var(--mut);font-size:16px}
@@ -260,7 +261,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
           <label for="fn">Seu nome<input id="fn" name="n" autocomplete="name" maxlength="50" required></label>
           <label for="fh">Nome da casa de repouso<input id="fh" name="h" autocomplete="organization" maxlength="60" required></label>
           <label for="fe">E-mail<input id="fe" name="e" type="email" autocomplete="email" maxlength="160" required></label>
-          <label for="ft">WhatsApp ou telefone <small>(opcional, com DDD)</small><input id="ft" name="t" type="tel" inputmode="tel" autocomplete="tel" maxlength="20"></label>
+          <label for="ft"><span>WhatsApp ou telefone <small>(opcional, com DDD)</small></span><input id="ft" name="t" type="tel" inputmode="tel" autocomplete="tel" maxlength="20"></label>
           <label for="fr">Quantos residentes a casa tem<select id="fr" name="r"><option value="">Prefiro dizer na conversa</option><option>Até 20 residentes</option><option>21 a 40 residentes</option><option>41 a 80 residentes</option><option>Mais de 80 residentes</option></select></label>
           <div class="hp" aria-hidden="true"><label for="fw">Site<input id="fw" name="w" tabindex="-1" autocomplete="off"></label></div>
           <label class="ck" for="fk"><input id="fk" type="checkbox" name="c" required><span>Autorizo o Cuidar Junto a entrar em contato comigo, por e-mail ou telefone, para falar do plano Empresas. Posso pedir para apagar meus dados quando quiser. <a href="/privacidade.html">Política de privacidade</a></span></label>
